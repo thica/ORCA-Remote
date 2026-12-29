@@ -8,6 +8,7 @@
 #   integer version (e.g. ORCA_$var(REPVERSION) -> Binaries_ORCA_7000000). The repository release uses the same
 #   path with the prefix "Repository_" (see cGithub), so both names come from one variable
 # - The release is published immediately and marked as "Latest"
+# - The description contains the section of the version from ReleaseNotes.md ("## 7.0.0 ..."), without it the script aborts
 # - Uploads all binaries plus SHA256SUMS.txt, existing assets with the same name are replaced
 #
 # Required environment variables (the same as used by the ORCA development environment):
@@ -50,6 +51,15 @@ function TO_INT_VERSION {
     return ([int]$parts[0]) * 1000000 + ([int]$parts[1]) * 1000 + [int]$parts[2]
 }
 
+function GET_RELEASE_NOTES {
+    # Returns the section "## <version> ..." of the release notes up to the next version, empty if missing or without text
+    param([string]$FileName, [string]$Version)
+    $text  = [System.IO.File]::ReadAllText($FileName, [System.Text.Encoding]::UTF8).Replace("`r`n", "`n")
+    $match = [regex]::Match($text, "(?ms)^## $([regex]::Escape($Version))(?![\w.])[^\n]*\n(?<notes>.*?)(?=^## |\z)")
+    if (-not $match.Success -or -not $match.Groups['notes'].Value.Trim()) { return '' }
+    return $match.Value.Trim()
+}
+
 function GITHUB_HEADERS {
     return @{
         'Authorization'        = "Bearer $($env:ORCAGITHUBTOKEN)"
@@ -88,7 +98,7 @@ function GITHUB_CREATE_RELEASE {
         make_latest = 'true'
     } | ConvertTo-Json
     try {
-        return Invoke-RestMethod -Method Post -Uri "$GITHUB_API/repos/$GITHUB_REPOSITORY/releases" -Headers (GITHUB_HEADERS) -Body $data -ContentType 'application/json'
+        return Invoke-RestMethod -Method Post -Uri "$GITHUB_API/repos/$GITHUB_REPOSITORY/releases" -Headers (GITHUB_HEADERS) -Body ([System.Text.Encoding]::UTF8.GetBytes($data)) -ContentType 'application/json; charset=utf-8'
     }
     catch {
         ECHO_FATAL "GitHub: can't create release $Tag ($($_.Exception.Message))"
@@ -106,7 +116,7 @@ function GITHUB_UPDATE_RELEASE {
         make_latest = 'true'
     } | ConvertTo-Json
     try {
-        return Invoke-RestMethod -Method Patch -Uri "$GITHUB_API/repos/$GITHUB_REPOSITORY/releases/$($Release.id)" -Headers (GITHUB_HEADERS) -Body $data -ContentType 'application/json'
+        return Invoke-RestMethod -Method Patch -Uri "$GITHUB_API/repos/$GITHUB_REPOSITORY/releases/$($Release.id)" -Headers (GITHUB_HEADERS) -Body ([System.Text.Encoding]::UTF8.GetBytes($data)) -ContentType 'application/json; charset=utf-8'
     }
     catch {
         ECHO_FATAL "GitHub: can't update release $($Release.tag_name) ($($_.Exception.Message))"
@@ -182,6 +192,12 @@ $tag        = $RELEASE_PREFIX + $env:ORCAGITHUBSERVERPATH.Trim().Trim('/').Repla
 $title      = "ORCA $version ($branch)"
 ECHO_OK "ORCA version $version ($branch), repository $GITHUB_REPOSITORY, release tag $tag"
 
+$notesFile = [System.IO.Path]::GetFullPath("$PSScriptRoot\..\..\ReleaseNotes.md")
+if (-not (Test-Path -LiteralPath $notesFile -PathType Leaf)) { ECHO_FATAL "ReleaseNotes.md not found: $notesFile" }
+$notes = GET_RELEASE_NOTES -FileName $notesFile -Version $version
+if (-not $notes) { ECHO_FATAL "No release notes for version $version found in $notesFile, add a section '## $version ($branch)' first" }
+ECHO_OK "Found release notes for version $version"
+
 FINDFOLDER "${SOURCES}_UPLOADS.nfo" UPLOADDIR  "$SOURCES Uploads"
 
 $files = @(Get-ChildItem -LiteralPath $UPLOADDIR -File -Filter "ORCARemoteControl_${branch}_${version}_*" | Sort-Object Name)
@@ -196,14 +212,16 @@ ECHO_OK "Created SHA256SUMS.txt"
 
 $assetList = ($files | ForEach-Object { "- ``$($_.Name)``" }) -join "`n"
 $body = @"
-ORCA $version ($branch)
+$notes
 
-Binaries:
+## Binaries
+
 $assetList
 
 The checksums are in ``SHA256SUMS.txt``.
 Definitions, interfaces, scripts and other resources are loaded by ORCA from the repository release ``Repository_ORCA_$intVersion``.
 "@
+$body = $body.Replace("`r`n", "`n")
 
 # The app loads its resources from the repository release of the same version, so it must be online first
 $repTag     = $tag -replace "^$RELEASE_PREFIX", $REPOSITORY_PREFIX
