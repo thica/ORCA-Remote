@@ -189,7 +189,7 @@ $branch  = GET_APP_VALUE -FileName $appFile -Name 'sBranch'
 if (-not $version -or -not $branch) { ECHO_FATAL "Version or branch not found in $appFile" }
 $intVersion = TO_INT_VERSION $version
 $tag        = $RELEASE_PREFIX + $env:ORCAGITHUBSERVERPATH.Trim().Trim('/').Replace('$var(REPVERSION)', [string]$intVersion)
-$title      = "ORCA $version ($branch)"
+$title      = "Binaries ORCA $version ($branch)"
 ECHO_OK "ORCA version $version ($branch), repository $GITHUB_REPOSITORY, release tag $tag"
 
 $notesFile = [System.IO.Path]::GetFullPath("$PSScriptRoot\..\..\ReleaseNotes.md")
