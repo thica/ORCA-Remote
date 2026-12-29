@@ -11,7 +11,7 @@
     <default var="$dvar(definition_activity_template)_ACTIVITYDEVICES_STARTPAGE[3]"  default="Page_Device_$dvar(definition_alias_mediaplayer_shield)" />
     <default var="$dvar(definition_activity_template)_ACTIVITYDEVICES_PICTURE[4]"    default="device tv" />
     <default var="$dvar(definition_activity_template)_ACTIVITYDEVICES_NAME[4]"       default="$lvar(3001)" />
-    <default var="$dvar(definition_activity_template)_ACTIVITYDEVICES_STARTPAGE[4]"  default="Page_Device_$dvar(definition_alias_mediaplayer_panasonic_4k)" />
+    <default var="$dvar(definition_activity_template)_ACTIVITYDEVICES_STARTPAGE[4]"  default="Page_Device_$dvar(definition_alias_mediaplayer_tvlg_4k)" />
     <default var="$dvar(definition_activity_template)_ACTIVITYDEVICES_PICTURE[5]"    default="device kodi" />
     <default var="$dvar(definition_activity_template)_ACTIVITYDEVICES_NAME[5]"       default="$lvar(3016) Shield" />
     <default var="$dvar(definition_activity_template)_ACTIVITYDEVICES_STARTPAGE[5]"  default="Page_Device_$dvar(definition_alias_mediaplayer_kodi1)" />

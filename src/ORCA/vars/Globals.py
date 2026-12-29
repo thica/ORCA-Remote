@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 from typing import Dict
@@ -60,11 +45,15 @@ def Vars_Persistence_WriteToXMLNode(*,oXMLNode:Element) -> None:
 
     oXMLVars: Element = SubElement(oXMLNode, 'vars')
     for uVarName in dUserVars.keys():
-        oXmlVarEntry = SubElement(oXMLVars, 'var')
-        oXmlVarEntryName= SubElement(oXmlVarEntry, 'name')
-        oXmlVarEntryName.text=uVarName
-        oXmlVarEntryValue= SubElement(oXmlVarEntry, 'value')
-        oXmlVarEntryValue.text=dUserVars[uVarName]
+        if isinstance(dUserVars[uVarName],str) or isinstance(dUserVars[uVarName],bool)  or isinstance(dUserVars[uVarName],float):
+            oXmlVarEntry = SubElement(oXMLVars, 'var')
+            oXmlVarEntryName= SubElement(oXmlVarEntry, 'name')
+            oXmlVarEntryName.text=uVarName
+            oXmlVarEntryValue= SubElement(oXmlVarEntry, 'value')
+            oXmlVarEntryValue.text=dUserVars[uVarName]
+        else:
+            print (f"Not Saved variable: {uVarName} {type(dUserVars[uVarName])}")
+            pass
 
 
 def Vars_Persistence_ReadFromXMLNode(*,oXMLNode:Element) -> None:

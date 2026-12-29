@@ -34,8 +34,8 @@
         <action name="delete active interface settings"             string="modifyfile" operator="deletefolder"  path="interfacesettings"/>
         <action name="check if we have a saved definition file"     string="modifyfile" operator="existfile"     filename="definition.$var($dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template_newvalue).ini" dstvarname="DEFINITIONEXIST"/>
         <action name="copy old definition file if there"            string="modifyfile" operator="copyfile"      filename="definition.$var($dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template_newvalue).ini" dstfilename="definition.ini" condition="$var(DEFINITIONEXIST)==TRUE"/>
-        <action name="check if we have saved interface settings"    string="modifyfile" operator="existfolder"   path="interfacesettings.$var($dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template)" dstvarname="INTERFACESETTINGSEXIST"/>
-        <action name="copy old interface settings , if there"       string="modifyfile" operator="copyfolder"    path="interfacesettings.$var($dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template)" dstpath="interfacesettings" condition="$var(INTERFACESETTINGSEXIST)==TRUE"/>
+        <action name="check if we have saved interface settings"    string="modifyfile" operator="existfolder"   path="interfacesettings.$var($dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template_newvalue)" dstvarname="INTERFACESETTINGSEXIST"/>
+        <action name="copy old interface settings , if there"       string="modifyfile" operator="copyfolder"    path="interfacesettings.$var($dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template_newvalue)" dstpath="interfacesettings" condition="$var(INTERFACESETTINGSEXIST)==TRUE"/>
         <action name="delete current definition file if not there"  string="modifyfile" operator="deletefile"    filename="definition.ini" condition="$var(DEFINITIONEXIST)==FALSE"/>
         <action1 name="delete current active definition folder"      string="modifyfile" operator="deletefolder"  path="active_template"/>
         <action1 name="copy template to active definition folder"    string="modifyfile" operator="copyfolder"    abspath="$var(WIZARDTEMPLATESPATH)/mediaplayer wizard/$var($dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template_newvalue)" dstpath="$var($dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template_newvalue)"/>
@@ -45,17 +45,17 @@
 
     <action name="FKT_Do Not Change Template $dvar(definition_alias_mediaplayer_wizard)">
         <action name="Delete Trigger" string="addvarlink" varname="$dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template" actionname="FKT_OnTemplateName Changed $dvar(definition_alias_mediaplayer_wizard)" linktype="call" delete="1" />
-        <action name="restore var in definition.ini" string="getsaveorcasetting" configtype="mediaplayer_wizard" varname="$dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template" varvalue="$dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template_orgvalue" />
+        <action name="restore var in definition.ini" string="getsaveorcasetting" configtype="mediaplayer_wizard" varname="$dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template" varvalue="$var($dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template_orgvalue)" />
         <action name="Restart Trigger" string="addvarlink" varname="$dvar(definition_alias_mediaplayer_wizard)_mediaplayer_template"          linktype="call" actionname="FKT_OnTemplateName Changed $dvar(definition_alias_mediaplayer_wizard)" />
     </action>
 
     <xi:include href="$dvar(definition_templatepath_mediaplayer_wizard)/$dvar(definition_templatename_mediaplayer_wizard)/actions/customactions.xml" parse="xml" ></xi:include>
 
     <action name="FKT_AddTemplateInstallationsHint $dvar(definition_alias_mediaplayer_wizard)">
-        <action name="check, if allready in hint" string="modifyvar" varname="$var(INSTALLATIONHINT)"  operator="find" parameter1="$var(TEMPLATETHINT)" parameter2="findresult"/>
+        <action name="check, if allready in hint" string="modifyvar" varname="$var(INSTALLATIONHINT)"  operator="find" parameter1="$var(TEMPLATETHINT)" parameter2="findresult" debugpars="nopars"/>
         <action name="if not in hint" string="if $var(findresult)==-1"/>
 
-          <action name="Add Installation Hint" string="modifyvar" varname="INSTALLATIONHINT" parameter1="[b][color=#FFFF00]$dvar(definition_templatename_mediaplayer_wizard)[/color][/b]&#10;&#10;$var(TEMPLATETHINT)&#10;&#10;" operator="concatenate"/>
+          <action name="Add installation hInt" string="modifyvar" varname="INSTALLATIONHINT" parameter1="[b][color=#FFFF00]$dvar(definition_templatename_mediaplayer_wizard)[/color][/b]&#10;&#10;$var(TEMPLATETHINT)&#10;&#10;" operator="concatenate" debugpars="nopars"/>
 
 
         <action name="" string="endif" />

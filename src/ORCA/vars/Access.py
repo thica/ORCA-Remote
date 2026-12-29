@@ -1,29 +1,14 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing import Any
 from typing import Dict
 
 from ORCA.vars.Links        import TriggerLinkActions
 from ORCA.vars.Replace      import ReplaceVars
-from ORCA.utils.TypeConvert import ToUnicode
+from ORCA.utils.typeconvert import ToUnicode
 import ORCA.vars.Globals
 from ORCA.Globals           import Globals
 
@@ -31,6 +16,7 @@ __all__ = ['DelVar',
            'GetVar',
            'SetDefVar',
            'SetVar',
+           'AddArrayVar',
            'ExistLVar',
            'ExistVar',
            'SetVarWithOutVarTranslation'
@@ -48,6 +34,17 @@ def _SetVarSub(uVarName:str, oVarValue:Any) -> None:
     NewValue = oVarValue
     OldValue = ORCA.vars.Globals.dUserVars.get(uVarName)
     ORCA.vars.Globals.dUserVars[uVarName] = NewValue
+
+    from kivy.logger import Logger
+    if uVarName!="LOCALTIME":
+        if len(NewValue)<200:
+            Logger.debug(f'Setting Var "{uVarName}" with value "{NewValue}"')
+        else:
+            Logger.debug(f'Setting Var "{uVarName}" with value "{NewValue[:200]}..."')
+
+    if "$var(" in NewValue:
+        NewValue=ReplaceVars(NewValue)
+
     if OldValue != NewValue:
         TriggerLinkActions(uVarName=uVarName)
 
@@ -67,7 +64,7 @@ def SetVar(uVarName:str, oVarValue:Any, uContext:str='') -> None:
     :param str uVarName: Variable name to use. This can be a variable as well
     :param object oVarValue: Value to set, usually a unicode string, can be any other object.
     If you pass a dict, then for each dict member a varname with its value will get assigned (the dict member names will be separated by an underscore)
-    If you pass a list or tuple, then for each list member a varname with its value will get assigned as a array [x] where x starts with 0)
+    If you pass a list or tuple, then for each list member a varname with its value will get assigned as an array [x] where x starts with 0)
     :param str uContext: The context for the variable. Internally the context will be added as a prefix to the variable name
     """
 
@@ -149,3 +146,23 @@ def ExistVar(uVarName:str,  uContext:str='') -> bool:
     :return: True/False, depends of the var exists
     """
     return ORCA.vars.Globals.dUserVars.get(uContext + ReplaceVars(uVarName)) is not None
+
+
+def AddArrayVar(uVarName:str,  oVarValue:Any, uContext:str='') -> None:
+    """
+    Appends a var to an array
+
+    :param str uVarName: The base var name
+
+    :param str uContext: The context for the variable. Internally the context will be added as a prefix to the variable name
+
+    :return: True/False, depends of the var exists
+    """
+    uRealVarName: str = uContext + uVarName
+    i:int
+    for i in range(10000):
+        uVarName=f'{uRealVarName}_[{str(i)}]'
+        if ORCA.vars.Globals.dUserVars.get(uVarName) == None:
+            break
+    _SetVarSub(uVarName=uVarName, oVarValue=oVarValue)
+    return None

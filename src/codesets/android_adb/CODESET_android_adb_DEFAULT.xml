@@ -7,8 +7,8 @@
       <description language='English'>Default commandset for Android by adb</description>
       <description language='German'>Standard Kommandos für Android über adb</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/codesets/android_adb/CODESET_android_adb_DEFAULT.xml</local>
@@ -79,11 +79,12 @@ WikiDoc:End
   <action string="codeset" name='menu'          waitforresponse='0' cmd='Shell' params="input keyevent 82" />
 
   <action name='startapp'>
-    <action  string="codeset" name='getapplist_int'    waitforresponse='1' cmd='GetAppList' params="pm list packages -f"/>
-    <action  string="codeset" name='getappname_int'    waitforresponse='1' cmd='GetAppName' params="$var(startapp)" ldestvar="appnamereal"  />
-    <action  string="codeset" name='dump_app'          waitforresponse='1' cmd='Shell'             params="pm dump $cvar(appnamereal)" ldestvar="appdump" />
-    <action  string="codeset" name='get-intent'        waitforresponse='1' cmd='GetAppIntent'      params="$cvar(appnamereal)|||$cvar(appdump)" ldestvar="appintent" />
-    <action  string="codeset" name='startapp_byintent' waitforresponse='1' cmd='Shell'      params="am start -a android.intent.action.MAIN -d -n $cvar(appintent)" />
+    <action1  string="codeset" name='getapplist_int'    waitforresponse='1' cmd='GetAppList' params="pm list packages -f"/>
+    <action1  string="codeset" name='getappname_int'    waitforresponse='1' cmd='GetAppName' params="$var(startapp)" ldestvar="appnamereal"  />
+    <action1  string="codeset" name='dump_app'          waitforresponse='1' cmd='Shell'             params="pm dump $cvar(appnamereal)" ldestvar="appdump" />
+    <action1  string="codeset" name='get-intent'        waitforresponse='1' cmd='GetAppIntent'      params="$cvar(appnamereal)|||$cvar(appdump)" ldestvar="appintent" />
+    <action1  string="codeset" name='startapp_byintent' waitforresponse='1' cmd='Shell'      params="am start -a android.intent.action.MAIN -d -n $cvar(appintent)" />
+    <action   string="codeset" name='startapp'          waitforresponse='1' cmd='StartApp'   params="$var(startapp)" />
   </action>
 
   <action string="codeset" name='startapp_oldapi'      waitforresponse='0' cmd='Shell'  params="am start -n $var(startapp)" />
@@ -266,6 +267,10 @@ WikiDoc:End
   <action string="codeset" name='send_string'   waitforresponse='0' cmd='Shell' params="input text '$cvar(SENDTEXT)'"/>
 
   <action name="ping" type="alias" cmd="getpowerstatus" />
+  <action string="codeset" name='getvolume'   />
+
+  <!-- #todo rewort -->
+
 </includes>
 
    <!--

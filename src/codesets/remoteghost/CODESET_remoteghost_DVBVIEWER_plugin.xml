@@ -11,8 +11,8 @@
       <description language='English'>DVBViewer Control using Eventghost / Plugin-Events</description>
       <description language='German'>DVBViewer Kontrolle über Eventghost / Plugin-Events</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/codesets/remoteghost/CODESET_remoteghost_DVBVIEWER_plugin.xml</local>

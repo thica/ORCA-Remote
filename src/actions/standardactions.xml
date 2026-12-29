@@ -2,16 +2,19 @@
 <!-- Actions which can be assigned to buttons -->
 <includes  xmlns:xi="http://www.w3.org/2001/XInclude">
   <action name="Send" string="sendcommand" />
-  <action name="SendCommand" />  #dummy, used by widget actions to address directly codset actions
+  <!-- #dummy, used by widget actions to address directly codset actions       -->
+
+  <action name="SendCommand" />
 
   <action name="Setvar" string="setvar" />
-  <action name="StopApp" string="stopapp" />
+  <action name="StopApp" replaceoption="replaceexisting">
+    <action name="Send Standard Notification to stop the app" string="sendnotification" notification="stopapp" />
+  </action>
+
   <action name="Show Page" string="showpage" />
   <action name="Set Focus" string="setfocus" />
   <action name="NoAction" string="noaction" />
 
-  <action name="Update Page Clocks" string="updatewidget {pageclocks}" />
-  <action name="Update Page Dates"  string="updatewidget {pagedates}" />
   <action name="Send Power Toggle" string="sendcommand power_toggle" />
   <action name="Send Power On" string="sendcommand power_on" />
   <action name="Send Power Off" string="sendcommand power_off" />
@@ -32,6 +35,7 @@
   <action name="Send DVDMenu" string="sendcommand dvdmenu" />
   <action name="Send Menu2" string="sendcommand menu2" />
   <action name="Send Home" string="sendcommand home" />
+  <action name="Send Hub" string="sendcommand hub" />
   <action name="Send Option" string="sendcommand option" />
   <action name="Send Exit" string="sendcommand exit" />
   <action name="Send Return" string="sendcommand return" />
@@ -57,7 +61,7 @@
   <action name="Send Repeat Off" string="sendcommand repeat_off" />
   <action name="Send Repeat Toggle" string="sendcommand repeat_toggle" />
   <action name="Send Eject" string="sendcommand eject" />
-  <action name="Send Close CD" string="sendcommand clsoecd" />
+  <action name="Send Close CD" string="sendcommand closecd" />
 
   <action name="Send Teletext Toggle" string="sendcommand teletext_toggle" />
   <action name="Send Teletext On" string="sendcommand teletext_on" />
@@ -144,6 +148,8 @@
   <action name="Send Mute Toggle" string="sendcommand mute_toggle" />
   <action name="Send Mute On" string="sendcommand mute_on" />
   <action name="Send Mute Off" string="sendcommand mute_off" />
+  <action name="Send Get Muted" string="sendcommand get_muted" retvar="$var(CURRENTMUTESTATUS)"/>
+
   <action name="Send Tuning Up" string="sendcommand tuning_up" />
   <action name="Send Tuning Down" string="sendcommand tuning_down" />
   <action name="Send Tuning Stop" string="sendcommand tuning_stop" />
@@ -243,6 +249,11 @@
   <action name="Send Source Component" string="sendcommand source component" />
   <action name="Send Source Music" string="sendcommand source music" />
 
+  <action name="Send Speaker Soundbar" string="sendcommand speaker soundbar" />
+  <action name="Send Speaker Device" string="sendcommand speaker devices" />
+  <action name="Send Speaker External" string="sendcommand speaker external" />
+  <action name="Send Speaker Bluetooth" string="sendcommand speaker bluetooth" />
+
   <action name="Send Effect 1" string="sendcommand effect 1" />
   <action name="Send Effect 2" string="sendcommand effect 2" />
   <action name="Send Effect 3" string="sendcommand effect 3" />
@@ -281,56 +292,134 @@
   <action name="gotofirstpage" string="showpage $var(FIRSTPAGE)" />
   <action name="gotofirstpagefromsettings" string="showpage $var(FIRSTPAGE)" effect="fallout"/>
   <action name="gotolastpage" string="showpage $var(LASTPAGE)" />
-  <action name="askonexit" string="showquestion" title="$lvar(5003)" message="$lvar(5004)" actionyes="StopApp" actionno="dummy"/>
+  <action name="askonexit" string="showquestion" title="$lvar(5003)" message="$lvar(5004)" actionyes="askonexit_sub" actionno="dummy"/>
 
-  <action name="gotosettingspage" >
-    <action name="show hourglass" string="showpage Page_Wait" effect="no" />
-    <action name="gotosettingspage" string="showpage Page_Settings" effect="risein" />
+  <action name="askonexit_sub" >
+    <action name="Exit_StopApp" string="StopApp" />
   </action>
 
-  <action name="gotointerfacesettingspage" >
+  <action name="gotosettingspage" >
+    <action name="Set String for Wait Popup" string="setvar WAITMESSAGE=$lvar(5046)" />
     <action name="show hourglass" string="showpage Page_Wait" effect="no" />
+    <action name="gotosettingspage (show)" string="showpage Page_Settings" effect="risein" />
+  </action>
+
+  <action name="app_gotointerfacesettingspage" >
+    <action name="show hourglass" string="showpage Page_Wait" effect="no" />
+    <action name="Set String for Wait Popup" string="setvar WAITMESSAGE=$lvar(5047)" />
     <action name="gotosettingspage" string="showpage Page_InterfaceSettings" effect="risein" />
   </action>
 
+  <action name="app_stop">
+    <action name="Send Standard Notification Ealy 1" string="sendnotification" notification='on_stopapp_early1' />
+    <action name="Send Standard Notification Ealy 2" string="sendnotification" notification='on_stopapp_early2' />
+    <action name="Send Standard Notification Ealy 3" string="sendnotification" notification='on_stopapp_early3' />
+    <action name="Send Standard Notification Ealy 4" string="sendnotification" notification='on_stopapp_early4' />
+    <action name="Send Standard Notification Ealy 5" string="sendnotification" notification='on_stopapp_early5' />
+    <action name="Send Standard Notification" string="sendnotification"        notification='on_stopapp' />
+    <action name="StopApp_Finally" string="stopapp" />
+  </action>
 
-  <action name="on_pause">
-    <action1 name="temporary disabled" string="exitaction"  />
+  <action name="app_on_pause">
     <action name="If not already on pause" string="if $var(ONPAUSE)!=TRUE" />
+      <action name="Set APP Var" string="setglobalvar bOnSleep=True" />
+
+     <!-- we create the queuse every time , as status of interfaces and scripts might have changed -->
       <!-- Timer for the resume checker -->
-      <action1 name="start check resume timer" string="definetimer" timername="CheckOnSleepTimer" interval="20" switch="on" actionname="checkonsleep" doonpause="1"/>
       <action name="Initialize Value" string="setvar ONPAUSE=TRUE" />
-      <action name="Safe Current Page Name (On Pause)" string="setvar TMPPAGENAME=$var(CURRENTPAGE)" condition="$var(CURRENTPAGE)!=Page_Wait" />
-      <action name="show wait (On Pause)" string="showpage Page_Wait"  condition="$var(CURRENTPAGE)!=Page_Wait" />
-      <action name="OnPause_WaitLoop" string="noaction" />
-        <action name="wait" string="wait 1"  />
-        <action name="break loop" string="setvar ONPAUSE=FALSE" condition="$var(CURRENTPAGE)!=Page_Wait"/>
-      <action name="loop" string="goto OnPause_WaitLoop" condition="$var(ONPAUSE)==TRUE" />
-      <action1 name="resume check resume timer" string="definetimer" timername="CheckOnSleepTimer" switch="off" />
-      <action name="In case the loop has been interrupted by ESC" string="setvar ONPAUSE=FALSE"/>
-      <action name="Wait For Connectivity" string="waitforconnectivity" />
-      <action name="Remove Wait Page (on Resume)" string="showpage $var(TMPPAGENAME)"  condition="$var(TMPPAGENAME)!=Page_Wait" />
-      <action name="if date has changed (on Resume)" string="call Update Page Dates"   />
+      <action name="Initialize Value" string="setvar app_on_pause_TMPPAGENAME=" />
+      <action name="Set String for Wait Popup"         string="setvar WAITMESSAGE=$lvar(5050)" />
+
+      <action name="If we want to have details" string="if $var(SETTING_SHOWDETAILSRESUME)==1"/>
+        <action name="Safe Current Page Name (On Pause)" string="setvar app_on_pause_TMPPAGENAME=$var(CURRENTPAGE)" condition="$var(CURRENTPAGE)!=Page_Wait" />
+        <action name="show wait (On Pause)" string="showpage Page_Wait"  condition="$var(CURRENTPAGE)!=Page_Wait"  />
+      <action name="endif" string="endif" />
+
+      <action name="Wait For Connectivity"                       string="call app_WaitForConnectivity" />
+
+      <action name="Create Action List For Interfaces"            string="createactionlist"  type="interfaces" functionname="LoopThroughInterfaceAndSettingsNeedsPause"    filter="needspause" />
+      <action name="Create Action List For Interfaces"            string="createactionlist"  type="interfaces" functionname="LoopThroughInterfaceAndSettingsNeedsResume"   filter="needsresume" />
+      <action name="Create Action List For Interfaces"            string="createactionlist"  type="interfaces" functionname="LoopThroughInterfaceAndSettingsNeedsRestore"  filter="needsrestore" />
+      <action name="Create Action List For scripts"               string="createactionlist"  type="scripts"    functionname="LoopThroughScriptsAndSettingsNeedsPause"      filter="needspause" />
+      <action name="Create Action List For scripts"               string="createactionlist"  type="scripts"    functionname="LoopThroughScriptsAndSettingsNeedsResume"     filter="needsresume" />
+      <action name="Create Action List For scripts"               string="createactionlist"  type="scripts"    functionname="LoopThroughScriptsAndSettingsNeedsRestore"    filter="needsrestore" />
+      <action name="Pause Interfaces"                             string="call LoopThroughInterfaceAndSettingsNeedsPause"   INTERFACEFUNCTION="app_PauseInterFaceForSetting"  />
+      <action name="Resume Interfaces"                            string="call LoopThroughInterfaceAndSettingsNeedsResume"  INTERFACEFUNCTION="app_ResumeInterFaceForSetting"  />
+      <action name="Restore Interfaces"                           string="call LoopThroughInterfaceAndSettingsNeedsRestore" INTERFACEFUNCTION="app_RestoreInterFaceForSetting"  />
+      <action name="Pause Scripts"                                string="call LoopThroughScriptsAndSettingsNeedsPause"     SCRIPTFUNCTION="app_PauseScriptForSetting"  />
+      <action name="Resume Scripts"                               string="call LoopThroughScriptsAndSettingsNeedsResume"    SCRIPTFUNCTION="app_ResumeScriptForSetting"  />
+      <action name="Restore Scripts"                              string="call LoopThroughScriptsAndSettingsNeedsRestore"   SCRIPTFUNCTION="app_RestoreScriptForSetting"  />
+
+      <action name="If we want to have details" string="if $var(SETTING_SHOWDETAILSRESUME)==1"/>
+        <action name="Remove Wait Page (on Resume)" string="showpage $var(app_on_pause_TMPPAGENAME)"  condition="$var(app_on_pause_TMPPAGENAME)!=Page_Wait" />
+        <action name="Restore Current Page Name (On Pause)" string="setvar $var(CURRENTPAGE)=$var(app_on_pause_TMPPAGENAME)" condition="$var(app_on_pause_TMPPAGENAME)!=" />
+        <action name="Set String for Wait Popup"   string="setvar WAITMESSAGE=$lvar(5050)" />
+      <action name="endif" string="endif" />
+
+      <action name="Set App  Var" string="setglobalvar bOnSleep=False" />
+      <action name="Set Action Var" string="setvar ONPAUSE=FALSE" />
+
     <action name="endif" string="endif" />
   </action>
 
-  <action name="checkonsleep">
-    <action name="resume App" string="resumeapp" condition="$var(ONPAUSE)==TRUE"/>
-  </action>
+<action name="app_PauseInterFaceForSetting">
+  <action name= 'Set Wait Message' string="setvar WAITMESSAGE=$lvar(5054) $par(interfacename)/$par(configname)" condition="$var(SETTING_SHOWDETAILSRESUME)==1"/>
+  <action name= "Pause Interface" string="pauseinterface"  interface="$par(interfacename)" configname="$par(configname)"  />
+</action>
 
-  <action name="on_resume">
-    <action name="Stop Loop" string="setvar ONPAUSE=FALSE" force="1"/>
-  </action>
+<action name="app_ResumeInterFaceForSetting">
+  <action name= 'Set Wait Message' string="setvar WAITMESSAGE=$lvar(5055) $par(interfacename)/$par(configname)" condition="$var(SETTING_SHOWDETAILSRESUME)==1"/>
+  <action name= "Resume Interface" string="resumeinterface"  interface="$par(interfacename)" configname="$par(configname)"  />
+</action>
 
-  <action name="createnextpage">
+<action name="app_RestoreInterFaceForSetting">
+  <action name= 'Set Wait Message' string="setvar WAITMESSAGE=$lvar(5056) $par(interfacename)/$par(configname)" condition="$var(SETTING_SHOWDETAILSRESUME)==1"/>
+  <action name= "Restore Interface" string="restoreinterface"  interface="$par(interfacename)" configname="$par(configname)"  />
+</action>
+
+<action name="app_PauseScriptForSetting">
+  <action name= 'Set Wait Message' string="setvar WAITMESSAGE=$lvar(5054) $par(scriptname)/$par(configname)" condition="$var(SETTING_SHOWDETAILSRESUME)==1"/>
+  <action name= "Pause Script" string="pausescript"  script="$par(scriptname)" configname="$par(configname)"  />
+</action>
+
+<action name="app_ResumeScriptForSetting">
+  <action name= 'Set Wait Message' string="setvar WAITMESSAGE=$lvar(5055) $par(scriptname)/$par(configname)" condition="$var(SETTING_SHOWDETAILSRESUME)==1"/>
+  <action name= "Resume Script" string="resumescript"  script="$par(scriptname)" configname="$par(configname)"  />
+</action>
+
+ <action name="app_RestoreScriptForSetting">
+  <action name= 'Set Wait Message' string="setvar WAITMESSAGE=$lvar(5056) $par(scriptname)/$par(configname)" condition="$var(SETTING_SHOWDETAILSRESUME)==1"/>
+  <action name= "Restore Script" string="restorescript"  script="$par(scriptname)" configname="$par(configname)"  />
+</action>
+
+<action name="app_deinit">
+     <action name="Set String for Wait Popup"                     string="setvar WAITMESSAGE=$lvar(5057) ..." />
+      <action name="show wait (app_deinit)"                       string="showpage Page_Wait"  condition="$var(CURRENTPAGE)!=Page_Wait"  />
+      <action name="Create Action List For Interfaces"            string="createactionlist"  type="interfaces" functionname="LoopThroughInterfaceAndSettingsNeedsDeInit"  filter="needsdeinit" />
+      <action name="Create Action List For Scripts"               string="createactionlist"  type="scripts"    functionname="LoopThroughScriptsAndSettingsNeedsDeInit"  filter="needsdeinit" />
+      <action name="Stop Interfaces"                              string="call LoopThroughInterfaceAndSettingsNeedsDeInit" INTERFACEFUNCTION="app_DeInitInterFaceForSetting"  />
+      <action name="Stop Scripts"                                 string="call LoopThroughScriptsAndSettingsNeedsDeInit" SCRIPTFUNCTION="app_DeInitScriptForSetting"  />
+ </action>
+
+<action name="app_DeInitInterFaceForSetting">
+  <action name= 'Set Wait Message' string="setvar WAITMESSAGE=$lvar(5057) $par(interfacename)/$par(configname)" />
+  <action name= "Stop Interface" string="deinitinterface"  interface="$par(interfacename)" configname="$par(configname)"  />
+</action>
+
+<action name="app_DeInitScriptForSetting">
+  <action name= 'Set Wait Message' string="setvar WAITMESSAGE=$lvar(5057)  $par(scriptname)" />
+  <action name= "Stop Script" string="deinitscript"  script="$par(scriptname)" configname="$par(configname)"  />
+</action>
+
+  <action name="app_createnextpage">
     <action name="Show Wait Picture" string="enablewaitpicture" />
     <action name="Create Next Page"  string="createpages"              pagename="nextpage"/>
     <action name="Hide Wait Picture" string="disablewaitpicture" />
   </action>
 
-  <action name="Fkt WaitForDeviceReady">
+  <action name="app_WaitForDeviceReady">
     <!-- We make sure, that we do not call ourselves again and again
-          so lets evaluate the name of the current page -->
+          so let's evaluate the name of the current page -->
     <action name="Skip Check1" string="goto Back to calling page" condition="$var(CURRENTPAGE)==Page_Wait_For_Device" />
     <action name="Skip Check2" string="goto Back to calling page" condition="$var(CURRENTPAGE)==Page_Wait_For_Device_NoPowerOn" />
     <action name="SET" string="setvar WAITFORDEVICESTOPWAIT=FALSE" />
@@ -347,17 +436,75 @@
     <action name="Emergency Exit Check1" string="goto ShowFirstPage" condition="$var(LASTPAGE)==Page_Wait_For_Device" />
     <action name="Emergency Exit Check2" string="goto ShowFirstPage" condition="$var(LASTPAGE)==Page_Wait_For_Device_NoPowerOn" />
     <action name="ShowCallingPage" string="showpage $var(PAGEWAITRETURN)" />
-    <action name="goto exit" string="goto End Fkt WaitForDeviceReady"/>
+    <action name="goto exit" string="goto End_app_WaitForDeviceReady"/>
     <action name="ShowFirstPage" string="showpage $var(FIRSTPAGE)"/>
-    <action name="End Fkt WaitForDeviceReady" />
+    <action name="End_app_WaitForDeviceReady" />
     <action name="Disable Tiny Wait picture" string="disablewaitpicture" />
   </action>
 
-  <action name="Fkt WaitForDeviceAbort" string="setvar WAITFORDEVICESTOPWAIT=TRUE" force="1" />
+  <action name="app_WaitForConnectivity">
+      <action name="if we have not loaded the definition (the skin has been loaded)" string="if $var(DEFINITIONNAME)=="/>
+        <action name="Wait For Connectivity" string="waitforconnectivity" />
+      <action name="endif" string="endif" />
+      <action name="if we have loaded the definition (the skin has been loaded)" string="if $var(DEFINITIONNAME)!="/>
+        <action name="Init Var" string="setvar TMPPAGENAME_app_WaitForConnectivity="  />
+        <action name="Safe Current Page Name" string="setvar TMPPAGENAME_app_WaitForConnectivity=$var(CURRENTPAGE)" condition="$var(CURRENTPAGE)!=Page_Wait" />
+        <action name="save Wait Message" string="setvar TMPWAITMESSAGE_app_WaitForConnectivity=$var(WAITMESSAGE)"/>
+        <action name="Set Wait Message" string="setvar WAITMESSAGE=$lvar(5012)"/>
+        <action name="show wait (app_WaitForConnectivity)" string="showpage Page_Wait"  condition="$var(CURRENTPAGE)!=Page_Wait"  />
+        <action name="Wait For Connectivity" string="waitforconnectivity" nogui="1"/>
+        <action name="if we have a pagename" string="if $var(TMPPAGENAME_app_WaitForConnectivity)!="/>
+         <action name="Remove Wait Page (app_WaitForConnectivity)" string="showpage $var(TMPPAGENAME_app_WaitForConnectivity)"  condition="$var(TMPPAGENAME_app_WaitForConnectivity)!=Page_Wait" />
+        <action name="endif" string="endif" />
+        <action name="Restore Wait Message" string="setvar WAITMESSAGE=$var(TMPWAITMESSAGE_app_WaitForConnectivity)"/>
+      <action name="endif" string="endif" />
+  </action>
 
-  <action name="Fkt WaitForDevicePowerOn" string="call $var(DEVICEPOWERONCMD)" force="1" />
+  <action name="app_WaitForDeviceAbort" string="setvar WAITFORDEVICESTOPWAIT=TRUE" force="1" />
 
-<action name="Fkt ShowInstallationHint">
+  <!-- Shows a dialog, until the user confirmed something on a device (eg pairing / allow access) or cancelled it. No timeout.
+       Triggered by the notification "on_userconfirmation_request", which is sent by a module (interface / script)
+       Parameters ($par, defaults are given on registration in standardpagestartactions.xml):
+         message       : The text to show
+         title         : The title to show
+         statusvar     : The name of the status var: WAITING (set here), CONFIRMED (set by the module or the checkaction), CANCELLED (set on cancel)
+         checkaction   : Optional: Action, which is called periodically (eg to check, if the user confirmed)
+         cancelaction  : Optional: Action, which is called, if the user cancelled
+         interval      : Interval (ms) to call the checkaction
+         interfacename : Passed to checkaction and cancelaction
+         configname    : Passed to checkaction and cancelaction
+  -->
+  <action name="app_WaitForUserConfirmation">
+    <action name="Skip, if already shown"           string="goto End_app_WaitForUserConfirmation" condition="$var(CURRENTPAGE)==Page_Wait_For_UserConfirmation" />
+    <action name="Set Title"                        string="setvar USERCONFIRMATION_TITLE=$par(title)" />
+    <action name="Set Message"                      string="setvar USERCONFIRMATION_MESSAGE=$par(message)" />
+    <action name="Set Status Var Name"              string="setvar USERCONFIRMATION_STATUSVAR=$par(statusvar)" />
+    <action name="Set Interval"                     string="setvar USERCONFIRMATION_INTERVAL=$par(interval)" />
+    <action name="Set Status Waiting"               string="setvar $par(statusvar)=WAITING" />
+    <action name="Save Return Page"                 string="setvar USERCONFIRMATION_RETURNPAGE=$var(CURRENTPAGE)" />
+    <action name="Show Dialog"                      string="showpage Page_Wait_For_UserConfirmation" />
+    <action name="UserConfirmation Check"           string="call $par(checkaction)" interfacename="$par(interfacename)" configname="$par(configname)" condition="'$par(checkaction)'!=''" />
+    <!-- read the status var by its name -->
+    <action name="Get Status (Name)"                string="setvar USERCONFIRMATION_STATUS=$par(statusvar)" />
+    <action name="Get Status (Value)"               string="modifyvar" varname="USERCONFIRMATION_STATUS" operator="fromvar" />
+    <action name="Exit Loop"                        string="goto UserConfirmation Close" condition="$var(USERCONFIRMATION_STATUS)!=WAITING" />
+    <action name="Wait"                             string="wait $var(USERCONFIRMATION_INTERVAL)" />
+    <action name="Loop"                             string="goto UserConfirmation Check" />
+    <action name="UserConfirmation Close" />
+    <action name="if cancelled"                     string="if $var(USERCONFIRMATION_STATUS)==CANCELLED" />
+      <action name="Call Cancel Action"             string="call $par(cancelaction)" interfacename="$par(interfacename)" configname="$par(configname)" condition="'$par(cancelaction)'!=''" />
+    <action name="endif"                            string="endif" />
+    <action name="Back to calling page"             string="showpage $var(USERCONFIRMATION_RETURNPAGE)" />
+    <action name="End_app_WaitForUserConfirmation" />
+  </action>
+
+  <action name="app_UserConfirmationAbort" string="setvar $var(USERCONFIRMATION_STATUSVAR)=CANCELLED" force="1" />
+
+  <action name="app_WaitForDevicePowerOn">
+    <action name="app_WaitForDevicePowerOnDoIt" string="call $var(DEVICEPOWERONCMD)" force="1" />
+  </action>
+
+<action name="app_ShowInstallationHint">
   <action name="INIT the Var for Installationhinstatus" string="setvar SHOWINSTALLATIONHINT=" />
   <action name="Load Status" string="modifyvar" varname="SHOWINSTALLATIONHINT"  operator="load" parameter1="TRUE" parameter2="$var(DEFINITIONNAME)"/>
   <action name="if we haven't showed it by now" string="if '$var(SHOWINSTALLATIONHINT)'=='TRUE'"/>
@@ -401,7 +548,7 @@
       <action name="Check, if we already found something" string="getinterfacesetting" interfacename="$par(DISCOVERINTERFACE)" configname="$par(DISCOVERCONFIG)" varname="OldDiscoveredIP" retvar="TMPOLDIP"/>
       <action name="If we dont have found something previously" string ="if" condition="$var(TMPOLDIP)==" />
         <action name="Show message" string="showquestion" title="$lvar(597)" message="$lvar(450) $par(DISCOVERDETAILS)" dontstopqueue="1"/>
-        <action name="Wait to make sure, popup comes" string="wait 500" />
+        <action name="Wait to make sure, popup comes" string="wait 1000" />
         <action name="Direct Discover" string="discover" interface="$par(DISCOVERINTERFACE)" configname="$par(DISCOVERCONFIG)"/>
         <action name="Save errorcode" string="setvar lasterror=$var(LASTERRORCODE)" />
         <action name="Close message" string="showquestion" close="1"/>
@@ -414,18 +561,16 @@
       <action name="SET" string="setvar LASTERRORCODE=$var(RETCODE_SUCCESS)" />
       <action name="SET" string="setvar RESULTERRORCODE=$var(RETCODE_SUCCESS)" />
       <action name="SET" string="setvar TMPPOS=0" />
-      <action name="Show the Progressbar"  string="showprogressbar" title="$lvar(5041)" message="$lvar(5041)" max="$var(REPMAN_ZIPCNTFILES)" />
+      <action name="Show the Progressbar"  string="showprogressbar" cmd_type="new" title="$lvar(5041)" message="$lvar(5041)" max="$var(REPMAN_ZIPCNTFILES)" />
       <action name="SET" string="setvar TMPBREAKLOOP=1" condition="$var(LASTERRORCODE)!=$var(RETCODE_SUCCESS)"/>
       <action name="if not failed"   string="if $var(LASTERRORCODE)==$var(RETCODE_SUCCESS)" />
         <action name="SET" string="setvar TMPBREAKLOOP=0" />
         <action name="loop through all files" string="forin"  varname="REPMAN_ZIPSOURCEFILENAMES[]" level="1" actionname="CreateZipFilesForRepository_Sub" breakvar="TMPBREAKLOOP" />
         <action name="SET" string="setvar RESULTERRORCODE=$var(LASTERRORCODE)" />
       <action name="endif not failed" string="endif" />
-      <action name="Close the Progressbar" string="showprogressbar"  />
+      <action name="Close the Progressbar" string="showprogressbar" cmd_type="close"  />
       <action name="show message" string="showquestion" title="$lvar(595)" message="Failed to Zip Files" actionyes="dummy" condition="'$var(TMPBREAKLOOP)'!='0'"/>
     </action>
-
-
 
     <action name="CreateZipFilesForRepository_Sub">
         <action name="Create DestFileName part 1"  string="setvar dstfilename=REPMAN_ZIPDESTFILENAMES[$par(forin_index)]" />
@@ -435,7 +580,7 @@
         <action name="Create ZipType part 1"       string="setvar ziptype=REPMAN_ZIPTYPE[$par(forin_index)]" />
         <action name="Create ZipType part 2"       string="modifyvar" varname="ziptype" operator="fromvar"  />
         <action name="increase scrollbar pointer"  string="modifyvar"             varname="TMPPOS" operator="increase"  parameter1="1" />
-        <action name="Update the Progressbar"      string="showprogressbar"       message="$par(forin_value) -> $var(dstfilename)" current="$var(TMPPOS)" />
+        <action name="Update the Progressbar"      string="showprogressbar"  cmd_type="update"     message="$par(forin_value) -> $var(dstfilename)" current="$var(TMPPOS)" />
         <action name="If we Zip a Path"            string="if $var(ziptype)==folder"   />
           <action name="Create SkipFiles part 1"   string="setvar skipfiles=REPMAN_ZIPSKIPFILES[$par(forin_index)]" />
           <action name="Create SkipFiles part 2"   string="modifyvar" varname="skipfiles" operator="fromvar"  />
@@ -549,6 +694,7 @@
     <action name="endif" string="endif"/>
 
   </action>
+
 
 </includes>
 

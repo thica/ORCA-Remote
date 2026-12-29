@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from typing import Dict
@@ -34,8 +34,8 @@ from ORCA.Globals import Globals
       <description language='English'>Script to adding debugging fuctions on specific keys</description>
       <description language='German'>Script um debugging Funktionen auf einzelne Tasten zu legen</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>
@@ -77,6 +77,7 @@ class cScript(cKeyhandlerTemplate):
         self.uSubType           = 'DEBUG'
         self.uSortOrder         = 'last'
         self.uIniFileLocation   = 'none'
+        self.uObjectName = f'{self.uObjectName} Debug'
 
     def HandleKey(self,**kwargs) -> Dict:
         super().HandleKey(**kwargs)

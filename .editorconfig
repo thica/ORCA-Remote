@@ -1,0 +1,8 @@
+# Line endings: LF for all text files, CRLF only for Windows scripts (see .gitattributes)
+root = true
+
+[*]
+end_of_line = lf
+
+[*.{ps1,cmd,bat,iss}]
+end_of_line = crlf

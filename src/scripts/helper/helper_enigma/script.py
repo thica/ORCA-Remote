@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,15 +17,16 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-
+from __future__                             import annotations
+import sys
+from typing                                 import TYPE_CHECKING
 from typing                                 import Dict
 from typing                                 import List
 from typing                                 import Union
 from typing                                 import cast
-
 
 from time                                   import struct_time
 from datetime                               import datetime
@@ -39,22 +40,24 @@ from ORCA.vars.Access                       import GetVar
 from ORCA.vars.Access                       import SetVar
 from ORCA.vars.Actions                      import Var_DelArray
 from ORCA.vars.Replace                      import ReplaceVars
-from ORCA.utils.TypeConvert                 import EscapeUnicode
-from ORCA.utils.TypeConvert                 import ToInt
+from ORCA.utils.typeconvert                 import EscapeUnicode
+from ORCA.utils.typeconvert                 import ToInt
 from ORCA.utils.FileName                    import cFileName
 from ORCA.utils.XML                         import GetXMLTextValue
 from ORCA.utils.XML                         import LoadXMLString
-
+from ORCA.utils.Path                        import cPath
 from ORCA.Globals import Globals
+sys.path.append(str(cPath(Globals.oPathScripts + "/common_modules")))
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.interfaces.BaseInterface import cBaseInterFace
     from ORCA.interfaces.BaseInterfaceSettings import cBaseInterFaceSettings
+    from scripts.common_modules.tv_channels import GetChannelReferenceSub
+    from scripts.common_modules.tv_channels import AssignChannelsSub
 else:
-    from typing import TypeVar
-    cBaseInterFace          = TypeVar('cBaseInterFace')
-    cBaseInterFaceSettings  = TypeVar('cBaseInterFaceSettings')
+    # noinspection PyUnresolvedReferences
+    from tv_channels import GetChannelReferenceSub
+    from tv_channels import AssignChannelsSub
 
 typeReference       = Dict[str,str]
 typeReferences      = Dict[str,typeReference]
@@ -83,8 +86,8 @@ typeServices       = Dict[str,typeServiceList]
       <description language='English'>Enigma Helper Script (for DVB Receiver)</description>
       <description language='German'>Enigma Hilfs - Skript (Für DVB Receiver)</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>
@@ -95,6 +98,12 @@ typeServices       = Dict[str,typeServiceList]
       </sources>
       <skipfiles>
       </skipfiles>
+    <dependencies>
+      <dependency>
+        <type>scripts</type>
+        <name>TV Helper Script</name>
+       </dependency>
+    </dependencies>
     </entry>
   </repositorymanager>
 </root>
@@ -163,6 +172,7 @@ class cScript(cBaseScript):
 
     def RunScript(self, *args, **kwargs) -> Union[Dict,None]:
         """ Main Entry point, parses the cmd_type and calls the relevant functions """
+        super().RunScript(*args, **kwargs)
         uCmdType:str
         try:
             if 'cmd_type' in kwargs:
@@ -188,73 +198,13 @@ class cScript(cBaseScript):
 
         :param kwargs: argument dic, need to have definitionalias, interface, configname, force
         """
-        try:
-            uAlias:str                      = ReplaceVars(kwargs['definitionalias'])
-            uInterfaceName:str              = ReplaceVars(kwargs['interface'])
-            uConfigName:str                 = ReplaceVars(kwargs['configname'])
-            uLogoPackFolderName             = ReplaceVars(kwargs['logopackfoldername'])
-            bForce:bool                     = ReplaceVars(kwargs['force'])!='0'
-            oInterFace:cBaseInterFace       = Globals.oInterFaces.GetInterface(uInterfaceName)
-            oSetting:cBaseInterFaceSettings = oInterFace.GetSettingObjectForConfigName(uConfigName=uConfigName)
-            uContext:str                    = oSetting.uContext
-            uSection:str                    = Globals.uDefinitionName
-
-            iMaxBouquets:int                = 9
-            iMaxChannelsPerBouquets:int     = 27
-
-            iBouquetNumber:int
-            uBouquetName:str
-            dBouquetDetail:Dict
-            uVarName:str
-            uVarValue:str
-            dChannels:Dict[int,Dict]
-
-            dServices:Dict[str,Union[Dict,List]] = self.dServices.get(uContext,{})
-            aBouquets:typeBouquetsList = dServices.get('Bouquets',[])
-
-            if uLogoPackFolderName=='':
-                uLogoPackFolderName=self.GetLogoPack()
-
-            for dBouquetDetail in aBouquets:
-                iBouquetNumber = dBouquetDetail['BouquetNum']
-                if iBouquetNumber <=iMaxBouquets:
-                    uBouquetName   = dBouquetDetail['Name']
-                    uVarName = uAlias + '_bouquet_name['+str(iBouquetNumber)+']'
-                    uVarValue = uBouquetName
-                    Globals.oDefinitionConfigParser.set(uSection, uVarName, EscapeUnicode(uVarValue))
-                    SetVar(uVarName=uVarName, oVarValue=uVarValue)
-                    dChannels = dBouquetDetail.get('Channels',{})
-                    for iBouquetChannelNum in dChannels:
-                        if iBouquetChannelNum<=iMaxChannelsPerBouquets:
-                            dChannel = dChannels[iBouquetChannelNum]
-                            uVarName = uAlias+'%s[%d][%d]' % ('_tvlogo',iBouquetNumber,iBouquetChannelNum)
-                            if Globals.oDefinitionConfigParser.get(uSection, uVarName) == 'discover' or bForce:
-                                uVarValue = self.FindChannelLogo(uChannelName=dChannel['ChannelName'],uReference=dChannel['Reference'],uLogoPackFolderName=uLogoPackFolderName)
-                                Globals.oDefinitionConfigParser.set(uSection, uVarName, EscapeUnicode(uVarValue))
-                                SetVar(uVarName=uVarName, oVarValue=uVarValue)
-                                uVarName = uAlias+'%s[%d][%d]' % ('_tvchannel',iBouquetNumber,iBouquetChannelNum)
-                                uVarValue = str(dChannel['ChannelNum'])
-                                Globals.oDefinitionConfigParser.set(uSection, uVarName, uVarValue)
-                                SetVar(uVarName=uVarName, oVarValue=uVarValue)
-            Globals.oDefinitionConfigParser.write()
-            return None
-
-        except Exception as e:
-            self.ShowError(uMsg='Can\'t assign channel numbers', uParConfigName=self.uConfigName,oException=e)
-            return None
-
-    def GetLogoPack(self) -> str:
-        """
-        Finds the first installed tv-logo pack
-        :return: The first installed logo pack name
-        """
-
-        if Globals.aLogoPackFolderNames:
-            return Globals.aLogoPackFolderNames[0]
-        else:
-            self.ShowError(uMsg='Script TV-Logos: No TV Logos available')
-            return ''
-
+        uAlias:str                      = ReplaceVars(kwargs['definitionalias'])
+        uInterfaceName:str              = ReplaceVars(kwargs['interface'])
+        uConfigName:str                 = ReplaceVars(kwargs['configname'])
+        uLogoPackFolderName             = ReplaceVars(kwargs['logopackfoldername'])
+        bForce:bool                     = ReplaceVars(kwargs['force'])!='0'
+        AssignChannelsSub(dServices=self.dServices,uInterfaceName=uInterfaceName,uConfigName=uConfigName,uAlias=uAlias,uLogoPackFolderName=uLogoPackFolderName, bForce=bForce, iMaxBouquets=9, iMaxChannelsPerBouquets=27)
+        return None
 
     def GetChannelReference(self, **kwargs) -> None:
         """
@@ -262,38 +212,12 @@ class cScript(cBaseScript):
 
         :param kwargs: argument dic, need to have retvar, channelnum, interface, configname
         """
-
-        uContext:str    = ''
-        uChannelNum:str = ''
-        uDstVarName:str
-        uInterfaceName:str
-        uConfigName:str
-        uReference:str
-
-        try:
-            uDstVarName     = kwargs['retvar']
-            uChannelNum     = kwargs['channelnum']
-            uInterfaceName  = ReplaceVars(kwargs['interface'])
-            uConfigName     = ReplaceVars(kwargs['configname'])
-
-            oInterFace      = Globals.oInterFaces.GetInterface(uInterfaceName)
-            oSetting        = oInterFace.GetSettingObjectForConfigName(uConfigName=uConfigName)
-            uContext        = oSetting.uContext
-            uChannelNum     = ReplaceVars(uOrgIn=uChannelNum,uContext=uContext)
-            uReference      = quote(self.dServices[uContext]['Channels'][int(uChannelNum)]['Reference'])
-            SetVar(uVarName=uDstVarName , uContext=uContext, oVarValue=uReference)
-            return None
-        except Exception as e:
-            self.ShowError(uMsg='Can\'t find channelreference: %s, context %s ' % (uChannelNum,uContext), uParConfigName=self.uConfigName, oException=e)
-            if not uContext in self.dServices:
-                self.ShowError(uMsg='Context not found, available context:')
-                for uKey in self.dServices:
-                    self.ShowError(uMsg=uKey)
-            else:
-                self.ShowError(uMsg='Channel not found, available channels:')
-                for iChannelNum in self.dServices[uContext]['Channels']:
-                    self.ShowError(uMsg=str(iChannelNum))
-            return None
+        uDstVarName     = kwargs['retvar']
+        uChannelNum     = kwargs['channelnum']
+        uInterfaceName  = ReplaceVars(kwargs['interface'])
+        uConfigName     = ReplaceVars(kwargs['configname'])
+        GetChannelReferenceSub(dServices=self.dServices, uInterfaceName=uInterfaceName, uConfigName=uConfigName, uChannelNum=uChannelNum, uDstVarName=uDstVarName)
+        return None
 
     def ParseServices(self, **kwargs) -> Dict:
         """

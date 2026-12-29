@@ -9,8 +9,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -23,22 +23,24 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from typing                                     import Dict
+from typing                                     import List
 from typing                                     import Optional
 
-from wakeonlan                                  import send_magic_packet
+import ipaddress
+import socket
+
 from kivy.logger                                import Logger
 from ORCA.interfaces.BaseInterface              import cBaseInterFace
 from ORCA.interfaces.BaseInterfaceSettings      import cBaseInterFaceSettings
-from ORCA.action.Action import cAction
+from ORCA.action.Action                         import cAction
 from ORCA.actions.ReturnCode                    import eReturnCode
 from ORCA.utils.FileName                        import cFileName
+from ORCA.utils.Network                         import NormalizeMac
 
-
-import struct, socket
 from ORCA.Globals import Globals
 
 
@@ -50,8 +52,8 @@ from ORCA.Globals import Globals
       <description language='English'>Interface to send a WOL command to device</description>
       <description language='German'>Interface ein WOL Kommando an ein Gerät zu senden</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/wake_on_lan</local>
@@ -68,7 +70,6 @@ from ORCA.Globals import Globals
 
 class cInterface(cBaseInterFace):
 
-
     # noinspection PyUnusedLocal
     # we us it, as it handles some configuration topics on connect
     class cInterFaceSettings(cBaseInterFaceSettings):
@@ -79,12 +80,10 @@ class cInterface(cBaseInterFace):
         self.dSettings:Dict   = {}
         self.oSetting       = None
 
-
     def Init(self, uObjectName: str, oFnObject: Optional[cFileName] = None) -> None:
         super().Init(uObjectName=uObjectName, oFnObject=oFnObject)
         self.oObjectConfig.dDefaultSettings['Host']['active']                        = 'enabled'
         self.oObjectConfig.dDefaultSettings['MAC']['active']                         = 'enabled'
-
 
     def DoAction(self,oAction:cAction) -> eReturnCode:
         self.ShowDebug(uMsg='Request Action Wakeup')
@@ -93,62 +92,83 @@ class cInterface(cBaseInterFace):
         oSetting.Connect()
         oSetting.Disconnect()
         if oAction.dActionPars.get('commandname')=='power_on':
-            return self.WakeOnLan(uMacAddress=oSetting.aIniSettings.uMAC, uHost=oSetting.aIniSettings.uHost,uConfigName=uConfigName)
+            uMac:str = oSetting.aIniSettings.uMAC
+            # First the generic one (sufficient for single homed devices)
+            if SendMagicPacket(uMac=uMac):
+                Logger.debug(f'Magic packet sent to MAC {uMac} using {uWOLDefaultIP}')
+            # and then to the subnet broadcast address of all interfaces (multihomed devices)
+            # 255.255.255.255 is sent by the OS on one interface only (chosen by the routing table, even if the socket is bound to an interface)
+            # A subnet broadcast address has exactly one route: the interface in that subnet
+            try:
+                aBroadcastIPs:List[str] = []
+                for oNetworkInterfaceDetails in Globals.oNetworkDetails.aNetworkInterfaceDetails:
+                    uInterfaceIP:str = oNetworkInterfaceDetails.V4.uIPAddress
+                    uBroadcastIP:str = GetSubnetBroadcastV4(uIP=uInterfaceIP, uNetMask=oNetworkInterfaceDetails.V4.uNetMask, uBroadcast=oNetworkInterfaceDetails.V4.uBroadcast)
+                    if uBroadcastIP == '' or uBroadcastIP in aBroadcastIPs:
+                        continue
+                    aBroadcastIPs.append(uBroadcastIP)
+                    if SendMagicPacket(uMac=uMac, uIP=uBroadcastIP, uInterface=uInterfaceIP):
+                        Logger.debug(f'Magic packet sent to MAC {uMac} using {uBroadcastIP} via interface {uInterfaceIP}')
+            except Exception as e:
+                Logger.error(f'Failed to send WOL Package to the network interfaces for MAC:{uMac} Error:{e}')
+            return eReturnCode.Success
         else:
             Logger.error('wake_lan interface only supports the power_on command')
             return eReturnCode.Error
 
 
-    def WakeOnLan(self,*,uMacAddress:str,uHost:str,uConfigName:str) -> eReturnCode:
-        ''' We do it on different ways to bypass windows x multihomed broadcast problems'''
-        self.ShowInfo(uMsg='Sending Magic Package for '+uMacAddress)
-        uMacAddressNorm:str=self.NormalizeMac(uMacAddress,uConfigName)
-        send_magic_packet(uMacAddressNorm)
-        send_magic_packet(uMacAddressNorm,  ip_address=uHost)
-        send_magic_packet(uMacAddressNorm, ip_address=Globals.uIPSubNetV4)
-        send_magic_packet(uMacAddressNorm, ip_address=Globals.uIPGateWayV4)
-        # this is required on multihomed devives but does not work on windows
-        #send_magic_packet(uMacAddressNorm, interface=Globals.uIPGateWayV4)
+def GetSubnetBroadcastV4(*, uIP:str, uNetMask:str, uBroadcast:str) -> str:
+    """
+    Returns the subnet broadcast address of a network interface
+    Returns an empty string, if the interface can't be used for WOL (no IPv4 address, loopback, no netmask)
+    """
+    if uIP == '' or uIP == '0.0.0.0':
+        return ''
+    try:
+        if ipaddress.IPv4Address(uIP).is_loopback:
+            return ''
+        if uBroadcast != '' and uBroadcast != '0.0.0.0':
+            return uBroadcast
+        if uNetMask == '' or uNetMask == '0.0.0.0':
+            return ''
+        return str(ipaddress.IPv4Network(f'{uIP}/{uNetMask}', strict=False).broadcast_address)
+    except ValueError:
+        return ''
 
-        self.wake_on_lan(uMacAddressNorm)
-        return eReturnCode.Success
 
-    # noinspection PyMethodMayBeStatic
-    def NormalizeMac(self,uMacAddress:str,uConfigName:str) -> str:
-        # Check macaddress format and try to compensate
-        uRet:str = uMacAddress
-        if len(uRet) == 12:
-            pass
-        elif len(uRet) == 12 + 5:
-            sep = uRet[2]
-            uRet = uRet.replace(sep, '')
+uWOLDefaultIP: str   = '255.255.255.255'
+iWOLDefaultPort: int = 9
+
+
+def CreateMagicPacket(uMac: str) -> bytes:
+    bRet:bytes = b''
+    try:
+        uMac:str=NormalizeMac(uMac)
+        bRet = bytes.fromhex('F' * 12 + uMac * 16)
+    except Exception as e:
+        Logger.error(f'failed to create magic packet for {uMac} {e}')
+    return bRet
+
+
+def SendMagicPacket(*, uMac:str, uIP:str = uWOLDefaultIP, iPort:int = iWOLDefaultPort, uInterface:str = '') -> bool:
+    """ Sends the magic packet (IPv4 only). Returns True, if the packet has been sent """
+
+    try:
+        bPacket:bytes = CreateMagicPacket(uMac)
+        if bPacket == b'':
+            return False
+
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as oSock:
+            if uInterface != '':
+                oSock.bind((uInterface, 0))
+            oSock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            oSock.connect((uIP, iPort))
+            oSock.send(bPacket)
+        return True
+    except Exception as e:
+        if uInterface != '':
+            Logger.error(f'Failed to send WOL Package for MAC:{uMac}, IP:{uIP} Interface:{uInterface} Error:{e}')
         else:
-            self.ShowError(uMsg="Wrong format for MAC Address:"+uMacAddress,uParConfigName=uConfigName)
-        return uRet
+            Logger.error(f'Failed to send WOL Package for MAC:{uMac}, IP:{uIP} Error:{e}')
+        return False
 
-    # noinspection PyMethodMayBeStatic
-    def wake_on_lan(self,uMacAddress):
-        """ As usual, Microsoft is not able to code properly, so we need some more code to get it working on Windows """
-
-        i:int
-
-
-        # Pad the synchronization stream.
-        uData = ''.join(['FFFFFFFFFFFF', uMacAddress* 20])
-        bySend_data =  b''
-
-        # Split up the hex values and pack.
-        for i in range(0, len(uData), 2):
-            bySend_data = b''.join([bySend_data, struct.pack('B', int(uData[i: i + 2], 16))])
-
-        # Broadcast it to the LAN
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        sock.sendto(bySend_data, ('255.255.255.255', 9))
-        sock.sendto(bySend_data, (Globals.uIPSubNetV4, 9)) # This should do it, the rest is fallback
-        sock.sendto(bySend_data, ("192.168.1.150", 9))  # This should do it, the rest is fallback
-        sock.sendto(bySend_data, (Globals.uIPGateWayV4, 7))
-        sock.sendto(bySend_data, ('255.255.255.255', 7))
-        sock.sendto(bySend_data, (Globals.uIPSubNetV4, 7))
-
-        sock.close()

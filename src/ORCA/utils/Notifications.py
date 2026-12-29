@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing             import Dict
 from typing             import List
@@ -57,14 +42,14 @@ class cNotifications:
         dArgs['notification']            = uNotification
         iHash:int                        = hash(repr(dArgs)+repr(fNotifyFunction))
         uFilterPageName:str              = kwargs.get('filterpagename','')
-
         aNotificationFunctions:List      = self.dNotifications.get(uNotification, [])
 
         if iHash in self.dNotificationsHash:
             Logger.warning(f'Duplicate notification registration {uNotification}:{dArgs["notificationdescription"]}, replacing old one')
 
         dEntry:Dict = {'function':fNotifyFunction,'args':dArgs,'hash':iHash,'quiet':bQuiet,'valuelinks': aValueLinks}
-        aNotificationFunctions.append(dEntry)
+        if not dEntry in aNotificationFunctions:
+            aNotificationFunctions.append(dEntry)
         self.dNotifications[uNotification]  = aNotificationFunctions
         self.dNotificationsHash[iHash]      = dEntry
         if uFilterPageName:
@@ -92,11 +77,25 @@ class cNotifications:
         else:
             Logger.error('Tried to de-register notification with wrong hash')
 
+    def UnRegisterNotifications_ByOwner(self,*,oOwner:object) -> None:
+        """
+        Unregisters all notifications, where the notify function is a method of the given object (eg if a script / interface is unloaded)
+        :param object oOwner: The object
+        :return: Nothing
+        """
+        aHashes:List[int] = []
+        for iHash, dEntry in self.dNotificationsHash.items():
+            if getattr(dEntry['function'], '__self__', None) is oOwner:
+                aHashes.append(iHash)
+        for iHash in aHashes:
+            self.UnRegisterNotification_ByHash(iHash=iHash)
+
     def SendNotification(self,*,uNotification:str, uDescription:str='', **kwargs) -> Dict:
         """
         Calls the function of all registered notifications for the notification name
         If valuelinks are given, the results of a call are passed to the next called function
         :param str uNotification: The notification
+        :param str uDescription: A description text for the notification for debug purpposes
         :param kwargs: The args to be passed to the called function
         :return: A dict of function results
         """
@@ -117,7 +116,10 @@ class cNotifications:
 
             Globals.oEvents.CopyActionPars(dTarget=dArgs, dSource=dFunction['args'], enReplaceOption=eReplaceOption.eDoNotReplaceTarget)
             if not dFunction['quiet']:
-                Logger.debug(f'Sending notification {uNotification} {uDescription} to {dArgs["notificationdescription"]}')
+                if uDescription:
+                    Logger.debug(f'Sending notification {uNotification} {uDescription} to {dArgs["notificationdescription"]}')
+                else:
+                    Logger.debug(f'Sending notification {uNotification} to {dArgs["notificationdescription"]}')
             Ret = dFunction['function'](**dArgs)
             if isinstance(Ret,dict):
                 dRet = Ret

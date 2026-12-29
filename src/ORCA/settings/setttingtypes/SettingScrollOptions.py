@@ -1,38 +1,29 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing import Union
 from typing import List
+from typing import Callable
 
 from kivy.uix.scrollview                import ScrollView
 from kivy.uix.gridlayout                import GridLayout
 from kivy.uix.popup                     import Popup
 from kivy.uix.togglebutton              import ToggleButton
+from kivy.uix.boxlayout                 import BoxLayout
+from kivy.uix.label                     import Label
+from kivy.uix.checkbox                  import CheckBox
+
 from kivy.uix.textinput                 import TextInput
 from kivy.uix.widget                    import Widget
 from kivy.uix.settings                  import SettingOptions
 from kivy.metrics                       import dp
 
 from ORCA.utils.Path                    import cPath
+from ORCA.utils.typeconvert import ToList
 from ORCA.vars.Replace                  import ReplaceVars
-from ORCA.vars.Actions import Var_GetArray
+from ORCA.vars.Actions                  import Var_GetArray
 from ORCA.widgets.core.MultiLineButton  import cMultiLineButton
 
 from ORCA.settings.setttingtypes.Base   import GetActionList
@@ -58,12 +49,26 @@ class ScrollOptionsPopUp:
         self.bStopVarTrigger:bool                       = False
         self.bIsOpen:bool                               = False
         self.oButtonCancel:Union[cMultiLineButton,None] = None
+        self.oButtonOK: Union[cMultiLineButton, None]   = None
         self.oTextInput:Union[TextInput,None]           = None
         self.oContent:Union[GridLayout,None]            = None
         self.popup:Union[Popup,None]                    = None
+        self.bMultiSelect:bool                          = False
         self.value:str                                  = kwargs.get('value','')
+        self.aValues:List[str]                          = []
         self.title:str                                  = kwargs.get('title','')
-        self.options:List[str]                          = kwargs.get('options','')
+        options:Union[List[str],str]                    = kwargs.get('options','')
+        self.iHash:int                                  = 0
+        self.aButtons:List[ToggleButton]                = []
+        self.aCheckBoxes:List[CheckBox]                 = []
+        self.aLabels:List[Label]                        = []
+        #to emululete a widget behaviour
+        self.text:str                                   =''
+
+        if type(options) is str:
+            self.options=[options]
+        else:
+            self.options=options
 
         if len(self.options)>0:
             if self.options[0]=='$LANGUAGELIST':
@@ -76,7 +81,12 @@ class ScrollOptionsPopUp:
 
         self.bAllWaysOnChange=(kwargs.get('alwaysonchange',0)=='1')
         self.bAddInputField=(kwargs.get('allowtextinput',0)=='1')
-        self.oButtonHeigth=dp(55)
+        self.bMultiSelect = (kwargs.get('multiselect', 0) == '1')
+
+        if not self.bMultiSelect:
+            self.oButtonHeigth=dp(55)
+        else:
+            self.oButtonHeigth = dp(30)
 
         self.bStopVarTrigger = True
         self.value=self.UnhideLanguageVars(self.value)
@@ -96,13 +106,14 @@ class ScrollOptionsPopUp:
             self.value=self.value[:-3]
 
         self.bStopVarTrigger = False
-        Globals.oNotifications.RegisterNotification(uNotification='on_key',fNotifyFunction=self.ClosePopUpbyESC,uDescription= 'Close Settings Popup',aValueLinks=[{'in':'key','out':'key'}])
+        self.iHash = Globals.oNotifications.RegisterNotification(uNotification='on_key',fNotifyFunction=self.ClosePopUpbyESC,uDescription= 'Close Settings Popup',aValueLinks=[{'in':'key','out':'key'}])
 
-    def CreatePopup(self, uValue, fktButttonSelect, fktTextInputSelect):
+    def CreatePopup(self, uValue, pButttonSelect, pTextInputSelect):
 
         """ create the popup """
         i:int                              = 0
         self.oContent:GridLayout           = GridLayout(cols=1, spacing='5dp')
+        self.pButtonSelect:Callable        = pButttonSelect
         oScrollview:ScrollView             = ScrollView( do_scroll_x=False, bar_width='10dp',scroll_type=['bars','content'] )
         oScrollcontent:GridLayout          = GridLayout(cols=1,  spacing='5dp', size_hint=(None, None))
         oScrollcontent.bind(minimum_height = oScrollcontent.setter('height'))
@@ -122,7 +133,7 @@ class ScrollOptionsPopUp:
         # add an inputfield if requested
         if self.bAddInputField:
             self.oTextInput = TextInput(text=uValue, size_hint_y=None, height='30dp',multiline=False, )
-            self.oTextInput.bind(on_text_validate=fktTextInputSelect)
+            self.oTextInput.bind(on_text_validate=pTextInputSelect)
             self.oContent.add_widget(self.oTextInput)
             self.oContent.add_widget(SettingSpacer())
 
@@ -158,32 +169,68 @@ class ScrollOptionsPopUp:
                 aRet.sort()
                 self.options=aRet
             elif self.options[0].endswith('[]'):
-                aRetTmp = Var_GetArray(uVarName = self.options[0] , iLevel = 1)
+                aRetTmp = Var_GetArray(uVarName = self.options[0] , iLevel = 1, bSort = False )
                 aRet = [ReplaceVars('$var('+item+')') for item in aRetTmp]
-                aRet.sort()
+                # aRet.sort()
                 self.options=aRet
 
-        uid = 'test'
+        if self.bMultiSelect:
+            self.aValues=ToList(uValue)
+
+        uid="Test"
+
+        self.aLabels.clear()
+        self.aButtons.clear()
+        self.aCheckBoxes.clear()
 
         for option in self.options:
-            state = 'down' if option == uValue else 'normal'
-            btn = ToggleButton(text=option, state=state, group=uid, size=(self.popup.width, self.oButtonHeigth), size_hint=(None, None),text_size=(self.popup.width, self.oButtonHeigth), valign='middle',halign='center')
-            btn.bind(on_release=fktButttonSelect)
-            btn.iIndex = i
-            oScrollcontent.add_widget(btn)
-            i=i+1
+            if not self.bMultiSelect:
+                uState:str = 'down' if option == uValue else 'normal'
+                oButton:ToggleButton = ToggleButton(text=option, state=uState, group=uid, size=(self.popup.width, self.oButtonHeigth), size_hint=(None, None),text_size=(self.popup.width, self.oButtonHeigth), valign='middle',halign='center')
+                oButton.bind(on_release=pButttonSelect)
+                oButton.iIndex = i
+                self.aButtons.append(oButton)
+                oScrollcontent.add_widget(oButton)
+                i=i+1
+            else:
+                oRow:BoxLayout=BoxLayout(size=(self.popup.width, self.oButtonHeigth), size_hint=(None, None))
+                oLabel:Label = Label(text=option, halign="left", valign="middle", size_hint_x=1.0)
+                oLabel.bind(size=oLabel.setter("text_size"))
+                self.aLabels.append(oLabel)
+                oCheck:CheckBox = CheckBox(active=(option in self.aValues), size_hint=(None,1.0))
+                oCheck.bind(height=oCheck.setter('width'))
+                oCheck.iIndex = i
+                self.aCheckBoxes.append(oCheck)
+                oSpacer = Widget(size_hint_x=None, width="20dp")
+                oRow.add_widget(oLabel)
+                oRow.add_widget(oCheck)
+                oRow.add_widget(oSpacer)
+                oScrollcontent.add_widget(oRow)
 
         # finally, add a cancel button to return on the previous panel
         oScrollview.add_widget(oScrollcontent)
         self.oContent.add_widget(oScrollview)
         self.oContent.add_widget(SettingSpacer())
-        self.oButtonCancel = cMultiLineButton(text=ReplaceVars('$lvar(5009)'), size=(self.popup.width, dp(50)),size_hint=(0.9, None), halign='center', valign='middle')
-        self.oButtonCancel .bind(on_release=self.popup.dismiss)
-        self.oContent.add_widget(self.oButtonCancel)
+        if not self.bMultiSelect:
+            self.oButtonCancel = cMultiLineButton(text=ReplaceVars('$lvar(5009)'), size=(self.popup.width, dp(50)),size_hint=(0.9, None), halign='center', valign='middle')
+            self.oButtonCancel .bind(on_release=self.popup.dismiss)
+            self.oContent.add_widget(self.oButtonCancel)
+        else:
+            oRow: BoxLayout = BoxLayout(orientation="horizontal",size=(self.popup.width, dp(50)),size_hint=(0.9, None))
+            self.oButtonCancel = cMultiLineButton(text=ReplaceVars('$lvar(5009)'),  halign='center', valign='middle')
+            self.oButtonCancel.bind(on_release=self.popup.dismiss)
+            self.oButtonOK = cMultiLineButton(text=ReplaceVars('$lvar(5008)'), halign='center', valign='middle')
+            self.oButtonOK.bind(on_release=self.CreateOptionResultString)
+            oRow.add_widget(self.oButtonOK)
+            oRow.add_widget(self.oButtonCancel)
+            self.oContent.add_widget(oRow)
 
     # noinspection PyUnusedLocal
     def OnClose(self,oPupup:Popup) -> bool:
         self.bIsOpen = False
+        if self.iHash>0:
+            Globals.oNotifications.UnRegisterNotification_ByHash(iHash=self.iHash)
+            self.iHash=0
         return False
 
     # noinspection PyUnusedLocal
@@ -224,6 +271,17 @@ class ScrollOptionsPopUp:
         if uValue.startswith('$lvar(') and uValue.endswith(')') and not ':::' in uValue:
             return '%s [[%s]]' % (ReplaceVars(uValue),uValue[uValue.find('(')+1:-1])
         return uValue
+
+    def CreateOptionResultString(self,oButton):
+        iIndex:int
+        oCheckBox: CheckBox
+        aResult:List = []
+        for iIndex,oCheckBox in enumerate(self.aCheckBoxes):
+            if oCheckBox.active:
+                aResult.append(self.aLabels[iIndex].text)
+        self.text=str(aResult)
+        self.pButtonSelect(self)
+
 
 class SettingScrollOptions(SettingOptions):
     """ Like the kivy options, but with scrollable layout """

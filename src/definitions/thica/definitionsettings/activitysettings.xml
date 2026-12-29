@@ -25,7 +25,7 @@
     <setting title="$lvar(activitytemplate_10026)"    desc="$lvar(activitytemplate_10027)"   var="ACTIVITY_POSTPOWEROFFACTION[1][1]"            type="actions"             default="NoAction" allowtextinput='1' /> />
 
     <setting title="$lvar(activitytemplate_10007) 1 $lvar(activitytemplate_10008) 1 $lvar(activitytemplate_10030) 1"  type="title" />
-    <setting title="$lvar(activitytemplate_10031)"    desc="$lvar(activitytemplate_10032)"   var="ACTIVITYDEVICE[1][1][1]"                      type="string"              default="$dvar(definition_alias_mediaplayer_panasonic_4k)" />
+    <setting title="$lvar(activitytemplate_10031)"    desc="$lvar(activitytemplate_10032)"   var="ACTIVITYDEVICE[1][1][1]"                      type="string"              default="$dvar(definition_alias_mediaplayer_tvlg_4k)" />
     <setting title="$lvar(activitytemplate_10033)"    desc="$lvar(activitytemplate_10034)"   var="ACTIVITYDEVICE_INPUTACTION[1][1][1]"          type="actions"             default="Send Source HDMI 1"  allowtextinput='1'  />
     <setting title="$lvar(activitytemplate_10035)"    desc="$lvar(activitytemplate_10036)"   var="ACTIVITYDEVICE_INITVOLUME[1][1][1]"           type="string"              default="-1" />
     <setting title="$lvar(activitytemplate_10037)"    desc="$lvar(activitytemplate_10038)"   var="ACTIVITYDEVICE_DEINITVOLUME[1][1][1]"         type="string"              default="-1" />
@@ -58,7 +58,7 @@
     <setting title="$lvar(activitytemplate_10026)"    desc="$lvar(activitytemplate_10027)"   var="ACTIVITY_POSTPOWEROFFACTION[1][2]"            type="actions"             default="NoAction" allowtextinput='1' /> />
 
     <setting title="$lvar(activitytemplate_10007) 1 $lvar(activitytemplate_10008) 2 $lvar(activitytemplate_10030) 1"  type="title" />
-    <setting title="$lvar(activitytemplate_10031)"    desc="$lvar(activitytemplate_10032)"   var="ACTIVITYDEVICE[1][2][1]"                      type="string"              default="$dvar(definition_alias_mediaplayer_panasonic_4k)" />
+    <setting title="$lvar(activitytemplate_10031)"    desc="$lvar(activitytemplate_10032)"   var="ACTIVITYDEVICE[1][2][1]"                      type="string"              default="$dvar(definition_alias_mediaplayer_tvlg_4k)" />
     <setting title="$lvar(activitytemplate_10033)"    desc="$lvar(activitytemplate_10034)"   var="ACTIVITYDEVICE_INPUTACTION[1][2][1]"          type="actions"             default="Send Source HDMI 1"  allowtextinput='1'  />
     <setting title="$lvar(activitytemplate_10035)"    desc="$lvar(activitytemplate_10036)"   var="ACTIVITYDEVICE_INITVOLUME[1][2][1]"           type="string"              default="-1" />
     <setting title="$lvar(activitytemplate_10037)"    desc="$lvar(activitytemplate_10038)"   var="ACTIVITYDEVICE_DEINITVOLUME[1][2][1]"         type="string"              default="-1" />
@@ -98,7 +98,7 @@
     <setting title="$lvar(activitytemplate_10026)"    desc="$lvar(activitytemplate_10027)"   var="ACTIVITY_POSTPOWEROFFACTION[1][3]"            type="actions"             default="NoAction" allowtextinput='1' /> />
 
     <setting title="$lvar(activitytemplate_10007) 1 $lvar(activitytemplate_10008) 3 $lvar(activitytemplate_10030) 1"  type="title" />
-    <setting title="$lvar(activitytemplate_10031)"    desc="$lvar(activitytemplate_10032)"   var="ACTIVITYDEVICE[1][3][1]"                      type="string"              default="$dvar(definition_alias_mediaplayer_panasonic_4k)" />
+    <setting title="$lvar(activitytemplate_10031)"    desc="$lvar(activitytemplate_10032)"   var="ACTIVITYDEVICE[1][3][1]"                      type="string"              default="$dvar(definition_alias_mediaplayer_tvlg_4k)" />
     <setting title="$lvar(activitytemplate_10033)"    desc="$lvar(activitytemplate_10034)"   var="ACTIVITYDEVICE_INPUTACTION[1][3][1]"          type="actions"             default="Send Source HDMI 1" allowtextinput='1'  />
     <setting title="$lvar(activitytemplate_10035)"    desc="$lvar(activitytemplate_10036)"   var="ACTIVITYDEVICE_INITVOLUME[1][3][1]"           type="string"              default="-1" />
     <setting title="$lvar(activitytemplate_10037)"    desc="$lvar(activitytemplate_10038)"   var="ACTIVITYDEVICE_DEINITVOLUME[1][3][1]"         type="string"              default="-1" />

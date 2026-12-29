@@ -8,9 +8,9 @@
     <fontsize_button>%h30</fontsize_button>
     <fontsize_text>%h30</fontsize_text>
     <author>Carsten Thielepape</author>
-    <version>6.0.0</version>
+    <version>7.0.0</version>
     <orientations>landscape</orientations>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
     <definitionvars>{"definition_alias_FHEMFS20LIGHTS":"FHEMFS20LIGHTS"}</definitionvars>
   </def_parameter>
 
@@ -22,7 +22,7 @@
   <stopskip/>
 
   <interface_setup>
-    <interface name="telnet">
+    <interface name="telnet2">
       <configuration name ="DEVICE_$dvar(definition_alias_FHEMFS20LIGHTS)">
         <setting name="Port" parameter="7072"/>
         <setting name="Host" parameter="192.168.1.197"/>
@@ -33,15 +33,14 @@
         <setting name="ResultEndString" parameter="[LF]"/>
         <setting name="TimeToClose" parameter="-1"/>
         <setting name="TerminalType" parameter=""/>
-        <setting name="FNCodeset" parameter="CODESET_telnet_fhem_fs20.xml"/>
+        <setting name="FNCodeset" parameter="CODESET_telnet2_fhem_fs20.xml"/>
         <setting name="DisableInterFaceOnError" parameter="0"/>
-        <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
       </configuration>
     </interface>
   </interface_setup>
 
   <settings>
-    <setting title="$lvar(700) (Telnet)" desc="$lvar(701)" var="$dvar(definition_alias_FHEMFS20LIGHTS)_INTERFACE_1" type="scrolloptions" default="telnet" options='$var(INTERFACENAMES)'/>
+    <setting title="$lvar(700) (Telnet)" desc="$lvar(701)" var="$dvar(definition_alias_FHEMFS20LIGHTS)_INTERFACE_1" type="scrolloptions" default="telnet2" options='$var(INTERFACENAMES)'/>
     <setting title="$lvar(702)" desc="$lvar(703)"          var="$dvar(definition_alias_FHEMFS20LIGHTS)_CONFIGNAME_1" type="string" default="DEVICE_$dvar(definition_alias_FHEMFS20LIGHTS)" />
     <setting title="$lvar(fhem_example_10004)"       type="title" />
     <setting title="$lvar(fhem_example_10100) 1"     desc="$lvar(fhem_example_10101)" var="$dvar(definition_alias_FHEMFS20LIGHTS)_DIMMER1_LABEL"        type="string" default="$lvar(fhem_example_10004) 1" />
@@ -74,8 +73,8 @@
       <description language='English'>Simple FHEM example FS20 light</description>
       <description language='German'>Einfaches FHEM Beispiel Licht über FS20</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/fhem example</local>
@@ -91,6 +90,7 @@
       </dependencies>
       <skipfiles>
         <file>$var(APPLICATIONPATH)/definitions/fhem example/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/fhem example/scriptsettings*</file>
         <file>$var(APPLICATIONPATH)/definitions/fhem example/atlas*</file>
       </skipfiles>
     </entry>

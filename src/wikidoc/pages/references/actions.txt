@@ -364,25 +364,10 @@ There is a set of predefined standard gestures available to integrate them into 
 ! width="110" |
 ! width="130" |
 ! width="130" |
-|- border="0" - align="center"
-|http://www.orca-remote.org/images/gestures/gesture_check_left_thumb.png
-|http://www.orca-remote.org/images/gestures/gesture_check_right_thumb.png
-|http://www.orca-remote.org/images/gestures/gesture_circletopclockwise_thumb.png
-|http://www.orca-remote.org/images/gestures/gesture_circlebottomclockwise_thumb.png
 |- align="center"
 | markleft || markright ||  circletopclockwise||circlebottomclockwise
-|- border="0" - align="center"
-|http://www.orca-remote.org/images/gestures/gesture_move_right_thumb.png
-|http://www.orca-remote.org/images/gestures/gesture_move_left_thumb.png
-|http://www.orca-remote.org/images/gestures/gesture_move_up_thumb.png
-|http://www.orca-remote.org/images/gestures/gesture_move_down_thumb.png
 |- align="center"
 | wiperighttoleft ||wipelefttoright || wipedowntoup|| wipeuptodown
-|- border="0" - align="center"
-|http://www.orca-remote.org/images/gestures/gesture_squaretoprightclockwise_thumb.png
-|http://www.orca-remote.org/images/gestures/gesture_squarebottomrightclockwise_thumb.png
-|http://www.orca-remote.org/images/gestures/gesture_squarebottomleftclockwise_thumb.png
-|http://www.orca-remote.org/images/gestures/gesture_squaretopleftclockwise_thumb.png
 |- align="center"
 | squarerighttopclockwise ||squarerightbottomclockwise || squareleftbottomclockwise|| squarelefttopclockwise
 |}

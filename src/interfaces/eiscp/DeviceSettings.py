@@ -1,27 +1,22 @@
-from __future__ import annotations
-from typing import Dict
-from typing import Optional
+from __future__                             import annotations
+from typing                                 import TYPE_CHECKING
+from typing                                 import Dict
+from typing                                 import Optional
 
-from xml.etree.ElementTree import Element
+from xml.etree.ElementTree                  import Element
 
-from ORCA.interfaces.BaseInterfaceSettings import cBaseInterFaceSettings
-from ORCA.interfaces.InterfaceResultParser import cInterFaceResultParser
-from ORCA.vars.Actions import Var_DelArray
+from ORCA.interfaces.BaseInterfaceSettings  import cBaseInterFaceSettings
+from ORCA.interfaces.InterfaceResultParser  import cInterFaceResultParser
+from ORCA.vars.Actions                      import Var_DelArray
 
-from ORCA.utils.XML import GetXMLTextValue
-from ORCA.utils.XML import GetXMLTextAttribute
-from ORCA.utils.XML import GetXMLTextAttributeVar
-from ORCA.utils.XML import LoadXMLString
+from ORCA.utils.XML                         import GetXMLTextValue
+from ORCA.utils.XML                         import GetXMLTextAttribute
+from ORCA.utils.XML                         import GetXMLTextAttributeVar
+from ORCA.utils.XML                         import LoadXMLString
+from ORCA.action.Action                     import cAction
 
-
-from ORCA.action.Action import cAction
-
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from interfaces.eiscp.interface import cInterface
-else:
-    from typing import TypeVar
-    cInterface      = TypeVar('cInterface')
 
 
 dDeviceCaps = {

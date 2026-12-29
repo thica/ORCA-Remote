@@ -1,23 +1,7 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing                       import List
 from typing                       import Optional
@@ -27,7 +11,8 @@ from ORCA.vars.Replace            import ReplaceVars
 from ORCA.utils.XML               import GetXMLTextValue
 from ORCA.utils.XML               import GetXMLBoolValue
 from ORCA.utils.Path              import cPath
-from ORCA.utils.TypeConvert       import ToIntVersion
+from ORCA.utils.typeconvert       import ToIntVersion
+from ORCA.utils.LogError          import LogError
 from ORCA.download.RepDependency  import cRepDependency
 from ORCA.download.RepSkipFile    import cRepSkipFile
 from ORCA.download.RepDescription import cRepDescription
@@ -56,6 +41,8 @@ class cRepEntry:
         self.uName:str                              = 'Error'
         self.oPath:Optional[cPath]                  = None
         self.uRepType:str                           = ''
+        # the (unreplaced) url of the repository source, which provides this entry
+        self.uSource:str                            = ''
         self.uUrl:str                               = ''
         self.uVersion:str                           = ''
 
@@ -71,11 +58,19 @@ class cRepEntry:
 
         self.uName          = GetXMLTextValue(oXMLNode=oXMLEntry,uTag='name',          bMandatory=True, vDefault='Error')
         self.uAuthor        = GetXMLTextValue(oXMLNode=oXMLEntry,uTag='author',        bMandatory=False,vDefault='unknown')
-        self.uVersion       = GetXMLTextValue(oXMLNode=oXMLEntry,uTag='version',       bMandatory=False,vDefault='0')
+        self.uVersion       = GetXMLTextValue(oXMLNode=oXMLEntry,uTag='version',       bMandatory=False,vDefault='0.0.0')
         self.uMinOrcaVersion= GetXMLTextValue(oXMLNode=oXMLEntry,uTag='minorcaversion',bMandatory=False,vDefault='1.1.0')
         self.bSkip          = GetXMLBoolValue(oXMLNode=oXMLEntry,uTag='skip',          bMandatory=False,bDefault=False)
-        self.iVersion       = ToIntVersion(self.uVersion)
-        self.iMinOrcaVersion= ToIntVersion(self.uMinOrcaVersion)
+        try:
+            self.iVersion = ToIntVersion(self.uVersion)
+        except ValueError as e:
+            LogError(uMsg=f'Repository entry [{self.uName}]: Invalid version, using 0:', oException=e)
+            self.iVersion = 0
+        try:
+            self.iMinOrcaVersion = ToIntVersion(self.uMinOrcaVersion)
+        except ValueError as e:
+            LogError(uMsg=f'Repository entry [{self.uName}]: Invalid minorcaversion, using 0:', oException=e)
+            self.iMinOrcaVersion = 0
         self.oDescriptions.ParseFromXMLNode(oXMLEntry=oXMLEntry)
 
         oXMLSources = oXMLEntry.find('sources')
@@ -90,7 +85,8 @@ class cRepEntry:
             for oXMLDependency in oXMLDependencies.findall('dependency'):
                 oRepDependency:cRepDependency=cRepDependency()
                 oRepDependency.ParseFromXMLNode(oXMLNode=oXMLDependency)
-                self.aDependencies.append(oRepDependency)
+                # self.aDependencies.append(oRepDependency)
+                self.aDependencies.insert(0,oRepDependency)
 
         oXMLSkipFiles = oXMLEntry.find('skipfiles')
         if not oXMLSkipFiles is None:

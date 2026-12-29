@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<page name='Page_Device_$dvar(definition_alias_velux)'>
+  <page_parameter>
+    <interface>$var($dvar(definition_alias_velux)_INTERFACE_MAIN)</interface>
+    <configname>$var($dvar(definition_alias_velux)_CONFIGNAME_MAIN)</configname>
+  </page_parameter>
+  <elements xmlns:xi="http://www.w3.org/2001/XInclude">
+    <element name='Background' type='BACKGROUND' picturenormal='background' />
+    <element name='Anchor BottomGap' type='ANCHOR' posx='left' posy='bottom' width='%90'  height='%5' />
+    <element name='Anchor DropDowns' type='ANCHOR' posx='center' posy='of:totop:Anchor BottomGap' width='of:width:Anchor BottomGap'  height='%15' >
+      <xi:include href="$var(DEFINITIONPATHSKINELEMENTS)/block_buttons_dropdowns.xml" parse="xml" />
+    </element>
+    <element name='Anchor Pos Knob' type='ANCHOR' posx='center' posy='middle' width='%70' height='of:width:self:*1'>
+      <xi:include href="$var(DEFINITIONPATHSKINELEMENTS)/block_knob_posselect.xml" parse="xml" />
+    </element>
+    <element name='Picture Device' type='PICTURE' posx='%95' posy='%13' width='%40' height='of:width:self:*0.5' picturenormal='$var($dvar(definition_alias_velux)_DEVICEPICTURE)' />
+
+
+  </elements>
+</page>

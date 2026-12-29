@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--$Revision$ -->
+<strings>
+  <!--Custom Strings -->
+  <string id="IFACE_AMAZON_ALEXA_1">Amazon account</string>
+  <string id="IFACE_AMAZON_ALEXA_2">Log in to Amazon (once per ORCA installation) or log out</string>
+  <string id="IFACE_AMAZON_ALEXA_3">Log in</string>
+  <string id="IFACE_AMAZON_ALEXA_4">Log out</string>
+  <string id="IFACE_AMAZON_ALEXA_5">Amazon Alexa login</string>
+  <string id="IFACE_AMAZON_ALEXA_6">The login link has been copied to the clipboard (and saved as alexa_login_link.txt in the download folder).\n\n1. Open a private (incognito) browser window and paste the link.\n2. Log in on the Amazon page. If Amazon shows 'Continue shopping', click it first.\n3. After the login, Amazon shows 'Page not found'. Copy the complete address of this page (it contains 'maplanding').\n4. Press 'Continue' and paste the address.\n\nIMPORTANT: press 'Continue' only after the login in the browser!\n\nORCA never sees your password.</string>
+  <string id="IFACE_AMAZON_ALEXA_7">Continue</string>
+  <string id="IFACE_AMAZON_ALEXA_8">This is the login link, not the address of the final page.\n\nPlease log in in the browser with the login link first. Then copy the address of the final page ('Page not found', the address contains 'maplanding') and press 'Log in' again: the login link stays the same.</string>
+  <string id="IFACE_AMAZON_ALEXA_9">Paste the address of the final page</string>
+  <string id="IFACE_AMAZON_ALEXA_10">Login successful. ORCA is registered at Amazon as device:</string>
+  <string id="IFACE_AMAZON_ALEXA_11">Login failed:</string>
+  <string id="IFACE_AMAZON_ALEXA_12">Logged out. Please remove the ORCA device in your Amazon account as well (Your devices).</string>
+  <string id="IFACE_AMAZON_ALEXA_13">Alexa: A login to Amazon is required. Please log in in the settings of the interface amazon_alexa.</string>
+  <string id="IFACE_AMAZON_ALEXA_14">Alexa device</string>
+  <string id="IFACE_AMAZON_ALEXA_15">Alexa device, which receives the text commands. </string>
+  <string id="IFACE_AMAZON_ALEXA_16">Amazon domain</string>
+  <string id="IFACE_AMAZON_ALEXA_17">The Amazon site of your account (de = amazon.de)</string>
+  <string id="IFACE_AMAZON_ALEXA_18">Language</string>
+  <string id="IFACE_AMAZON_ALEXA_19">Language of the text commands, eg de-DE or en-US</string>
+  <string id="IFACE_AMAZON_ALEXA_20">Text command</string>
+  <string id="IFACE_AMAZON_ALEXA_21">Text, which is sent to Alexa as if it was spoken. Optional with an other Alexa device: 'Device name|Text'</string>
+  <string id="IFACE_AMAZON_ALEXA_22">Alexa: Too many commands in a short time. Please wait a moment and try again.</string>
+  <string id="IFACE_AMAZON_ALEXA_23">mute</string>
+  <!-- defaults for a new configuration: Amazon domain, locale, text commands 1-20 (must match the language of the Alexa account) -->
+  <string id="IFACE_AMAZON_ALEXA_100">com</string>
+  <string id="IFACE_AMAZON_ALEXA_101">en-US</string>
+  <string id="IFACE_AMAZON_ALEXA_111">What time is it</string>
+  <string id="IFACE_AMAZON_ALEXA_112">What's the weather</string>
+  <string id="IFACE_AMAZON_ALEXA_113">Play radio</string>
+  <string id="IFACE_AMAZON_ALEXA_114">Play the news</string>
+  <string id="IFACE_AMAZON_ALEXA_115">Pause</string>
+  <string id="IFACE_AMAZON_ALEXA_116">Resume</string>
+  <string id="IFACE_AMAZON_ALEXA_117">Stop</string>
+  <string id="IFACE_AMAZON_ALEXA_118">Volume up</string>
+  <string id="IFACE_AMAZON_ALEXA_119">Volume down</string>
+  <string id="IFACE_AMAZON_ALEXA_120">Next song</string>
+  <string id="IFACE_AMAZON_ALEXA_121">What's the weather tomorrow</string>
+  <string id="IFACE_AMAZON_ALEXA_122">What's the date today</string>
+  <string id="IFACE_AMAZON_ALEXA_123">What's on my calendar today</string>
+  <string id="IFACE_AMAZON_ALEXA_124">What's on my shopping list</string>
+  <string id="IFACE_AMAZON_ALEXA_125">Set a timer for 10 minutes</string>
+  <string id="IFACE_AMAZON_ALEXA_126">How much time is left on my timer</string>
+  <string id="IFACE_AMAZON_ALEXA_127">Volume 5</string>
+  <string id="IFACE_AMAZON_ALEXA_128">Tell me a joke</string>
+  <string id="IFACE_AMAZON_ALEXA_129">What song is this</string>
+  <string id="IFACE_AMAZON_ALEXA_130">Good night</string>
+  <!-- texts for the ORCA standard commands (codeset), sent as text commands -->
+  <string id="IFACE_AMAZON_ALEXA_200">Stop</string>
+  <string id="IFACE_AMAZON_ALEXA_205">Volume up</string>
+  <string id="IFACE_AMAZON_ALEXA_206">Volume down</string>
+  <string id="IFACE_AMAZON_ALEXA_207">What song is this</string>
+  <string id="IFACE_AMAZON_ALEXA_212">Fast forward 30 seconds</string>
+  <string id="IFACE_AMAZON_ALEXA_213">Rewind 30 seconds</string>
+  <string id="IFACE_AMAZON_ALEXA_214">Next chapter</string>
+  <string id="IFACE_AMAZON_ALEXA_215">Previous chapter</string>
+</strings>

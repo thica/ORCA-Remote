@@ -8,8 +8,8 @@
       <description language='English'>German language strings</description>
       <description language='German'>Deutsche Zeichenketten</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/languages/German</local>
@@ -103,9 +103,9 @@
   <string id="417">Registriere Schriften</string>
   <string id="418">Initialisiere Schnittstellen Einstellungen</string>
   <string id="419">Keine ORCA Dateien gefunden</string>
-  <string id="420">Neue ORCA Installation gefunden!</string>
+  <string id="420">ORCA muss Komponenten laden</string>
   <string id="421">ORCA muss zentrale Komponenten herunterladen (Skins, Schriften, Sprachen, etc). Das können bis zu 20 MB an Dateien sein. Möchtest Du fortsetzen?</string>
-  <string id="422">Neue ORCA version gefunden</string>
+  <string id="422">Neue ORCA Version gefunden</string>
   <string id="423">Registriere Keyhandler Skripte</string>
   <string id="424">Registriere Systems Skripte</string>
   <string id="425">Registriere Tools Skripte</string>
@@ -326,6 +326,8 @@
   <string id="753">Alle Aktualisieren</string>
   <string id="754">Discover Script</string>
   <string id="755">Zu nutzendes Discover Script für Discover</string>
+  <string id="756">Folgende Einträge konnten nicht aktualisiert werden, ihre Quellen sind nicht erreichbar. Sie behalten die installierte Version und können später in den Einstellungen aktualisiert werden:</string>
+  <string id="759">Die ORCA Dateien konnten nicht aktualisiert werden. ORCA wird beendet, bitte später erneut versuchen. Details stehen im Logfile.</string>
 
   <string id="760">Discover für Definition neu starten</string>
   <string id="761">Ermittele die in dieser Definition verwendeten Geräte</string>
@@ -334,6 +336,29 @@
   <string id="801">Min</string>
   <string id="802">Std</string>
 
+  <string id="804">Persistence/Pause (nur mobile Geräte)</string>
+  <string id="805">On sleep</string>
+  <string id="806">Speichere persistenz bei on sleep</string>
+  <string id="807">On page start</string>
+  <string id="808">Speichere persistenz bei Seitenaufruf</string>
+  <string id="809">Manage On Pause</string>
+  <string id="810">Beachte System On Pause Ereignisse</string>
+
+  <string id="811">Sleep time</string>
+  <string id="812">Max Sekunden für wake up</string>
+
+  <string id="813">On Pause</string>
+  <string id="814">Soll die Konfiguration über OnPause informiert werden</string>
+  <string id="815">On Resume</string>
+  <string id="816">Soll die Konfiguration über OnResume informiert werden</string>
+  <string id="817">On Restore</string>
+  <string id="818">Soll die Konfiguration über OnRestore informiert werden</string>
+  <string id="819">Details On Resume</string>
+  <string id="820">Zeige Details bei OnPause/OnResume</string>
+  <string id="821">DeInit</string>
+  <string id="822">Wird eine DeInit Nachricht benötigt</string>
+
+  <string id="830">Analysiere...</string>
 
     <!--Button Strings -->
   <string id="1001">Ein</string>
@@ -432,7 +457,16 @@
   <string id="5043">Zugriff gewähren</string>
   <string id="5044">Soll diese Einstellung gelöscht werden?</string>
   <string id="5045">Discover Prozese aktiv</string>
-
+  <string id="5046">Generiere Einstellungen</string>
+  <string id="5047">Generiere Interface-Einstellungen</string>
+  <string id="5050">Schlafe!</string>
+  <string id="5051">Einschalten</string>
+  <string id="5052">Ausschalten</string>
+  <string id="5053">Setze Lautstärke</string>
+  <string id="5054">Pausiere</string>
+  <string id="5055">Aufwecken</string>
+  <string id="5056">Wiederherstellen</string>
+  <string id="5057">Stoppe</string>
 
   <!--Generic Interfaces Config Strings for multi interface use-->
   <string id="6000">Zuordnung/Codeset</string>
@@ -455,7 +489,7 @@
   <string id="6017">Discover Pretty Name</string>
   <string id="6018">Für Autodiscover: Lesbarer Name, nachdem gesucht weren soll (oder leer lassen)</string>
   <string id="6019">Timeout</string>
-  <string id="6020">Timeout für Netzwerk Befehle</string>
+  <string id="6020">Timeout für Netzwerk Befehle (Senden)</string>
   <string id="6021">Ermittelte IP</string>
   <string id="6022">Für Autodiscover: die letzte ermittelte IP</string>
   <string id="6023">Autodiscover Service Typen</string>
@@ -479,5 +513,6 @@
   <string id="6041">Wiederholungen</string>
   <string id="6042">Wie oft soll ein Kommando bei Fehlern wiederholt werden</string>
   <string id="6043">MAC-Adresse des Gerätes</string>
-
+  <string id="6044">Antwort Timeout</string>
+  <string id="6045">Timeout, wenn auf eine Antwort des Gerätes gewarten wird</string>
 </strings>

@@ -1,29 +1,15 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
-from copy                           import copy
+from __future__                     import annotations
+from typing                         import TYPE_CHECKING
 from typing                         import List
 from typing                         import Tuple
 from typing                         import Union
 from typing                         import Dict
+from copy                           import copy
 from xml.etree.ElementTree          import Element
 from kivy.uix.widget                import Widget
 from kivy.uix.scrollview            import ScrollView
@@ -37,12 +23,8 @@ from ORCA.vars.Actions              import Var_GetArrayEx
 from ORCA.vars.Replace              import ReplaceVars
 from ORCA.vars.Helpers              import CopyDict
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.screen.ScreenPage import cScreenPage
-else:
-    from typing import TypeVar
-    cScreenPage   = TypeVar('cScreenPage')
 
 __all__ = ['cWidgetScrollList']
 

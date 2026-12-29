@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from typing import List
@@ -25,7 +25,7 @@ from typing import Union
 
 from ORCA.interfaces.BaseInterface          import cBaseInterFace
 from ORCA.interfaces.BaseInterfaceSettings  import cBaseInterFaceSettings
-from ORCA.action.Action import cAction
+from ORCA.action.Action                     import cAction
 from ORCA.utils.FileName                    import cFileName
 
 '''
@@ -36,8 +36,8 @@ from ORCA.utils.FileName                    import cFileName
       <description language='English'>Base Interface Class for Infrared based Interfaces</description>
       <description language='German'>Basis Schnittstelle für Infrarot Schnittstellen</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/generic_infrared</local>

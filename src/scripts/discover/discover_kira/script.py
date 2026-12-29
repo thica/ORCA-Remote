@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 from __future__ import annotations
 from typing import Dict
@@ -36,9 +36,9 @@ from ORCA.scripttemplates.Template_Discover import cDiscoverScriptTemplate
 from ORCA.scripts.BaseScriptSettings        import cBaseScriptSettings
 from ORCA.ui.ShowErrorPopUp                 import ShowMessagePopUp
 from ORCA.utils.LogError                    import LogError
-from ORCA.utils.TypeConvert                 import ToFloat
-from ORCA.utils.TypeConvert                 import ToBool
-from ORCA.utils.TypeConvert                 import ToUnicode
+from ORCA.utils.typeconvert                 import ToFloat
+from ORCA.utils.typeconvert                 import ToBool
+from ORCA.utils.typeconvert                 import ToUnicode
 from ORCA.vars.QueryDict                    import TypedQueryDict
 from ORCA.utils.FileName                    import cFileName
 
@@ -52,8 +52,8 @@ from ORCA.Globals import Globals
       <description language='English'>Discover Keene Kira devices</description>
       <description language='German'>Erkennt sucht Keene Kira Geräte</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/scripts/discover/discover_kira</local>
@@ -148,7 +148,8 @@ class cScript(cDiscoverScriptTemplate):
 
     def Discover(self,**kwargs):
 
-        self.dReq.clear()
+        # a new object, as threads of a previous run (if still running) still use the old one
+        self.dReq                    = TypedQueryDict()
         uConfigName:str              = kwargs.get('configname',self.uConfigName)
         oSetting:cBaseScriptSettings = self.GetSettingObjectForConfigName(uConfigName=uConfigName)
         self.dReq.bReturnPort        = ToBool(kwargs.get('returnport','0'))
@@ -184,7 +185,7 @@ class cScript(cDiscoverScriptTemplate):
                 else:
                     Logger.warning('Kira Discover: No device found' )
             else:
-                self.ClockCheck=Clock.schedule_interval(self.CheckFinished,0.1)
+                self.StartFinishedCheck()
             return {'Host': '',
                     'Hostname': '',
                     'Exception': None}
@@ -214,7 +215,7 @@ class cThread_Discover_Kira(threading.Thread):
     oWaitLock = threading.Lock()
 
     def __init__(self, bOnlyOnce:bool,dReq:TypedQueryDict,uIPVersion:str,fTimeOut:float,oCaller:cScript):
-        threading.Thread.__init__(self)
+        threading.Thread.__init__(self, daemon=True)
 
         self.bOnlyOnce:bool     = bOnlyOnce
         self.uIPVersion:str     = uIPVersion

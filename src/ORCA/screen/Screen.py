@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 #  Copyright (c) 2024. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 #  Morbi non lorem porttitor neque feugiat blandit. Ut vitae ipsum eget quam lacinia accumsan.
@@ -24,6 +9,8 @@
 #  Proin dapibus sapien vel ante. Aliquam erat volutpat. Pellentesque sagittis ligula eget metus.
 #  Vestibulum commodo. Ut rhoncus gravida arcu.
 
+from __future__             import annotations
+from typing                 import TYPE_CHECKING
 from typing                 import Dict
 from typing                 import List
 from typing                 import Optional
@@ -39,7 +26,6 @@ from kivy.event             import  EventDispatcher
 from kivy.uix.widget        import  Widget
 from kivy.uix.label         import  Label
 
-
 from kivy.uix.screenmanager import  ScreenManager
 from kivy.uix.screenmanager import  Screen
 from kivy.uix.screenmanager import  FadeTransition
@@ -50,32 +36,24 @@ from kivy.uix.screenmanager import  SlideTransition
 from kivy.uix.screenmanager import  SwapTransition
 from kivy.uix.screenmanager import  WipeTransition
 
-from ORCA.Fonts                     import  cFonts
+from ORCA.utils.Fonts               import  cFonts
 from ORCA.ui.ShowErrorPopUp         import  ShowErrorPopUp
 from ORCA.utils.LogError            import  LogError
-from ORCA.utils.TypeConvert         import  ToUnicode
-from ORCA.Skin                      import  cSkin
+from ORCA.utils.typeconvert         import  ToUnicode
+from ORCA.utils.Skin                import  cSkin
 from ORCA.vars.Replace              import  ReplaceVars
 from ORCA.vars.Globals              import  InitSystemVars
 from ORCA.vars.Actions              import  Var_Increase
-from ORCA.screen.ScreenPages import  cScreenPages
+from ORCA.screen.ScreenPages        import  cScreenPages
 from ORCA.vars.Access               import  SetVar
 from ORCA.widgets.base.Base         import  cWidgetBase
 from ORCA.actions.ReturnCode        import  eReturnCode
+from ORCA.Globals                   import Globals
 
-from ORCA.Globals import Globals
-
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.screen.ScreenPage import cScreenPage
-    from ORCA.Gesture    import cGesture
+    from ORCA.utils.Gesture import cGesture
     from ORCA.action.Action import cAction
-else:
-    from typing import TypeVar
-    cScreenPage = TypeVar('cScreenPage')
-    cGesture    = TypeVar('cGesture')
-    cAction     = TypeVar('cAction')
-
 
 class cTheScreen(EventDispatcher):
     """ The Main screen class """

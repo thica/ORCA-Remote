@@ -1,24 +1,10 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
+from __future__                         import annotations
+from typing                             import TYPE_CHECKING
 from typing                             import List
 from typing                             import Union
 from copy                               import copy
@@ -38,12 +24,8 @@ from ORCA.utils.XML                     import GetXMLBoolAttribute
 from ORCA.utils.XML                     import GetXMLTextAttribute
 from ORCA.utils.Path                    import cPath
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.screen.ScreenPage import cScreenPage
-else:
-    from typing import TypeVar
-    cScreenPage   = TypeVar('cScreenPage')
 
 __all__ = ['cWidgetDropDown']
 
@@ -122,7 +104,6 @@ class cWidgetDropDown(cWidgetButton):
         uCaption:str = GetXMLTextAttribute(oXMLNode=oXMLNode,uTag='caption',bMandatory=False,vDefault='')
         bRet:bool    = super().InitWidgetFromXml(oXMLNode=oXMLNode,oParentScreenPage=oParentScreenPage, uAnchor=uAnchor)
         bDummy:bool
-
         oXMLNode.set('caption', uCaption)
 
         if bRet:
@@ -184,7 +165,10 @@ class cWidgetDropDown(cWidgetButton):
                     self.aDropDownButtons.append(oBtn)
 
             if self.oObjectDropDown is None:
+                bTmpIcon=self.bIcon
                 super(cWidgetDropDown, self).Create(oParent)
+                self.bIcon=bTmpIcon
+
 
             if self.oObject is not None:
                 self.oObjectDropDown=DropDown()
@@ -194,7 +178,10 @@ class cWidgetDropDown(cWidgetButton):
                     self.aDropDownButtons = sorted(self.aDropDownButtons, key=lambda oDropDownButtons: ReplaceVars(oDropDownButtons.uCaption))
 
                 for oWidget in self.aDropDownButtons:
+                    bTmpIcon = oWidget.bIcon
                     oWidget.Create(oParent)
+                    oWidget.bIcon=bTmpIcon
+
                     oWidget.oObject.size        = self.oObject.size
                     oWidget.oObject.text_size   = self.oObject.text_size
 
@@ -203,6 +190,10 @@ class cWidgetDropDown(cWidgetButton):
 
                     if (not oWidget.bIcon) and (not self.bIcon):
                         oWidget.oObject.font_size = self.oObject.font_size
+
+                    if (oWidget.bIcon) and (not self.bIcon):
+                        oWidget.oObject.font_size = oWidget.CalcFontSize()
+
 
                     oWidget.uName               = '*DROPDOWNBUTTON*'+oWidget.uName
                     oKivyBtn:Button             = oWidget.oObject

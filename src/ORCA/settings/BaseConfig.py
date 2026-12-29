@@ -1,26 +1,10 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
-from __future__                         import annotations #todo: remove in Python 4.0
-
+from __future__                         import annotations
+from typing                             import TYPE_CHECKING
 from typing                             import Optional
 from typing                             import Dict
 from typing                             import List
@@ -33,25 +17,19 @@ from ORCA.ui.InputKeyboard              import ShowKeyBoard
 from ORCA.ui.RaiseQuestion              import ShowQuestionPopUp
 from ORCA.utils.ConfigHelpers           import Config_GetDefault_Str
 from ORCA.utils.FileName                import cFileName
-from ORCA.utils.TypeConvert             import DictToUnicode
-from ORCA.utils.TypeConvert             import ToBool
-from ORCA.utils.TypeConvert             import ToFloat
-from ORCA.utils.TypeConvert             import ToInt
+from ORCA.utils.typeconvert             import DictToUnicode
+from ORCA.utils.typeconvert             import ToBool
+from ORCA.utils.typeconvert             import ToFloat
+from ORCA.utils.typeconvert             import ToInt
 from ORCA.vars.Access                   import GetVar
 from ORCA.vars.Access                   import SetVar
 from ORCA.vars.Replace                  import ReplaceVars
 from ORCA.ui.InputKeyboard              import cInputKeyboard
+from ORCA.Globals                       import Globals
 
-from ORCA.Globals import Globals
-
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from ORCA.settings.BaseObject import cBaseObject
+    from ORCA.settings.BaseObject   import cBaseObject
     from ORCA.settings.BaseSettings import cBaseSettings
-else:
-    from typing import TypeVar
-    cBaseObject     = TypeVar('cBaseObject')
-    cBaseSettings   = TypeVar('cBaseSettings')
 
 __all__ = ['cBaseConfig','SettingDictToString']
 
@@ -158,6 +136,7 @@ class cBaseConfig:
         self.oConfigParser.set(uSectionName, uVarName, uVarValue)
         if not bNowrite:
             self.oConfigParser.write()
+
 
         for uSettingName in self.oObject.dSettings:
             oSetting:cBaseSettings = self.oObject.dSettings[uSettingName]

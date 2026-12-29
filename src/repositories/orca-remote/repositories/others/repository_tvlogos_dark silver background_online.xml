@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <repositorymanager>
+    <entry>
+      <name>TV Logo Pack Dark Silver Background (Online)</name>
+      <description language='English'>TV Logos Dark on Silver Background (Online Update)</description>
+      <description language='German'>TV Logos Dunkel auf silbernen Hintergrund (Online Update)</description>
+      <author>Carsten Thielepape</author>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
+      <skip>0</skip>
+      <sources>
+        <source>
+          <local></local>
+          <sourcefile>{"name":"Download Picons dark.on.reflection","string":"runscript","scriptname":"tool_createtvlogos","cmd_type":"downloadpiconrepository","commandparameter":{"dimension1":"220x132","dimension2":"190x102","linktype":"hardlink","color":"dark.on.reflection","repotype":"dark.on.reflection","picontype":"tar.xz","targetpath":"resources/tvlogos"}}</sourcefile>
+          <targetpath>resources/tvlogos</targetpath>
+        </source>
+      </sources>
+      <dependencies>
+        <dependency>
+          <type>scripts</type>
+          <name>Create TV Logos</name>
+        </dependency>
+      </dependencies>
+    </entry>
+  </repositorymanager>
+</root>

@@ -13,9 +13,12 @@
              -->
 
             <action name="If we are not protected (development)"    string="if $var(PROTECTED)!=1" />
-              <action name="askifupdate"                            string="showquestion" title="Found new ORCA version" message="ORCA needs do download central components (skins,fonts,languages, etc). This can take up to 30 MB of files. Would you like to to continue?" actionyes="Fkt_UpdateRepository" actionno="StopApp"  condition="$var(LASTVERSION)!=$var(VERSION)"/>
+              <action name="If we found a new ORCA version"         string="if $var(LASTVERSION)!=$var(VERSION)" />
+                <!-- the installed (old) language files, or the shipped ones if there are none -->
+                <action name="load core languages for the question" string="loadlanguages" />
+                <action name="askifupdate"                          string="showquestion" title="$lvar(422)" message="$lvar(421)" actionyes="Fkt_UpdateRepository" actionno="StopApp" />
+              <action name="endif"                                  string="endif"                />
             <action name="endif"                                    string="endif"                />
-
 
             <action name="Update Splash"                            string="showsplashtext"             maintext="Loading global fonts" percentage="+2"/>
             <action name="load core fonts"                          string="loaddefinitionfonts"        definitionname="ORCA"/>
@@ -33,7 +36,7 @@
             <action name="if we need to wait"                       string="if $var(WAITFORROTATION)==1"/>
                 <action name="Set wait count"                       string="setvar WAITCOUNT=0" />
                 <!-- wait until rotation finished-->
-                <action name="Waitrotationloop"                     string="modifyvar"                varname="WAITCOUNT" operator="increase"  parameter1="1" />
+                <action name="Waitrotationloop"                     string="modifyvar WAITCOUNT +1" />
                 <action name="if we haven't waited enough"          string="if $var(WAITCOUNT)&lt;60"/>
                     <action name="loop"                             string="goto Waitrotationloop" condition="$var(WAITFORROTATION)==1"/>
                 <action name="endif"                                string="endif" />
@@ -45,7 +48,7 @@
             <action name="Update Splash"                            string="showsplashtext"  maintext="Loading Languages" percentage="+2"/>
             <action name="load core languages"                      string="loadlanguages" />
 
-            <action name="Check Permissions"                        string="checkpermissions" />
+            <action1 name="Check Permissions"                        string="checkpermissions" />
 
             <action name="Update Splash"                            string="showsplashtext"             maintext="$lvar(423)" percentage="+1"/>
             <action name="Register KeyHandler Scripts"              string="registerscriptgroup"        groupname="KEYHANDLER"/>
@@ -53,6 +56,7 @@
             <action name="Register System Scripts"                  string="registerscriptgroup"        groupname="SYSTEM"/>
             <action name="Update Splash"                            string="showsplashtext"             maintext="$lvar(425)" percentage="+1"/>
             <action name="Register System Tools"                    string="registerscriptgroup"        groupname="TOOLS"/>
+
 
             <action name="Update Splash"                            string="showsplashtext"           maintext="$lvar(411)"        percentage="+5"/>
             <!-- Setting ScreenSize trigger-->
@@ -81,16 +85,24 @@
             <action name="Update Splash"                            string="showsplashtext"           maintext="$lvar(406)"   percentage="99"/>
             <action name="Call user defined definitionstart actions" string="call DEFINITIONSTARTACTIONS"/>
             <action name="Create the pages (if requested)"          string="createpages"/>
-            <action name="Show Installation Hint"                   string="call Fkt ShowInstallationHint"/>
+            <action name="Show Installation Hint"                   string="call app_ShowInstallationHint"/>
             <action name="Finally: show first page"                 string="call Show Main Definition Page"/>
         </appstartaction>
     </appstartactions>
     <actions>
-        <action name="StopApp" string="stopapp" />
+        <action name="StopApp" string="stopapp" Context="Early)" />
         <action name="Fkt_UpdateRepository">
+            <action name="Reset the error flag"                     string="setvar REPOSITORYUPDATEERROR=0" />
+            <action name="Reset the list of skipped items"          string="setvar REPOSITORYUPDATESKIPPED=" />
             <action name="Load repository"                          string="loadrepositorycontent" />
-            <action name="Check for Repository update"              string="repositoryupdate"      />
-            <action name="Restart"                                  string="restartafterrepositoryupdate" />
+            <action name="Update all installed items"               string="repositoryupdate"      />
+            <action name="If the update succeeded"                  string="if $var(REPOSITORYUPDATEERROR)==0" />
+              <!-- Items from other sources than the ORCA repository, which could not be updated, keep their installed files -->
+              <action name="Show skipped items"                     string="showquestion" title="$lvar(5006)" message="$lvar(756)$var(REPOSITORYUPDATESKIPPED)" actionyes="dummy" condition="'$var(REPOSITORYUPDATESKIPPED)'!=''"/>
+              <action name="Restart"                                string="restartafterrepositoryupdate" />
+            <action name="endif"                                    string="endif" />
+            <!-- We do not know, if the new ORCA version runs with the old files, so we stop. lastinstalledversion is not written: we try again on the next start -->
+            <action name="Update failed"                            string="showquestion" title="$lvar(595)" message="$lvar(759)" actionyes="StopApp" condition="$var(REPOSITORYUPDATEERROR)==1"/>
         </action>
     </actions>
 </ORCA>

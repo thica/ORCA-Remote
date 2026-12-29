@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<interface_setup>
+    <interface name="websocket">
+        <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_template)">
+            <setting name="Host" parameter="discover"/>
+            <setting name="Port" parameter="3001"/>
+            <setting name="Password" parameter=""/>
+            <setting name="User" parameter="root"/>
+            <setting name="ParseResult" parameter="dict"/>
+            <setting name="TimeToClose" parameter="0"/>
+            <setting name="FNCodeset" parameter="CODESET_websocket_LG_WEBOS.xml"/>
+            <setting name="DiscoverScriptName" parameter="discover_upnp"/>
+            <setting name="TimeOut" parameter="1" />
+            <setting name="RetryCount" parameter="2" />
+            <setting name="Service" parameter="wss://$cvar(HOST):$cvar(PORT)/" />
+            <setting name="DISCOVER_UPNP_manufacturer" parameter="LG"/>
+            <setting name="DISCOVER_UPNP_models" parameter="[]"/>
+            <setting name="DISCOVER_UPNP_servicetypes" parameter="upnp:rootdevice"/>
+            <setting name="DISCOVER_UPNP_prettyname" parameter=""/>
+            <setting name="DISCOVER_UPNP_returnport" parameter="0"/>
+        </configuration>
+    </interface>
+</interface_setup>

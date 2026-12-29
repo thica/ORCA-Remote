@@ -1,21 +1,5 @@
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 #  Copyright (c) 2024. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 #  Morbi non lorem porttitor neque feugiat blandit. Ut vitae ipsum eget quam lacinia accumsan.
@@ -23,6 +7,8 @@
 #  Proin dapibus sapien vel ante. Aliquam erat volutpat. Pellentesque sagittis ligula eget metus.
 #  Vestibulum commodo. Ut rhoncus gravida arcu.
 
+from __future__                         import annotations
+from typing                             import TYPE_CHECKING
 from typing                             import List
 from typing                             import Dict
 from typing                             import Tuple
@@ -31,20 +17,19 @@ from typing                             import Optional
 from typing                             import Callable
 
 import                                  logging
-from functools                          import partial
 from kivy.logger                        import Logger
-from kivy.clock                         import Clock
 
-from ORCA.action.Action import CreateActionForSimpleActionList
-from ORCA.action.ActionType import eReplaceOption
-from ORCA.action.EventTimer import cAllTimer
+from ORCA.action.Action                 import CreateActionForSimpleActionList
+from ORCA.action.ActionType             import eReplaceOption
+from ORCA.action.EventTimer             import cAllTimer
 from ORCA.ui.ProgressBar                import cProgressBar
-from ORCA.action.Queue import GetActiveQueue
-from ORCA.action.Queue import GetNewQueue
-from ORCA.action.Queue import GetQueueLen
-from ORCA.action.Queue import StopQueue
-from ORCA.action.Queue import ResumeQueue
-from ORCA.action.Queue import cQueue
+from ORCA.action.Queue                  import GetActiveQueue
+from ORCA.action.Queue                  import GetNewQueue
+from ORCA.action.Queue                  import GetQueueLen
+from ORCA.action.Queue                  import StopQueue
+from ORCA.action.Queue                  import ResumeQueue
+from ORCA.action.Queue                  import ScheduleQueues
+from ORCA.action.Queue                  import cQueue
 from ORCA.actions.Base                  import cEventActionBase
 from ORCA.actions.AppControl            import cEventActionsAppControl
 from ORCA.actions.FlowControl           import cEventActionsFlowControl
@@ -57,19 +42,13 @@ from ORCA.actions.Settings              import cEventActionsSettings
 from ORCA.actions.VarControl            import cEventActionsVarControl
 from ORCA.actions.WidgetControl         import cEventActionsWidgetControl
 from ORCA.actions.Notifications         import cEventActionsNotifications
-
+from ORCA.utils.typeconvert             import ToUnicode
 from ORCA.vars.Replace                  import ReplaceVars
+from ORCA.Globals                       import Globals
 
-from ORCA.Globals import Globals
-
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.action.Action import cAction
     from ORCA.widgets.base.Base import cWidgetBase
-else:
-    from typing import TypeVar
-    cAction = TypeVar('cAction')
-    cWidgetBase = TypeVar('cWidgetBase')
 
 __all__ = ['cEvents']
 
@@ -95,7 +74,6 @@ class cEvents:
         self.dActionFunctions:Dict[int,Callable]     = {}
         self.aHiddenKeyWords:List[str]               = ['string','condition','name','taptype','interface','configname','conditionchecktype','conditionvar','conditionvalue','retvar','force','linefilename','linefilenames']
         self.aProgressBars:List[cProgressBar]        = []
-        self.bDoNext:bool                            = False
         self.bForceState:bool                        = False
         self.oAllTimer:cAllTimer                     = cAllTimer()
 
@@ -126,7 +104,7 @@ class cEvents:
     def UnPauseQueue(self) -> None:
         """ restarts a queue by reactivating the timer """
         ResumeQueue()
-        Clock.schedule_once(partial(GetActiveQueue().WorkOnQueue,self.bForceState),0)
+        ScheduleQueues()
 
     def ExecuteActionsNewQueue(self,aActions:List[cAction], oParentWidget:Optional[cWidgetBase], bForce:bool=False, uQueueName:str='') -> Union[bool,None]:
         """ Execute all actions in a new queue, new queue will automatic appended to the queue stack"""
@@ -152,7 +130,7 @@ class cEvents:
         oQueue.AddActions(aActions=aActions, oParentWidget=oParentWidget)
 
         if not bForceState:
-            Clock.schedule_once(partial(oQueue.WorkOnQueue,oQueue.bForceState), 0)
+            ScheduleQueues()
             return None
         else:
             return oQueue.WorkOnQueue(bForce=oQueue.bForceState)
@@ -227,26 +205,27 @@ class cEvents:
                 "":                   copy all
         """
 
-        if enReplaceOption == eReplaceOption.eDoNotReplaceTarget:
-            for uKey in dSource:
-                if dTarget.get(uKey) is None:
-                    if not uKey in self.aHiddenKeyWords or bIgnoreHiddenWords:
-                        dTarget[uKey]=dSource[uKey]
-        elif enReplaceOption== eReplaceOption.eDoNotCopyEmpty:
-            for uKey in dSource:
-                if not dSource.get(uKey,'') == '':
+        match enReplaceOption:
+            case eReplaceOption.eDoNotReplaceTarget:
+                for uKey in dSource:
+                    if dTarget.get(uKey) is None:
+                        if not uKey in self.aHiddenKeyWords or bIgnoreHiddenWords:
+                            dTarget[uKey]=dSource[uKey]
+            case eReplaceOption.eDoNotCopyEmpty:
+                for uKey in dSource:
+                    if dSource[uKey]!="":
+                        if not uKey in self.aHiddenKeyWords or bIgnoreHiddenWords:
+                            dTarget[uKey]=dSource[uKey]
+            case _:
+                for uKey in dSource:
                     if not uKey in self.aHiddenKeyWords:
                         dTarget[uKey]=dSource[uKey]
-        else:
-            for uKey in dSource:
-                if not uKey in self.aHiddenKeyWords:
-                    dTarget[uKey]=dSource[uKey]
 
 
     def CreateDebugLine(self,*,oAction:cAction, uTxt:str) ->str:
         """ Creates a debug line for the logger """
 
-        uTmp:str
+        uTemp:str
         uQueueName:str = GetActiveQueue().uName
 
         if uTxt:
@@ -254,15 +233,19 @@ class cEvents:
         else:
             uTemp= f'Action|{GetQueueLen():d}|{uQueueName}|{oAction.uActionName}|{oAction.dActionPars.get("string", "")}'
 
-        for uKey in oAction.dActionPars:
-            if not uKey in self.aHiddenKeyWords:
-                uValue=oAction.dActionPars[uKey]
-                if isinstance(uValue,str):
-                    if '$var' in uValue or '$lvar' in uValue:
-                        uValue= f'{uValue} [{ReplaceVars(uValue)}]'
-                else:
-                    uValue='[unknown object]'
-                uTemp+= f'| {uKey}:{uValue}'
+        if not 'nopars' in oAction.dActionPars.get("debugpars", ""):
+            for uKey in oAction.dActionPars:
+                if not uKey in self.aHiddenKeyWords:
+                    uValue=oAction.dActionPars[uKey]
+                    if isinstance(uValue,dict):
+                        uValue=f'!DICT!:{ToUnicode(uValue)}'
+                    if isinstance(uValue,str):
+                        if '$var' in uValue or '$lvar' in uValue:
+                            uValue= f'{uValue} [{ReplaceVars(uValue)}]'
+                    else:
+                        uValue='[unknown object]'
+                    uTemp+= f'| {uKey}:{uValue}'
+
         return uTemp
 
     def LogAction(self,*,uTxt:str,oAction:cAction,uAddText:str='') -> None:
@@ -272,10 +255,13 @@ class cEvents:
             return
         uTemp=self.CreateDebugLine(oAction=oAction,uTxt=uTxt)
 
+        if 'nopars' in oAction.dActionPars.get("debugpars", ""):
+            uAddText="..."
+
         if uAddText:
             uTemp+='| '+uAddText
         try:
-            from ORCA.utils.TypeConvert import ToUnicode
+            from ORCA.utils.typeconvert import ToUnicode
             Logger.debug (ToUnicode(uTemp))
         except Exception:
             try:

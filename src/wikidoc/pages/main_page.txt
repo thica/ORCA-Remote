@@ -1,7 +1,7 @@
 '''
 WikiDoc:Doc
 WikiDoc:Context:Main
-WikiDoc:Page:Main_Page
+WikiDoc:Page:Home
 WikiDoc:TOCTitle:General Information
 Welcome to the ORCA wiki. ORCA (Open Remote Control Application) is designed to be the new future of software remotes application.
 

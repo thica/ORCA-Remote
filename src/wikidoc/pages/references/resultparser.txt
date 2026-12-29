@@ -131,7 +131,9 @@ getvar='"destination_addresses","origin_addresses"' gdestvar='"MyResult_Address"
 
 == Working with xml structures ==
 
-XML structures are converted to dict structures and then parsed as a dict. Attributes are handled as well, they get stored in an "attribute" dict branch.
+XML structures are converted to dict structures and then parsed as a dict. Attributes are handled as well, they get stored in an "attributes" dict branch.
+
+Each attribute is stored with an index for each occurrence (eg image[0], image[1]), as attributes of child elements without own children are stored in the branch of the parent element. The attribute name without index (eg image) always holds the first occurrence. As the attributes of an element are stored before the attributes of its children, the name without index refers to the attribute of the element itself, if it has one. Attributes with an empty value are skipped.
 
 As an example I have give a compley xml structure and the resulting Dict structure
 
@@ -209,6 +211,7 @@ As an example I have give a compley xml structure and the resulting Dict structu
           {
            'description': 'Medium',
            'description[0]': 'Medium',
+           'image': 'red_cardigan.jpg',
            'image[0]': 'red_cardigan.jpg',
            'image[1]': 'burgundy_cardigan.jpg'
           },
@@ -223,6 +226,7 @@ As an example I have give a compley xml structure and the resulting Dict structu
           {
            'description': 'Large',
            'description[0]': 'Large',
+           'image': 'red_cardigan.jpg',
            'image[0]': 'red_cardigan.jpg',
            'image[1]': 'burgundy_cardigan.jpg'
           },
@@ -249,6 +253,7 @@ As an example I have give a compley xml structure and the resulting Dict structu
         {
          'description': 'Small',
          'description[0]': 'Small',
+         'image': 'red_cardigan.jpg',
          'image[0]': 'red_cardigan.jpg',
          'image[1]': 'navy_cardigan.jpg',
          'image[2]': 'burgundy_cardigan.jpg'
@@ -265,6 +270,7 @@ As an example I have give a compley xml structure and the resulting Dict structu
         {
          'description': 'Medium',
          'description[0]': 'Medium',
+         'image': 'red_cardigan.jpg',
          'image[0]': 'red_cardigan.jpg',
          'image[1]': 'navy_cardigan.jpg',
          'image[2]': 'burgundy_cardigan.jpg',
@@ -283,6 +289,7 @@ As an example I have give a compley xml structure and the resulting Dict structu
         {
          'description': 'Large',
          'description[0]': 'Large',
+         'image': 'navy_cardigan.jpg',
          'image[0]': 'navy_cardigan.jpg',
          'image[1]': 'black_cardigan.jpg'},
          'color_swatch':
@@ -296,6 +303,7 @@ As an example I have give a compley xml structure and the resulting Dict structu
          {
           'description': 'Extra Large',
           'description[0]': 'Extra Large',
+          'image': 'burgundy_cardigan.jpg',
           'image[0]': 'burgundy_cardigan.jpg',
           'image[1]': 'black_cardigan.jpg'
          },

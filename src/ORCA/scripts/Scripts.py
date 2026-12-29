@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing                     import List
 from typing                     import Dict
@@ -33,8 +18,13 @@ from ORCA.utils.LogError        import LogError
 from ORCA.vars.Access           import SetVar
 from ORCA.scripts.BaseScript    import cBaseScript
 from ORCA.settings.BaseObject import cBaseObjects
+from ORCA.actions.ReturnCode    import eReturnCode
+
+from xml.etree.ElementTree import Element
+from ORCA.utils.XML import Orca_FromString
 
 from ORCA.Globals import Globals
+
 
 __all__ = ['cScriptSettingPlugin', 'cScripts']
 
@@ -53,6 +43,18 @@ class cScripts(cBaseObjects):
         self.aObjectNameListWithConfig:List[str]                    = [] # list of all names of all scripts, which have configs
         self.dScriptPathList:Dict[str,cPath]                        = {} # dict of all script paths of all scripts
         self.dScriptSettingPlugins:Dict[str,cScriptSettingPlugin]   = {} # dict of all settings to pulled into the various setting pages (optional)
+
+    def Clear(self) -> None:
+        """ Removes all loaded scripts (eg on restart). Scripts are unregistered before (eg to stop their timers) """
+        for uScriptName, oScript in list(self.dObjects.items()):
+            if hasattr(oScript,'UnRegister'):
+                try:
+                    oScript.UnRegister()
+                except Exception as e:
+                    LogError(uMsg=f'Error on UnRegister of {uScriptName}',oException=e)
+        super().Clear()
+        del self.aObjectNameListWithConfig[:]
+        self.dScriptSettingPlugins.clear()
 
     def RegisterScriptInSetting(self,uScriptName:str,oScriptSettingPlugin:cScriptSettingPlugin) -> None:
         """ Registers a plugin for the Orca Settings"""
@@ -122,6 +124,9 @@ class cScripts(cBaseObjects):
 
         Logger.info ('Scripts: Loading Script: '+uScriptName)
 
+        #in case we have downloaded a script as a dependency on install, make it available
+        if self.dScriptPathList.get(uScriptName) is None:
+            self.LoadScriptList()
         oFnScriptPy:cFileName     = cFileName(self.dScriptPathList[uScriptName]) + 'script.py'
         oFnScript:cFileName       = cFileName(oFnScriptPy)
 
@@ -224,4 +229,52 @@ class cScripts(cBaseObjects):
         aScripts:List[str] = self.GetScriptListForScriptType(uName)
         for uScriptName in aScripts:
             self.RunScript(uScriptName,**{'caller':'appstart'})
-        return None
+
+    def CreateActionsForScripts(self, uFunctionName:str, uFilter:str)  -> eReturnCode:
+
+        Logger.debug ('Scripts: Create Scripts Action Loop')
+
+        # oSetting: cBaseScriptSettings = self.GetSettingObjectForConfigName(uConfigName=uConfigName)
+
+        oScript: cBaseScript
+        iCount:int = 0
+
+        uXMLString: str = ''
+        uXMLString += '<?xml version="1.0" encoding="UTF-8"?>\n'
+        uXMLString += '<includes  xmlns:xi="http://www.w3.org/2001/XInclude">\n'
+        uXMLString += '<actions xmlns:xi="http://www.w3.org/2001/XInclude">\n'
+        uXMLString += f'<action name="{uFunctionName}" replaceoption="replaceexisting">\n'
+        uXMLString += '<action name="Safe Current Page Name (loop throug all Scripts)" string="setvar TMPPAGENAME1=$var(CURRENTPAGE)" />\n'
+
+        for uScriptName in self.dObjects:
+            oScript = cast(cBaseScript, self.dObjects[uScriptName])
+            if ((oScript.bNeedsPause and "needspause" in uFilter) or
+                (oScript.bNeedsResume and "needsresume" in uFilter) or
+                (oScript.bNeedsRestore and "needsrestore" in uFilter) or
+                (oScript.bNeedsDeInit and "needsdeinit" in uFilter) or
+                "all" in uFilter):
+                uIsAlreadyIn=f'scriptname="{uScriptName}"'
+                if not uIsAlreadyIn in uXMLString and oScript.bIsUsed:
+                    iCount += 1
+                    uXMLString += f'<action name="Call Script Function" string="call $par(SCRIPTFUNCTION)" scriptname="{uScriptName}" configname="dummy" /> \n'
+        # uXMLString += '<action name="Remove Wait Page (loop throug all scripts)" string="showpage $var(TMPPAGENAME1)" effect="no" condition="$var(TMPPAGENAME1)!=Page_Wait" />\n'
+        # uXMLString += '<action name="Restore Current Page Name (loop throug all scripts)" string="setvar $var(CURRENTPAGE)=$var(TMPPAGENAME1)" condition="$var(TMPPAGENAME1)!="/>\n'
+        uXMLString += '</action>\n'
+        uXMLString += '</actions>\n'
+        uXMLString += '</includes>\n'
+
+        if iCount==0:
+            uXMLString: str = ''
+            uXMLString += '<?xml version="1.0" encoding="UTF-8"?>\n'
+            uXMLString += '<includes  xmlns:xi="http://www.w3.org/2001/XInclude">\n'
+            uXMLString += '<actions xmlns:xi="http://www.w3.org/2001/XInclude">\n'
+            uXMLString += f'<action name="{uFunctionName}" replaceoption="replaceexisting">\n'
+            uXMLString += f'<action name="Noactions for {uFilter}" string="noaction"/>\n'
+            uXMLString += '</action>\n'
+            uXMLString += '</actions>\n'
+            uXMLString += '</includes>\n'
+
+        oET_Root: Element = Orca_FromString(uET_Data=uXMLString, oDef=None, uFileName="internal")
+        Globals.oActions.LoadActionsSub(oET_Root=oET_Root, uSegmentTag='actions', uListTag='action', dTargetDic=Globals.oActions.dActionsCommands, uFileName="internal")
+
+        return eReturnCode.Success

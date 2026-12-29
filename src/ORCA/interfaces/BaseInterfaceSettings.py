@@ -1,23 +1,10 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
+from __future__                                  import annotations
+from typing                                     import TYPE_CHECKING
 from typing                                     import Dict
 from typing                                     import List
 from typing                                     import Union
@@ -25,6 +12,7 @@ from typing                                     import Any
 from typing                                     import Tuple
 
 from copy                                       import copy
+import time
 from xml.etree.ElementTree                      import Element
 
 from kivy.logger                                import Logger
@@ -39,19 +27,14 @@ from ORCA.interfaces.BaseTrigger                import dTriggers
 from ORCA.settings.BaseSettings import cBaseSettings
 from ORCA.ui.ShowErrorPopUp                     import ShowErrorPopUp
 from ORCA.utils.CachedFile                      import CachedFile
-from ORCA.utils.TypeConvert                     import ToBool
+from ORCA.utils.typeconvert                     import ToBool
 from ORCA.utils.XML                             import Orca_FromString, Orca_include, orca_et_loader
 from ORCA.vars.Access                           import SetVar
 from ORCA.utils.FileName                        import cFileName
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.interfaces.BaseInterface import cBaseInterFace
     from ORCA.interfaces.InterfaceResultParser import cInterFaceResultParser
-else:
-    from typing import TypeVar
-    cBaseInterFace = TypeVar('cBaseInterFace')
-    cInterFaceResultParser = TypeVar('cInterFaceResultParser')
 
 dRefTriggers:Dict = {} # just a reference, to avoid duplicate triggers
 
@@ -71,8 +54,8 @@ class cBaseInterFaceSettings(cBaseSettings):
         self.uType:str                                          = 'interface'
 
         self.aIniSettings.bDisableInterFaceOnError              = False
-        self.aIniSettings.bDisconnectInterFaceOnSleep           = True
         self.aIniSettings.fTimeOut                              = 1.0
+        self.aIniSettings.fTimeOutReceive                       = 1.0
         self.aIniSettings.iTimeToClose                          = -1
         self.aIniSettings.uFNCodeset                            = ''
         self.aIniSettings.uHost                                 = '192.168.1.2'
@@ -82,9 +65,14 @@ class cBaseInterFaceSettings(cBaseSettings):
         self.aIniSettings.uPort                                 = '80'
         self.aIniSettings.uResultEndString                      = '\\n'
         self.aIniSettings.uDiscoverScriptName                   = ''
+        self.aIniSettings.bNeedsPause                          = False
+        self.aIniSettings.bNeedsResume                         = False
+        self.aIniSettings.bNeedsRestore                        = False
+        self.aIniSettings.bNeedsDeInit                         = True
+
         self.bInConnect:bool                                    = False
         self.bIsConnected:bool                                  = False
-        self.bResumeConnection:bool                             = False
+        self.fOnErrorUntil:float                                = 0.0           # bOnError is kept until this time (time.monotonic), see SetOnErrorFor
         self.iDiscoverCount:int                                 = 0
         self.iMaxDiscoverCount:int                              = 1
         self.oAction:Union[cAction,None]                        = None
@@ -154,7 +142,7 @@ class cBaseInterFaceSettings(cBaseSettings):
                 dParams[uParamKey]=self.aIniSettings[uKey]
 
         dResult:Dict = Globals.oScripts.RunScript(uDiscoverScriptName, **dParams)
-        oException:Exception = dResult.get('Exception','')
+        oException:Exception = dResult.get('Exception',None)
         if oException is None or oException=='':
             for uKey in dResult:
                 if uKey != Exception:
@@ -183,7 +171,7 @@ class cBaseInterFaceSettings(cBaseSettings):
         oCodesetFileName:cFileName = self.oInterFace.FindCodesetFile(self.aIniSettings.uFNCodeset)
 
         if oCodesetFileName is None:
-            self.ShowDebug(uMsg='Cannot Read Codeset (Not Found):' + self.aIniSettings.uFNCodeset)
+            self.ShowDebug(uMsg=f'Cannot Read Codeset (Not Found): {self.aIniSettings.uFNCodeset} ')
             return
 
         self.ShowDebug(uMsg=f'Read Codeset: {oCodesetFileName.string}')
@@ -267,7 +255,9 @@ class cBaseInterFaceSettings(cBaseSettings):
         oAction.dActionPars['interface']  = self.oInterFace.uObjectName
         oAction.dActionPars['configname'] = self.uConfigName
 
-        if oAction.dActionPars.get('varcontext','')=='codeset':
+        if oAction.dActionPars.get('target', '') =='':
+            oAction.dActionPars['target'] = 'global'
+        if oAction.dActionPars.get('varcontext','')=='codeset' or oAction.dActionPars.get('varcontext','')=='':
             oAction.dActionPars['varcontext']=self.uContext
 
     def MakeLocalActionName(self,uActionName:str) -> str:
@@ -279,12 +269,25 @@ class cBaseInterFaceSettings(cBaseSettings):
         """
         return uActionName+' :'+self.uContext
 
+    def SetOnErrorFor(self, *, fSeconds:float) -> None:
+        """
+        Sets the interface (setting) on error for the given time: no connect, so no commands are sent during this time
+
+        :param float fSeconds: The time in seconds
+        """
+        self.ShowDebug(uMsg=f'Interface is set on error for {fSeconds} seconds')
+        self.bOnError      = True
+        self.fOnErrorUntil = time.monotonic() + fSeconds
+
     def Connect(self) -> bool:
         """ basic helper for managing connect """
+
+        self.bIsUsed = True
+
         if self.bOnError:
             self.ShowDebug(uMsg='Interface Connect: Interface is on Error, setting interface to disconnected')
             self.bIsConnected=False
-        if not self.aIniSettings.bDisableInterFaceOnError:
+        if not self.aIniSettings.bDisableInterFaceOnError and time.monotonic() >= self.fOnErrorUntil:
             self.bOnError=False
         if self.bIsConnected:
             self.ShowDebug(uMsg='Interface Connect: Interface is connected, no connect required.')
@@ -346,9 +349,9 @@ class cBaseInterFaceSettings(cBaseSettings):
         aCurrentTriggers:List[cBaseTrigger] = dTriggers.get(uTrigger,[])
         aCurrentTriggers.append(oTrigger)
 
-        #todo: this is debug only, need to be removed in release
+        # Multiple triggers with the same name are valid (e.g. one per config), so debug only
         if len(aCurrentTriggers)>1:
-            self.ShowError(uMsg=f"Multiple Trigger detected {uTrigger}",oException=None)
+            self.ShowDebug(uMsg=f"Multiple Trigger detected {uTrigger}")
         #     del aCurrentTriggers[1:]
 
         dTriggers[uTrigger]=aCurrentTriggers
@@ -372,13 +375,17 @@ class cBaseInterFaceSettings(cBaseSettings):
                 if oTrigger.uTriggerAction == uActionName:
                     aCurrentTriggers.remove(oTrigger)
                     uRefTrigger = self.CreateTriggerReference(uTrigger=oTrigger.uTriggerName,uActionName=oTrigger.uTriggerAction)
-                    dRefTriggers.pop(uRefTrigger)
+                    if uRefTrigger in dRefTriggers:
+                        dRefTriggers.pop(uRefTrigger)
+                    else:
+                        Logger.warning(f'BaseInterFaceSettings:DelTrigger Reference:{uRefTrigger} not found!:' )
+
             dTriggers[uTrigger] = aCurrentTriggers
 
     def GetTrigger(self,uTrigger:str) -> List[cBaseTrigger]:
         """
         We do not use the index, as the uTrigger might not reflect the Trigger Name,
-        it could be an Trigger parsed by the result eg defined by an codesetcode
+        it could be a Trigger parsed by the result eg defined by a codesetcode
 
         :param string uTrigger:
         :return:
@@ -392,7 +399,8 @@ class cBaseInterFaceSettings(cBaseSettings):
             aTriggers = dTriggers[uTriggerIdx]
             for oTrigger in aTriggers:
                 if oTrigger.uTriggerName == uTrigger[:len(oTrigger.uTriggerName)]:
-                    if oTrigger.uInterfaceName == self.oInterFace.uObjectName:
+                    # Interface and config must match, otherwise a trigger fires for every config of an interface (e.g. two videos)
+                    if oTrigger.uInterfaceName == self.oInterFace.uObjectName and oTrigger.uConfigName == self.uConfigName:
                         aResult.append(oTrigger)
         return aResult
 
@@ -414,10 +422,16 @@ class cBaseInterFaceSettings(cBaseSettings):
         vRetVal:Union[str,Tuple]
         uRetVal:str
         oAction:Union[None,cAction] = None
+        aActions: List[cAction]
 
         if oTrigger.uGetVar.startswith('codesetcode:'):
             uActionName:str = self.MakeLocalActionName(oTrigger.uGetVar[12:])
             aActions:List[cAction] = Globals.oActions.GetActionList(uActionName = uActionName, bNoCopy=False)
+            if aActions is None:
+                uActionName: str = oTrigger.uGetVar[12:]
+                aActions = Globals.oActions.GetActionList(uActionName=uActionName, bNoCopy=False)
+                if aActions is None:
+                    aActions = Globals.oActions.GetActionList(uActionName=oTrigger.uTriggerAction, bNoCopy=False)
             if aActions is not None:
                 oAction=aActions[0]
                 if oAction.uGetVar != '':
@@ -449,10 +463,25 @@ class cBaseInterFaceSettings(cBaseSettings):
             aActions=Globals.oEvents.CreateSimpleActionList(aActions=[{'string':'call','actionname':oTrigger.uTriggerAction,'name':oAction.uActionName}])
             Globals.oEvents.ExecuteActionsNewQueue(aActions=aActions,oParentWidget=Globals.oTheScreen.oCurrentPage.oWidgetBackGround,uQueueName="calltrigger")
 
+    def RaiseTrigger(self,*,uTrigger:str, uResponse:str) -> None:
+        """
+        In case, an Interface can't call the CallTrigger function, because it's generic
+        a Codeset can call this function to initiate the call Trigger function
+        :param string uTrigger: The Name of the trigger
+        :param string uResponse: the response to be managed by the call trigger function
+        :return: None
+        """
+        oTrigger: cBaseTrigger
+        aTrigger:List[cBaseTrigger] = self.GetTrigger(uTrigger)
+        for oTrigger in aTrigger:
+            self.CallTrigger(oTrigger=oTrigger,uResponse=uResponse)
+
+
     def DeInit(self) -> None:
         """ Deinits the interfaces """
-        Clock.unschedule(self.FktDisconnect)
-        self.Disconnect()
+        if self.aIniSettings.bNeedsDeInit:
+            Clock.unschedule(self.FktDisconnect)
+            self.Disconnect()
 
     # noinspection PyUnusedLocal
     def FktDisconnect(self,*largs) -> None:
@@ -470,4 +499,21 @@ class cBaseInterFaceSettings(cBaseSettings):
         self.ShowDebug(uMsg='Closing Connection')
         Clock.unschedule(self.FktDisconnect)
         return True
+
+    def OnPause(self, bForce:bool=False) -> None:
+        if self.bIsConnected or bForce:
+            if self.aIniSettings.bNeedsPause:
+                self.Disconnect()
+
+    def OnResume(self,bForce:bool=False) -> None:
+        if not self.bIsConnected or bForce:
+            if self.aIniSettings.bNeedsResume:
+                self.Connect()
+
+    def OnRestore(self,  bForce:bool=False) -> None:
+        if self.aIniSettings.bNeedsRestore:
+            if self.bIsConnected or bForce:
+                self.Disconnect()
+            if not self.bIsConnected or bForce:
+                self.Connect()
 

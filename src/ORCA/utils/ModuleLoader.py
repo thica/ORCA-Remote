@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from typing import Dict
@@ -27,9 +27,8 @@ from typing import Any
 from ORCA.ui.ShowErrorPopUp     import ShowErrorPopUp
 from ORCA.utils.FileName        import cFileName
 from ORCA.utils.LogError        import LogError
-
-# noinspection PyDeprecation
-import imp
+from importlib.machinery        import SourceFileLoader
+import importlib.util
 
 
 class cModule:
@@ -51,8 +50,9 @@ class cModuleLoader:
         if uModuleName in self.dModules:
             return self.dModules[uModuleName]
         try:
-            # noinspection PyDeprecation
-            oModule                    = imp.load_source(uModuleName, str(oFnModule))
+            oSpec = importlib.util.spec_from_file_location(uModuleName, str(oFnModule))
+            oModule = importlib.util.module_from_spec(oSpec)
+            oSpec.loader.exec_module(oModule)
             self.dModules[uModuleName] = cModule(oModule)
             return self.dModules[uModuleName]
         except Exception as e:
@@ -60,3 +60,20 @@ class cModuleLoader:
             ShowErrorPopUp(uMessage=uMsg)
             return None
 
+class cModuleLoader_old:
+    def __init__(self):
+        self.dModules:Dict[str,cModule] = {}
+    def LoadModule(self,*, oFnModule:cFileName, uModuleName:str) -> Union[cModule,None]:
+
+        if uModuleName in self.dModules:
+            return self.dModules[uModuleName]
+        try:
+            # noinspection PyDeprecation
+
+            oModule                    = SourceFileLoader(uModuleName, str(oFnModule)).load_module()
+            self.dModules[uModuleName] = cModule(oModule)
+            return self.dModules[uModuleName]
+        except Exception as e:
+            uMsg: str = LogError(uMsg=f'ModulLoader: Fatal Error loading module {uModuleName} from file: {oFnModule}', oException=e)
+            ShowErrorPopUp(uMessage=uMsg)
+            return None

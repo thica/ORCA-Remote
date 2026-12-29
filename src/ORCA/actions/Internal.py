@@ -1,35 +1,26 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+import logging
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+from kivy.logger                        import Logger
 from xml.etree.ElementTree              import Element
 
 from ORCA.actions.Base                  import cEventActionBase
 from ORCA.definition.DefinitionContext  import SetDefinitionContext
 from ORCA.download.LoadOnlineResource   import cLoadOnlineResource
 from ORCA.utils.FTP                     import cFTP
+from ORCA.utils.Github                  import cGithub
 from ORCA.vars.Replace                  import ReplaceVars
-from ORCA.utils.TypeConvert             import ToBool
+from ORCA.utils.typeconvert             import ToBool
 from ORCA.utils.Path                    import cPath
 from ORCA.utils.FileName                import cFileName
-from ORCA.action.Action import cAction
+from ORCA.action.Action                 import cAction
 from ORCA.download.Repository           import oRepository
 from ORCA.actions.ReturnCode            import eReturnCode
+from ORCA.action.Queue                  import RequestFrame
 from ORCA.utils.CachedFile              import CachedFile
 from ORCA.utils.XML                     import Orca_FromString
 from ORCA.Globals import Globals
@@ -55,7 +46,7 @@ class cEventActionsInternal(cEventActionBase):
         """
 
         self.oEventDispatcher.LogAction(uTxt='ShowSplashText',oAction=oAction)
-        self.oEventDispatcher.bDoNext = False
+        RequestFrame(oAction)
         uMainText:str    = oAction.dActionPars.get('maintext','')
         uSubText:str     = oAction.dActionPars.get('subtext','')
         uPercentage:str  = oAction.dActionPars.get('percentage','')
@@ -220,56 +211,6 @@ class cEventActionsInternal(cEventActionBase):
         Globals.oApp.RestartAfterDefinitionLoad()
         return eReturnCode.Nothing
 
-    def ExecuteActionResumeInterfaces(self,oAction:cAction) -> eReturnCode:
-
-        """
-        resumeinterfaces:
-            Resumes interfaces after sleep
-            Parameter:
-            None
-        """
-
-        self.oEventDispatcher.LogAction(uTxt='ResumeInterfaces',oAction=oAction)
-        Globals.oInterFaces.OnResume()
-        return eReturnCode.Nothing
-
-    def ExecuteActionSleepInterfaces(self,oAction:cAction) -> eReturnCode:
-        """
-        sleepinterfaces:
-            Sleeps the Interfaces
-            Parameter:
-            None
-        """
-        self.oEventDispatcher.LogAction(uTxt='SleepInterfaces',oAction=oAction)
-        Globals.oInterFaces.OnPause()
-        return eReturnCode.Nothing
-
-    def ExecuteActionSleepScripts(self,oAction:cAction) -> eReturnCode:
-
-        """
-        sleepscripts:
-            Sleeps the Scripts
-            Parameter:
-            None
-        """
-
-        self.oEventDispatcher.LogAction(uTxt='SleepScripts',oAction=oAction)
-        Globals.oScripts.OnPause()
-        return eReturnCode.Nothing
-
-    def ExecuteActionResumeScripts(self,oAction:cAction) -> eReturnCode:
-
-        """
-        resumescripts:
-            Resumes scripts after sleep
-            Parameter:
-            None
-        """
-
-        self.oEventDispatcher.LogAction(uTxt='ResumeScripts',oAction=oAction)
-        Globals.oScripts.OnResume()
-        return eReturnCode.Nothing
-
     def ExecuteActionLoadDefinitionLanguages(self,oAction:cAction) -> eReturnCode:
 
         """
@@ -377,20 +318,6 @@ class cEventActionsInternal(cEventActionBase):
         Globals.oTheScreen.RegisterFonts(uFontName=uFontName)
         return eReturnCode.Nothing
 
-    def ExecuteActionRegisterInterfaces(self,oAction:cAction) -> eReturnCode:
-        """
-        registerinterfaces:
-            Register all used interfaces
-            Parameter:
-            interfacename: name of interface to register. If not given, then all interfaces will be registered
-        """
-
-        self.oEventDispatcher.LogAction(uTxt='RegisterInterfaces',oAction=oAction)
-        uInterfaceName:str = oAction.dActionPars.get('interfacename','')
-
-        self.oEventDispatcher.LogAction(uTxt='RegisterInterfaces',oAction=oAction)
-        Globals.oTheScreen.RegisterInterFaces(uInterFaceName=uInterfaceName)
-        return eReturnCode.Nothing
 
     def ExecuteActionParseDefinitionXML(self,oAction:cAction) -> eReturnCode:
         """
@@ -428,13 +355,56 @@ class cEventActionsInternal(cEventActionBase):
         self.oEventDispatcher.LogAction(uTxt='LoadResource',oAction=oAction)
         uResourceReference:str = oAction.dActionPars.get('resourcereference','')
         self.oLoadOnlineResource=cLoadOnlineResource(oRepository=oRepository)
-        self.oLoadOnlineResource.LoadSingleFile(uRef=uResourceReference,oProgressBar=self.oEventDispatcher.aProgressBars[-1])
+        self.oLoadOnlineResource.LoadSingleResource(vRef=uResourceReference, oProgressBar=self.oEventDispatcher.aProgressBars[-1])
         return eReturnCode.Nothing
+
+    def ExecuteActionExecuteGithubCommand(self,oAction:cAction) -> eReturnCode:
+        """
+        executeftpcommand:
+            Executes various Github commands (connect, disconnect, uploadfile, deletefile)
+            Parameter:
+            None
+        """
+
+        self.oEventDispatcher.LogAction(uTxt='ExecuteGithubCommand',oAction=oAction)
+
+        bRet:bool               = False
+        uCommand:str            = ReplaceVars(oAction.dActionPars.get('command',  ''))
+        uHost:str               = ReplaceVars(oAction.dActionPars.get('host',     ''))
+        uToken: str             = ReplaceVars(oAction.dActionPars.get('token',    ''))
+
+        oLocalFile:cFileName    = cFileName(ReplaceVars(oAction.dActionPars.get('localfile','')))
+        oRemoteFile:cFileName   = cFileName(ReplaceVars(oAction.dActionPars.get('remotefile', '')))
+        oLocalBaseFolder:cPath  = cPath(ReplaceVars(oAction.dActionPars.get('localbasefolder', '')))
+        oRemoteBaseFolder:cPath = cPath(ReplaceVars(oAction.dActionPars.get('remotebasefolder','')))
+
+        if Globals.oGithub is None:
+            Globals.oGithub = cGithub()
+
+        if uCommand=='connect':
+            bRet = Globals.oGithub.Connect(uRepository=uHost, uToken=uToken )
+            # if bRet:
+                # bRet = Globals.oFTP.Connect(uServer=uHost,uUserName=uUserName, uPassword=uPassword )
+
+        elif uCommand=='disconnect':
+            bRet=Globals.oGithub.DisConnect()
+        elif uCommand=='uploadfile':
+            bRet = Globals.oGithub.UploadLocalFile(oFile=oLocalFile, oBaseLocalDir=oLocalBaseFolder, oBaseRemoteDir=oRemoteBaseFolder)
+        elif uCommand=='downloadfile':
+            bRet = Globals.oGithub.DownloadRemoteFile(oFnFile=oLocalFile, oPathLocal=oLocalBaseFolder, oPathRemote=oRemoteBaseFolder)
+        elif uCommand=='deletefile':
+            bRet = Globals.oGithub.DeleteRemoteFile(oFile=oRemoteFile, oRemotePath=oRemoteBaseFolder)
+
+        if bRet:
+            return eReturnCode.Success
+        else:
+            return eReturnCode.Error
+
 
     def ExecuteActionExecuteFTPCommand(self,oAction:cAction) -> eReturnCode:
         """
         executeftpcommand:
-            Executes various FTP commands (connect, disconnect, uploadfile)
+            Executes various FTP commands (connect, disconnect, uploadfile, deletefile)
             Parameter:
             None
         """
@@ -449,6 +419,7 @@ class cEventActionsInternal(cEventActionBase):
         uSSL:str                = ReplaceVars(oAction.dActionPars.get('ssl',      ''))
 
         oLocalFile:cFileName    = cFileName(ReplaceVars(oAction.dActionPars.get('localfile','')))
+        oRemoteFile:cFileName   = cFileName(ReplaceVars(oAction.dActionPars.get('remotefile', '')))
         oLocalBaseFolder:cPath  = cPath(ReplaceVars(oAction.dActionPars.get('localbasefolder', '')))
         oRemoteBaseFolder:cPath = cPath(ReplaceVars(oAction.dActionPars.get('remotebasefolder','')))
 
@@ -466,6 +437,9 @@ class cEventActionsInternal(cEventActionBase):
             bRet = Globals.oFTP.UploadLocalFile(oFile=oLocalFile, oBaseLocalDir=oLocalBaseFolder, oBaseRemoteDir=oRemoteBaseFolder)
         elif uCommand=='downloadfile':
             bRet = Globals.oFTP.DownloadRemoteFile(oFnFile=oLocalFile, oPathLocal=oLocalBaseFolder, oPathRemote=oRemoteBaseFolder)
+        elif uCommand=='deletefile':
+            bRet = Globals.oFTP.DeleteRemoteFile(oFile=oRemoteFile, oRemotePath=oRemoteBaseFolder)
+
         if bRet:
             return eReturnCode.Success
         else:
@@ -517,4 +491,33 @@ class cEventActionsInternal(cEventActionBase):
         if Globals.bOnSleep:
             self.oEventDispatcher.LogAction(uTxt='Resume from Sleep, resume now', oAction=oAction)
             Globals.oApp.on_resume()
+        return eReturnCode.Nothing
+
+    def ExecuteActionSetLoglevel(self,oAction:cAction) -> eReturnCode:
+        """
+        SetLoglevel
+            Sets the Loglevel for Orca from a script
+            Parameter:
+            loglevel: leglevel
+            Can be:
+                INFO
+                DEGBUG
+                ERROR
+                Empty means: Disable debugging
+
+        """
+
+        uLevel: str = ReplaceVars(oAction.dActionPars.get('loglevel', ''))
+        Logger.disabled = (uLevel=='')
+
+        match uLevel.upper():
+            case "INFO":
+                Logger.setLevel(logging.INFO)
+            case "DEBUG":
+                Logger.setLevel(logging.DEBUG)
+            case "ERROR":
+                Logger.setLevel(logging.ERROR)
+            case _:
+                pass
+
         return eReturnCode.Nothing

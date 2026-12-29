@@ -2,8 +2,8 @@
 #
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from __future__                             import annotations
@@ -26,8 +26,8 @@ from kivy.logger                            import Logger
 from ORCA.scripts.Scripts                   import cScriptSettingPlugin
 from ORCA.scripts.BaseScriptSettings        import cBaseScriptSettings
 from ORCA.scripttemplates.Template_Tools    import cToolsTemplate
-from ORCA.Parameter                         import cParameter
-from ORCA.Parameter                         import cParserAction
+from ORCA.utils.Parameter                   import cParameter
+from ORCA.utils.Parameter                   import cParserAction
 from ORCA.vars.Helpers                      import GetEnvVar
 from ORCA.Globals import Globals
 
@@ -39,8 +39,8 @@ from ORCA.Globals import Globals
       <description language='English'>Tool to create the ORCA Wikipedia for GIT (internal Tool)</description>
       <description language='German'>Tool um das ORCA Wikipedia zu schreiben für GIT (internes Tool)</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>

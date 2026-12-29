@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <elements>
-  <element name='Shadow' type='RECTANGLE' posx='%54' posy='%51'  width="%80" height="of:width:self:*0.25" backgroundcolor='$var(shadow)' />
-  <element name='Anchor Message' type='ANCHOR' posx="%50" posy="%50" width="%80" height="of:width:self:*0.25">
-    <element name='Background'       type='PICTURE'   posx='left'       posy='top'  picturenormal='background boxes' />
-    <element name="Picture Wait"     type="PICTURE"   posx="right"      posy="middle"     width="of:height:self"    height="%80"        picturenormal="wait" />
-    <element name="Message Wait"     type="TEXTFIELD" posx="%5"         posy="of:top:last" width="%75"       height="of:height:last" htextalign="left"  caption="$lvar(5014)" fontsize='%h35'  />
-    <element name="Hiden Button"     type="BUTTON"    posx="%5"         posy="of:top:last" width="%75"       height="of:height:last" htextalign="left"  caption="$lvar(5014)" fontsize='%h35' picturenormal='transparentpic' picturepressed="transparentpic" action="resumeonsleep"/>
+  <element name='__Shadow_Message_Box__' type='RECTANGLE' posx='%65' posy='%51'  width="%90" height="of:width:self:*0.25" backgroundcolor='$var(shadow)' />
+  <element name='__Anchor Message_Box__' type='ANCHOR' posx="%50" posy="%50" width="of:width:last" height="of:height:last">
+    <element name='__Background Message_Box__'       type='PICTURE'   posx='left'       posy='top'  picturenormal='background boxes' />
+    <element name="__Picture_Wait_Message_Box__"     type="PICTURE"   posx="right"      posy="middle"     width="of:height:self"    height="%80"        picturenormal="wait" />
+    <element name="__Message_Wait_Message_Box__"     type="TEXTFIELD" posx="%5"         posy="of:top:last" width="%75"       height="of:height:last" htextalign="left"  caption="$var(WAITMESSAGE)" fontsize='%h20'  />
+    <element1 name="__Hidden_Button_Message_Box__"     type="BUTTON"    posx="%5"         posy="of:top:last" width="%75"       height="of:height:last" htextalign="left"  caption="" fontsize='%h35' picturenormal='transparentpic' picturepressed="transparentpic" action="resumeonsleep"/>
   </element>
  </elements>

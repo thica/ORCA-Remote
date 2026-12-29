@@ -9,8 +9,8 @@
       <description language='English'>LAN Control for Panasonic Viera TVs</description>
       <description language='German'>LAN Steuerung für Panasonic Viera TVs</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/codesets/url/CODESET_url_VIERA.xml</local>
@@ -34,7 +34,7 @@
   </repositorymanager>
 
     <action name='logon' >
-        <action string="if $cvar(firstcall)==1" varcontext="codeset"/>
+        <action string="if $cvar(firstcall)==1" />
             <action string="modifyvar" varname="vieraparamsgetvol"           operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_VIERA/params_getvolume.txt"     />
             <action string="modifyvar" varname="vieraparamssetvol"           operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_VIERA/params_setvolume.txt"     />
             <action string="modifyvar" varname="vieraparamskeypre"           operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_VIERA/params_keypre.txt"        />
@@ -46,9 +46,9 @@
             <action string="modifyvar" varname="vieraheaderkey"              operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_VIERA/headers_key.txt"          />
             <action string="modifyvar" varname="vieraheaderstring"           operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_VIERA/headers_string.txt"       />
             <!-- Just to get a return code -->
-            <action string="setvar firstcall=0" varcontext="codeset"/>
+            <action string="setvar firstcall=0" target='local'/>
         <action string="endif"/>
-        <action string="setvar firstcall=0" varcontext="codeset"/>
+        <action string="setvar firstcall=0" target="local"/>
         <action name="set return code" string="setreturncode" code="0" />
     </action>
 

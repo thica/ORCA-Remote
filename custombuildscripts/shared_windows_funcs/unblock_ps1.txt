@@ -1,0 +1,1 @@
+Get-ChildItem '.' -Recurse -Include *.ps1,*.psm1,*.psd1 | Unblock-File

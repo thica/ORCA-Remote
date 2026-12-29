@@ -6,7 +6,7 @@
     <defaultfont></defaultfont>
     <fontsize_button>%h30</fontsize_button>
     <fontsize_text>%h30</fontsize_text>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
     <installationhint></installationhint>
     <orientations>landscape,portrait</orientations>
     <definitionvars>{"definition_alias_fritz_sm_heating":"FRITZ_SM_HEATING"}</definitionvars>
@@ -29,7 +29,7 @@
           <setting name="Host" parameter="discover"/>
           <setting name="FNCodeset" parameter="CODESET_url_FRITZ_SMARTHOME.xml"/>
           <setting name="DiscoverScriptName" parameter="discover_upnp"/>
-          <setting name="DISCOVER_UPNP_manufacturer" parameter="AVM Berlin"/>
+          <setting name="DISCOVER_UPNP_manufacturer" parameter='["AVM Berlin","FRITZ! GmbH"]'/>
           <setting name="DISCOVER_UPNP_models" parameter='["FRITZ!Box*"]'/>
           <setting name="DISCOVER_UPNP_servicetypes" parameter='["upnp:rootdevice"]'/>
           <setting name="SaveDiscoveredIP" parameter="1"/>
@@ -57,8 +57,8 @@
       <description language='English'>Fritz heating control</description>
       <description language='German'>Fritz Heizungs Steuerung</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/fritz sm heating</local>
@@ -79,6 +79,7 @@
       </dependencies>
       <skipfiles>
         <file>$var(APPLICATIONPATH)/definitions/fritz sm heating/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/fritz sm heating/scriptsettings*</file>
         <file>$var(APPLICATIONPATH)/definitions/fritz sm heating/atlas*</file>
       </skipfiles>
     </entry>

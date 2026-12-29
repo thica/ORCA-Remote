@@ -1,24 +1,7 @@
 # -*- coding: utf-8 -*-
 
-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -39,9 +22,9 @@ from kivy.uix.button                        import Button
 from ORCA.scripts.BaseScriptSettings        import cBaseScriptSettings
 from ORCA.scripttemplates.Template_Discover import cDiscoverScriptTemplate
 from ORCA.ui.ShowErrorPopUp                 import ShowMessagePopUp
-from ORCA.utils.TypeConvert                 import ToFloat
-from ORCA.utils.TypeConvert                 import ToUnicode
-from ORCA.utils.TypeConvert                 import ToBool
+from ORCA.utils.typeconvert                 import ToFloat
+from ORCA.utils.typeconvert                 import ToUnicode
+from ORCA.utils.typeconvert                 import ToBool
 from ORCA.vars.QueryDict                    import TypedQueryDict
 from ORCA.utils.FileName                    import cFileName
 
@@ -56,8 +39,8 @@ from ORCA.Globals import Globals
       <description language='English'>Discover iTach devices</description>
       <description language='German'>Erkennt sucht iTach Geräte über beacon</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/scripts/discover/discover_itach</local>
@@ -110,6 +93,7 @@ class cScript(cDiscoverScriptTemplate):
         self.dReq:TypedQueryDict                    = TypedQueryDict()
         self.uScriptTitle                           = 'Global Cache:iTach Discovery'
         self.bDoNotWait:bool                        = False
+        self.bNeedsDeInit                           = True
 
     def __del__(self):
         self.StopThread([])
@@ -130,6 +114,7 @@ class cScript(cDiscoverScriptTemplate):
 
         super().Init(uObjectName=uObjectName, oFnObject=oFnScript)
         self.oObjectConfig.dDefaultSettings['TimeOut']['active']                     = 'enabled'
+        self.bIsUsed = True
         self.StartThread()
 
     def StartThread(self) -> None:
@@ -145,6 +130,7 @@ class cScript(cDiscoverScriptTemplate):
     # noinspection PyUnusedLocal
     def StopThread(self,*largs) -> None:
         for oThread in self.aThreads:
+            oThread.bStopThreadEvent = True
             oThread.Close()
 
     def GetHeaderLabels(self) -> List[str]:
@@ -166,7 +152,7 @@ class cScript(cDiscoverScriptTemplate):
             self.SendEndNotification()
             return
 
-        self.ClockCheck=Clock.schedule_interval(self.CheckFinished,0.1)
+        self.StartFinishedCheck()
 
 
     def CreateDiscoverList_ShowDetails(self,oButton:Button) -> None:
@@ -232,7 +218,7 @@ class cThread_Discover_iTach(threading.Thread):
     oWaitLock = threading.Lock()
 
     def __init__(self, dReq:TypedQueryDict,uIPVersion:str, fTimeOut:float,oCaller:cScript):
-        threading.Thread.__init__(self)
+        threading.Thread.__init__(self, daemon=True)
         self.uIPVersion:str         = uIPVersion
         self.oCaller:cScript        = oCaller
         self.fTimeOut:float         = fTimeOut
@@ -291,7 +277,6 @@ class cThread_Discover_iTach(threading.Thread):
             else:
                 self.oCaller.ShowDebug (uMsg='Stop Discover Thread, device(s) found')
             self.oSocket.close()
-            return
     def Close(self):
         self.bStopThreadEvent=True
 

@@ -90,16 +90,24 @@
   </action>
 
   <action name="trigger_on_positionvideo2changed">
+    <action name="" string="setvar video2_postext=$var(video2_position)" />
+    <action name="" string="modifyvar" varname="video2_postext" operator="format" parameter1="(hms){0}:{1:02}:{2:02}" />
     <action name="" string="updatewidget POS VIDEO2" />
   </action>
   <action name="trigger_on_durationvideo2changed">
-    <action name="" string="updatewidget LEN VIDEO2" />
+    <action name="" string="setvar video2_lentext=$var(video2_len)" />
+    <action name="" string="modifyvar" varname="video2_lentext" operator="format" parameter1="(hms){0}:{1:02}:{2:02}" />
+    <action name="" string="updatewidget POS VIDEO2" />
   </action>
   <action name="trigger_on_positionvideo1changed">
+    <action name="" string="setvar video1_postext=$var(video1_position)" />
+    <action name="" string="modifyvar" varname="video1_postext" operator="format" parameter1="(hms){0}:{1:02}:{2:02}" />
     <action name="" string="updatewidget POS VIDEO1" />
   </action>
   <action name="trigger_on_durationvideo1changed">
-    <action name="" string="updatewidget LEN VIDEO1" />
+    <action name="" string="setvar video1_lentext=$var(video1_len)" />
+    <action name="" string="modifyvar" varname="video1_lentext" operator="format" parameter1="(hms){0}:{1:02}:{2:02}" />
+    <action name="" string="updatewidget POS VIDEO1" />
   </action>
 
   <action name="ShowMessage_Singletap">
@@ -195,6 +203,13 @@
     <action name="TestTheArray_Sub">
         <action name="showme" string="setvar tt=$par(forin_value)" />
     </action>
+
+    <action name="Switch Second Caption Page_Icons">
+      <action name="Show Second Caption" string="call ShowSecondCaption" condition="$var(Status_Second_Caption_Page_Icons)==1" />
+      <action name="Show First  Caption" string="call HideSecondCaption" condition="$var(Status_Second_Caption_Page_Icons)==0" />
+    </action>
+
+
 
 
 </includes>

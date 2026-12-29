@@ -10,8 +10,8 @@
       <description language='English'>WDTV Live Control using Webserver/URL (incomplete)</description>
       <description language='German'>WDTV Live Control über Webserver/URL (nicht komplett)</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>1</skip>
       <sources>
         <source>

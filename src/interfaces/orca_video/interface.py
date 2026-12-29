@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,30 +17,26 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from __future__                             import annotations
+from typing                                 import TYPE_CHECKING
 from typing                                 import Optional
 from typing                                 import Dict
 from typing                                 import List
 from typing                                 import cast
-from ORCA.action.Action import cAction
+from ORCA.action.Action                     import cAction
 from ORCA.interfaces.BaseInterface          import cBaseInterFace
 from ORCA.interfaces.BaseInterfaceSettings  import cBaseInterFaceSettings
 from ORCA.utils.FileName                    import cFileName
 from ORCA.vars.Replace                      import ReplaceVars
 from ORCA.widgets.Video                     import cWidgetVideo
 from ORCA.actions.ReturnCode                import eReturnCode
-from ORCA.Globals import Globals
+from ORCA.Globals                           import Globals
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.interfaces.BaseTrigger import cBaseTrigger
-else:
-    from typing import TypeVar
-    cBaseTrigger = TypeVar('cBaseTrigger')
-
 
 '''
 <root>
@@ -50,8 +46,8 @@ else:
       <description language='English'>Interface to show videos and streams (experimental)</description>
       <description language='German'>Interface um Videos und Streams anzuzeigen (experimental)</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/orca_video</local>
@@ -144,7 +140,7 @@ class cInterface(cBaseInterFace):
         super().Init(uObjectName=uObjectName, oFnObject=oFnObject)
         self.oObjectConfig.dDefaultSettings['FNCodeset']['active']                   = 'enabled'
         self.oObjectConfig.dDefaultSettings['DisableInterFaceOnError']['active']     = 'enabled'
-        self.oObjectConfig.dDefaultSettings['DisconnectInterFaceOnSleep']['active']  = 'enabled'
+
 
     def DeInit(self, **kwargs) -> None:
         super().DeInit(**kwargs)
@@ -157,21 +153,18 @@ class cInterface(cBaseInterFace):
                }
 
     def SendCommand(self,oAction:cAction,oSetting:cInterFaceSettings,uRetVar:str,bNoLogOut:bool=False) -> eReturnCode:
-        super().SendCommand(oAction=oAction,oSetting=oSetting,uRetVar=uRetVar,bNoLogOut=bNoLogOut)
 
-        uCmd:str
-        uCmd=ReplaceVars(oAction.uCmd)
-        uCmd=ReplaceVars(uCmd,self.uObjectName+'/'+oSetting.uConfigName)
+        eRet: eReturnCode = eReturnCode.Error
 
-        self.ShowInfo(uMsg='Sending command: %s to %s (%s:%s)' % (uCmd,oSetting.aIniSettings.uWidgetName,oSetting.uConfigName,oSetting.aIniSettings.uStream))
-        oSetting.Connect()
-
-        eRet:eReturnCode=eReturnCode.Error
-        if oSetting.bIsConnected:
-            try:
+        try:
+            super().SendCommand(oAction=oAction,oSetting=oSetting,uRetVar=uRetVar,bNoLogOut=bNoLogOut)
+            uCmd=oSetting.GetContextVarComplete(uVarName=oAction.uCmd)
+            self.ShowInfo(uMsg='Sending command: %s to %s (%s:%s)' % (uCmd,oSetting.aIniSettings.uWidgetName,oSetting.uConfigName,oSetting.aIniSettings.uStream))
+            oSetting.Connect()
+            if oSetting.bIsConnected:
                 oSetting.oWidgetPlayer.StatusControl(uCmd,oSetting.aIniSettings.uStream)
                 eRet = eReturnCode.Success
-            except Exception as e:
-                self.ShowError(uMsg='Can\'t send message',uParConfigName='',oException=e)
-                eRet = eReturnCode.Error
+        except Exception as e:
+            self.ShowError(uMsg='Can\'t send message', uParConfigName='', oException=e)
         return eRet
+

@@ -2,7 +2,7 @@
 {"type": "scrolloptions",        "title": "$lvar(502)","desc": "$lvar(503)","section": "ORCA","key": "language","options":$var(SETTINGS_LANGUAGELIST)},
 {"type": "scrolloptions",        "title": "$lvar(504)","desc": "$lvar(505)","section": "ORCA","key": "locales","options":$var(SETTINGS_LANGUAGELOCALES)},
 {"type": "scrolloptions",        "title": "$lvar(506)","desc": "$lvar(507)","section": "ORCA","key": "definition","options":$var(SETTINGS_DEFINITIONLIST)},
-{"type": "path",                 "title": "$lvar(531)","desc": "$lvar(532)","section": "ORCA","key": "rootpath"},
+{"type": "path",                 "title": "$lvar(531)","desc": "$lvar(532)","section": "ORCA","key": "rootpath_$var(PLATFORM)"},
 {"type": "scrolloptions",        "title": "$lvar(508)","desc": "$lvar(509)","section": "ORCA","key": "skin","options":$var(SETTINGS_SKINLIST)},
 {"type": "scrolloptions",        "title": "$lvar(634)","desc": "$lvar(635)","section": "ORCA","key": "sounds","options":$var(SETTINGS_SOUNDLIST)},
 {"type": "buttons",              "title": "$lvar(561)","desc": "$lvar(562)","section": "ORCA","key": "button_configureinterface","buttons":[{"title":"$lvar(516)","id":"button_configure"}],"buttonoptions":[$var(SETTINGS_INTERFACENAMELIST)],"buttonsuboptions":[$var(INTERFACES_SETTINGSECTIONLIST)]},
@@ -42,4 +42,7 @@
 {"type": "numericslider",        "title": "$lvar(607)","desc": "$lvar(608)","section": "ORCA","key": "soundvolume_click",          "min":"0", "max":"100" ,"roundpos":"0"},
 {"type": "title",                "title": "$lvar(804)" },
 {"type": "bool",                 "title": "$lvar(805)","desc": "$lvar(806)","section": "ORCA","key": "persistence_sleep"},
-{"type": "bool",                 "title": "$lvar(807)","desc": "$lvar(808)","section": "ORCA","key": "persistence_pagestart"}]
+{"type": "bool",                 "title": "$lvar(807)","desc": "$lvar(808)","section": "ORCA","key": "persistence_pagestart"},
+{"type": "bool",                 "title": "$lvar(809)","desc": "$lvar(810)","section": "ORCA","key": "manage_onpause"},
+{"type": "bool",                 "title": "$lvar(819)","desc": "$lvar(820)","section": "ORCA","key": "showdetailsresume"},
+{"type": "numericslider",        "title": "$lvar(811)","desc": "$lvar(812)","section": "ORCA","key": "sleeptime",                  "min":"0", "max":"20" ,"roundpos":"0"}]

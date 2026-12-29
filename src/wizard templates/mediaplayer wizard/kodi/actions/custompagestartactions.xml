@@ -25,7 +25,7 @@
     <action name ="Set Channel Down to Pg Down Action long" string="setwidgetattribute" widgetname="Button Channel Down@Page_Device_$dvar(definition_alias_mediaplayer_template)" attributename="action" attributevalue="Send Page Last" touchtype="long"/>
     <action name ="Set New Channel Text"                   string="setwidgetattribute" widgetname="Text Channel@Page_Device_$dvar(definition_alias_mediaplayer_template)" attributename="caption" attributevalue="$lvar(kodi_10100)"/>
 
-    <action name="set hint to add" string="setvar" varname="TEMPLATETHINT" varvalue="$lvar(kodi_10000)" />
+    <action name="set hint to add" string="setvar" varname="TEMPLATETHINT" varvalue="$lvar(kodi_10000)" debugpars="nopars" />
     <action name="Add Template Installationshint" string="call FKT_AddTemplateInstallationsHint $dvar(definition_alias_mediaplayer_wizard)" />
 
     <action1 name="test" string="sendcommand getavailableresolutions"  interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)" />

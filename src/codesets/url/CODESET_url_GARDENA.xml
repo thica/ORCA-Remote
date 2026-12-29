@@ -7,8 +7,8 @@
             <description language='English'>Cloud Control for Gardena devices</description>
             <description language='German'>Cloud Steuerung für Gardena Geräte</description>
             <author>Carsten Thielepape</author>
-            <version>6.0.0</version>
-            <minorcaversion>6.0.0</minorcaversion>
+            <version>7.0.0</version>
+            <minorcaversion>7.0.0</minorcaversion>
             <sources>
                 <source>
                     <local>$var(APPLICATIONPATH)/codesets/url/CODESET_url_GARDENA.xml</local>
@@ -26,9 +26,9 @@
     </repositorymanager>
 
     <action name='logon' >
-        <action string="if $cvar(firstcall)==1" varcontext="codeset"/>
+        <action string="if $cvar(firstcall)==1" />
         <!-- Just to get a return code -->
-        <action string="setvar firstcall=0" varcontext="codeset"/>
+        <action string="setvar firstcall=0" target="local"/>
         <action name='gettokens' string="codeset"  type="string" waitforresponse='1' requesttype='POST' protocol="https://" cmd='/sg-1/sessions' headers='{"Content-Type": "application/json", "Content-length":"$cvar(datalenght)"}' parseoption='json' ldestvar='gardena' parseflags="E" params='{"sessions": {"email": "$cvar(User)","password": "$cvar(Password)"}}'/>
         <action string="endif"/>
 

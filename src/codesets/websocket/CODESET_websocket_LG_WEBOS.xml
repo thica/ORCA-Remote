@@ -1,0 +1,537 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Translates Orca Actions to Interface Commands action = Orca Action String  -->
+
+<includes  xmlns:xi="http://www.w3.org/2001/XInclude">
+<repositorymanager>
+    <entry>
+        <name>LG WEBOS (WEBSOCKET)</name>
+        <description language='English'>LG WebOS command set</description>
+        <description language='German'>LG WebOS Befehle</description>
+        <author>Carsten Thielepape</author>
+        <version>7.0.0</version>
+        <minorcaversion>7.0.0</minorcaversion>
+        <skip>0</skip>
+        <sources>
+            <source>
+                <local>$var(APPLICATIONPATH)/codesets/websocket/CODESET_websocket_LG_WEBOS.xml</local>
+                <sourcefile>$var(REPOSITORYWWWPATH)/codesets/CODESET_websocket_LG_WEBOS.zip</sourcefile>
+                <targetpath>codesets/websocket</targetpath>
+            </source>
+            <source>
+                <local>$var(APPLICATIONPATH)/codesets/websocket/LGWEBOS</local>
+                <sourcefile>$var(REPOSITORYWWWPATH)/codesets/LGWEBOS.zip</sourcefile>
+                <targetpath>codesets/websocket</targetpath>
+            </source>
+        </sources>
+        <dependencies>
+            <dependency>
+                <type>interfaces</type>
+                <name>Websocket</name>
+            </dependency>
+        </dependencies>
+    </entry>
+  </repositorymanager>
+
+<action name='logon' >
+    <action name="We log only once" string="if $cvar(firstcall)==1" />
+        <action1 name='Todo:Remove'                     string="setloglevel" loglevel="DEBUG"/>
+        <action name='Set DEVICEID Var'                 string="setcvar LGWEBOS_deviceid=ORCA_REMOTE" />
+        <action name='Set Password Var'                 string="setcvar LGWEBOS_password=$cvar(CONFIG_PASSWORD)" />
+        <action name="loadpayloadfile without password"             string="modifyvar" varname="LGWEBOS_REGISTRATION_PAYLOADNOPW"               operator="loadfile" parameter1="$var(CODESETPATH)/websocket/LGWEBOS/payloadregisternopw.json" />
+        <action name="loadpayloadfile with password"                string="modifyvar" varname="LGWEBOS_REGISTRATION_PAYLOADWITHPW"             operator="loadfile" parameter1="$var(CODESETPATH)/websocket/LGWEBOS/payloadregisterwithpw.json" />
+        <action name="loadpayloadfile without password unsigned"    string="modifyvar" varname="LGWEBOS_REGISTRATION_PAYLOADNOPW_UNSIGNED"      operator="loadfile" parameter1="$var(CODESETPATH)/websocket/LGWEBOS/payloadregisternopw_unsigned.json"  />
+        <action name="loadpayloadfile with password unsigned"       string="modifyvar" varname="LGWEBOS_REGISTRATION_PAYLOADWITHPW_UNSIGNED"    operator="loadfile" parameter1="$var(CODESETPATH)/websocket/LGWEBOS/payloadregisterwithpw_unsigned.json" />
+
+        <action name='Resetvar 01'                      string="setcvar lgwebos_register=waiting" />
+        <action name='Resetvar 02'                      string="setcvar lgwebos_client-key=" />
+        <action name='Resetvar 03'                      string="setcvar lgwebos_pairingtype=" />
+        <action name='Resetvar 04'                      string="setcvar lgwebos_error=" />
+        <action name='Resetvar 05'                      string="setvar  LGWEBOSRESULT=" />
+        <action name='Resetvar 06'                      string="setcvar lgwebos_trigger=" />
+        <action name='Resetvar 07'                      string="setcvar lgwebos_loopcount=0" />
+        <action name='Resetvar 08'                      string="setcvar servicecollected=" />
+
+        <action name='registerwithpw'                   string="codeset"  waitforresponse='1' cmd="$var(LGWEBOS_REGISTRATION_PAYLOADWITHPW)" ldestvar='"lgwebos_type","lgwebos_client-key","lgwebos_error"' gdestvar='"lgwebos_type","lgwebos_client-key","lgwebos_error"' getvar='"type","payload,client-key","error"' parseflags='L' condition="$cvar(LGWEBOS_password)!="/>
+        <action name='registerwithoutpw'                string="codeset"  waitforresponse='1' cmd="$var(LGWEBOS_REGISTRATION_PAYLOADNOPW)"   ldestvar='"lgwebos_type","lgwebos_client-key","lgwebos_error"' gdestvar='"lgwebos_type","lgwebos_client-key","lgwebos_error"' getvar='"type","payload,client-key","error"' parseflags='L' condition="$cvar(LGWEBOS_password)=="/>
+
+        <action name="if certificate blacklisted (webOS 26)" string="if $cvar(lgwebos_error)==403 Pairing rejected: blacklisted certificate detected" />
+                <action name='Resetvar error'          string="setcvar lgwebos_error=" />
+                <action name='registerwithpw unsigned'    string="codeset" waitforresponse='1' cmd="$var(LGWEBOS_REGISTRATION_PAYLOADWITHPW_UNSIGNED)" ldestvar='"lgwebos_type","lgwebos_client-key","lgwebos_error"' gdestvar='"lgwebos_type","lgwebos_client-key","lgwebos_error"' getvar='"type","payload,client-key","error"' parseflags='L' condition="$cvar(LGWEBOS_password)!="/>
+                <action name='registerwithoutpw unsigned' string="codeset" waitforresponse='1' cmd="$var(LGWEBOS_REGISTRATION_PAYLOADNOPW_UNSIGNED)"   ldestvar='"lgwebos_type","lgwebos_client-key","lgwebos_error"' gdestvar='"lgwebos_type","lgwebos_client-key","lgwebos_error"' getvar='"type","payload,client-key","error"' parseflags='L' condition="$cvar(LGWEBOS_password)=="/>
+        <action name="endif (blacklisted)" string="endif" />
+
+        <!-- If we get an immediate response that register was successfull, we save the client-key (always) and finish logon -->
+        <action name="registered successful"            string="goto label_register_dosave" condition="$cvar(lgwebos_type)==registered"/>
+
+        <!-- Starting here: if we do not get an immidiate response from the TV, we wait some time for a response detected by the Trigger -->
+        <action name='label_register' />
+        <action1 name='dump' string="dump" type="vars" filter="_trigger"/>
+        <action name="if we have a trigger"                 string="if $cvar(lgwebos_trigger)==TRUE" />
+            <action name='Resetvar'                         string="setcvar lgwebos_trigger=" />
+            <action name="if registered successful"         string="goto label_register_dosave"  condition="$cvar(lgwebos_register)==registered" />
+            <action name="if user has cancelled"            string="goto label_register_nosave"  condition="$cvar(lgwebos_error)==403 Error: User rejected pairing" />
+            <action name="if we have an unknown error #1"   string="goto label_register_nosave"  condition="$cvar(lgwebos_type)==error" />
+            <action name="if we have a standard response"   string="goto label_register_nosave"  condition="$cvar(lgwebos_type)==response" />
+        <action name="endif (Trigger)"                      string="endif" />
+        <action name="increase loopcount"                   string="modifyvar"  varname="lgwebos_loopcount" operator="increase"  parameter1="1"  target="local"/>
+        <action name="exit if timeout"                      string="goto label_register_nosave"   condition="$cvar(lgwebos_loopcount)>20" />
+        <action name="wait 0,5 seconds"                     string="wait 1000"  />
+        <action name="loop (wait for Trigger on Register)"  string="goto label_register" />
+
+        <action name='label_register_dosave'  />
+        <action name="To ensure not to save something empty" string="if $cvar(lgwebos_client-key)!=" />
+            <action name="save password"                    string="saveinterfacesetting" interfacename="$cvar(codeset_interfacename)" configname="$cvar(codeset_configname)" varname="Password" varvalue="$cvar(lgwebos_client-key)" />
+            <action name='save registered'                  string="setcvar registered=registered" />
+            <action name='Set Password Var'                 string="setcvar CONFIG_PASSWORD=$cvar(lgwebos_client-key)" />
+        <action name="endif (Save)"                         string="endif" />
+    <action name="endif (Firstcall)"                        string="endif" />
+
+    <!-- Still in Logon, but not in Firstcall -->
+    <action name='label_register_nosave' />
+
+    <action name="Just if registration was successfull" string="if $cvar(registered)=registered" />
+        <action name='subscribe audio'   string="codeset" waitforresponse='1' cmd='{"type": "subscribe", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/getVolume"}' />
+        <action name='subscribe apps '   string="codeset" waitforresponse='1' cmd='{"type": "subscribe", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://com.webos.applicationManager/getForegroundAppInfo"}' />
+        <action name="We only once get the services" string="if $cvar(servicecollected)==" />
+            <action string="call getallservices" />
+            <action name='initiate'  string="setcvar servicecollected=getallservices" />
+        <action name="endif (Get Services)" string="endif" />
+    <action name="endif (registration successful)" string="endif" />
+    <action name="set return code" string="setreturncode" code="0" />
+</action >
+
+<action name="triggerfunction" >
+    <action name="We have a Trigger!"              string="noaction" />
+    <action name="Lets get the type"                string="parseresult" response="$cvar(LGWEBOSTRIGGERRESPONSE)" ldestvar='lgwebos_type'  getvar='type'   />
+    <action name="Lets check for errors"            string="parseresult" response="$cvar(LGWEBOSTRIGGERRESPONSE)" ldestvar='lgwebos_error' getvar='error'  />
+    <action name="Leave if we got an error"         string="goto triggerfunction_end" condition="$cvar(lgwebos_error)!="/>
+
+    <!-- Just case of timing problems -->
+    <action name="if Type=register" string="if $cvar(lgwebos_type)==register" />
+        <action name='Set Var' string="setvar" varname="lgwebos_register" varvalue='$cvar(lgwebos_type)' />
+        <action name="Lets get the client key (register)" string="parseresult" response="$cvar(LGWEBOSTRIGGERRESPONSE)," ldestvar='lgwebos_client-key'  getvar='payload,client-key' />
+        <action name="Leave"   string="goto triggerfunction_end" />
+        <!-- We do not need to call anything else, as we have a loop in the logon action -->
+    <action name="endif (register)" string="endif"/>
+
+    <!-- Just case of timing problems -->
+    <action name="if Type=registered" string="if $cvar(lgwebos_type)==registered" />
+        <action name='Set Var' string="setcvar lgwebos_register=$cvar(lgwebos_type)" />
+        <action name="Lets get the client key (Registered)" string="parseresult" response="$cvar(LGWEBOSTRIGGERRESPONSE)" ldestvar='lgwebos_client-key'  getvar='payload,client-key' />
+        <action name='Flag that we have a trigger'  string="setcvar lgwebos_trigger=TRUE" />
+        <action name="Leave"   string="goto triggerfunction_end" />
+    <action string="endif"/>
+
+    <!-- Parse standard responses -->
+    <action name="if Type=response" string="if $cvar(lgwebos_type)==response" />
+        <action name='Set default var' string="setcvar LGWEBOS_TEMP=" />
+        <action name="Try to find a volume change" string="parseresult" response="$cvar(LGWEBOSTRIGGERRESPONSE)" ldestvar='LGWEBOS_TEMP' gdestvar='' getvar='type,id,payload,volumeStatus,volume'  />
+        <action name="Raise trigger if found" string="raisetrigger" triggername="OnVolumeChanged" result="$cvar(LGWEBOS_TEMP)" condition="$cvar(LGWEBOS_TEMP)!=" />
+        <action name="Leave" string="goto triggerfunction_end" condition="$cvar(LGWEBOS_TEMP)!="/>
+
+        <action1 name='Set Var' string="setcvar lgwebos_register=$cvar(lgwebos_type)" />
+        <action1 name="Lets get the client key (Response)" string="parseresult" response="$cvar(LGWEBOSTRIGGERRESPONSE)" ldestvar='lgwebos_client-key'  getvar='type,payload,client-key' />
+        <action1 name="Leave"   string="goto triggerfunction_end" />
+    <action string="endif"/>
+    <action name="triggerfunction_end" />
+</action>
+
+
+<action name="getallservices" >
+    <action string="setvar RESULT=" />
+    <action string="codeset" name='list_channels' waitforresponse='1' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://tv/getChannelList"}' timeoutreceive='10' gdestvar='LGWEBOSRESULT' getvar='payload,channelList'  />
+    <action name='Parse Result into Vars' string="runscript" scriptname="helper_lgwebos" commandparameter='{"cmd_type":"parse_services","resultvar":"LGWEBOSRESULT","retvar":"lgweboschannel"}' condition="$var(LGWEBOSRESULT)!="/>
+</action>
+
+<action name="channel_select">
+    <action name='Check if we allready initialized the whole codeset' string="if $cvar(firstcall)==1" varcontext="codeset"/>
+        <action name='we havent so lets initialize' string="call logon" />
+    <action name='endf' string="endif" />
+    <action name='Get Channel reference' string="runscript" scriptname="helper_lgwebos" commandparameter='{"cmd_type":"get_channelreference","channelnum":"$cvar(CHANNELNUM)","retvar":"tmp_channelreference"}'/>
+    <action string="codeset" name="Switch Channel by reference"        waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://tv/openChannel", "payload": {"channelId": "$cvar(tmp_channelreference)",  "params": null}}' />
+</action>
+
+<action name="ping" type="alias" cmd="getvolume" />
+
+<action string="codeset" name='list_apps'           waitforresponse='1' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://com.webos.applicationManager/listApps"}' timeoutreceive='10' gdestvar='LGWEBOSAPPS' getvar='payload,apps'  />
+<action string="codeset" name='getcurrent_app'      waitforresponse='1' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://com.webos.applicationManager/getForegroundAppInfo"}' gdestvar='LGWEBOSCURRENTAPP' getvar='payload,appId'  />
+<action string="codeset" name='getaudio_output'     waitforresponse='1' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/getSoundOutput"}' gdestvar='LGWEBOSCURRENTAPP' getvar='payload,appId'  />
+<action string="codeset" name='connect_input'       waitforresponse='1' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://com.webos.service.networkinput/getPointerInputSocket"}' ldestvar='sock_path' gdestvar='sock_path' getvar='payload,socketPath'  />
+<action string="codeset" name='getvolume'           waitforresponse='1' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/getVolume"}' ldestvar='volume' gdestvar='mainvolume' getvar='payload,volumeStatus,volume'  />
+<action string="codeset" name='setvolume'           waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/setVolume", "payload": {"volume": $cvar(volumetoset)}}' />
+<action string="codeset" name='volume_up'           waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/volumeUp"}' />
+<action string="codeset" name='volume_down'         waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/volumeDown"}' />
+<action string="codeset" name='mute_on'             waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/setMute", "payload": {"mute": True}}' />
+<action string="codeset" name='mute_off'            waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/setMute", "payload": {"mute": False}}' />
+<action string="codeset" name='get_muted'           waitforresponse='1' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/getVolume"}' ldestvar='muted' gdestvar='muted' getvar='payload,volumeStatus,muteStatus'  />
+<action string="codeset" name='source hdmi 1'       waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://system.launcher/launch", "payload": {"id": "com.webos.app.hdmi1",  "contentId": null, "params": null}}' />
+<action string="codeset" name='source hdmi 2'       waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://system.launcher/launch", "payload": {"id": "com.webos.app.hdmi2",  "contentId": null, "params": null}}' />
+<action string="codeset" name='source hdmi 3'       waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://system.launcher/launch", "payload": {"id": "com.webos.app.hdmi3",  "contentId": null, "params": null}}' />
+<action string="codeset" name='source hdmi 4'       waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://system.launcher/launch", "payload": {"id": "com.webos.app.hdmi4",  "contentId": null, "params": null}}' />
+<action string="codeset" name='source hd+'          waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://system.launcher/launch", "payload": {"id": "hdp.opapp",            "contentId": null, "params": null}}' />
+<action string="codeset" name='source tv'           waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://system.launcher/launch", "payload": {"id": "com.webos.app.livetv", "contentId": null, "params": null}}' />
+<action string="codeset" name='getaudio_output'     waitforresponse='1' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/getSoundOutput"}' gdestvar='LGWEBOSCURRENTAPP' getvar='payload,soundOutput'  />
+<action string="codeset" name='disneyplus'          waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://system.launcher/launch", "payload": {"id": "com.disney.disneyplus-prod", "contentId": null, "params": null}}' />
+<action string="codeset" name='speaker soundbar'    waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/changeSoundOutput", "payload": {"output": "soundbar", "contentId": null, "params": null}}' />
+<action string="codeset" name='speaker device'      waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/changeSoundOutput", "payload": {"output": "tv_speaker", "contentId": null, "params": null}}' />
+<action string="codeset" name='speaker bluetooth'   waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/changeSoundOutput", "payload": {"output": "bt_soundbar", "contentId": null, "params": null}}' />
+<action string="codeset" name='speaker external'    waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://audio/changeSoundOutput", "payload": {"output": "tv_external_speaker", "contentId": null, "params": null}}' />
+<!-- System -->
+<action string="codeset" name='power_off'           waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://system/turnOff"}' />
+<action string="codeset" name='screen_off'          waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://com.webos.service.tvpower/power/turnOffScreen", "payload": {"standbyMode": "active"}}' />
+<action string="codeset" name='screen_on'           waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://com.webos.service.tvpower/power/turnOnScreen", "payload": {"standbyMode": "active"}}' />
+<action string="codeset" name='system_info'         waitforresponse='0' cmd='{"method":"system", "params": {"proc":"info"}}' />
+<action string="codeset" name='epg'                 waitforresponse='0' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://system.launcher/launch", "payload": {"id": "com.webos.app.livemenu", "contentId": null, "params": null}}' />
+<action string="codeset" name='list_channels'       waitforresponse='1' cmd='{"type": "request", "id": "$cvar(LGWEBOS_deviceid)", "uri": "ssap://tv/getChannelList"}' timeoutreceive='10' ldestvar='channellist' gdestvar='channelist' getvar='payload,channels'  />
+
+<action name="teletext_toggle" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_tele_text"     string="codeset" waitforresponse='0' cmd='type:button&#10;name:TELETEXT&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="menu" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_menu"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:MENU&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="esc" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_esc"           string="codeset" waitforresponse='0' cmd='type:button&#10;name:BACK&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="exit" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_exit"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:BACK&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="ok" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_ok"            string="codeset" waitforresponse='0' cmd='type:button&#10;name:ENTER&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="left" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_left"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:LEFT&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="right" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_right"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:RIGHT&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="up" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_up"            string="codeset" waitforresponse='0' cmd='type:button&#10;name:UP&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="down" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_down"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:DOWN&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="home" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_home"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:HOME&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="info" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_info"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:INFO&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_1" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_1"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:1&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_2" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_2"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:2&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_3" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_3"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:3&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_4" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_4"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:4&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_5" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_5"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:5&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_6" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_6"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:6&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_7" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_7"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:7&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_8" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_8"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:8&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_9" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_9"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:9&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_0" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_0"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:0&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_-" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_-"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:DASH&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_cc" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_cc"        string="codeset" waitforresponse='0' cmd='type:button&#10;name:CC&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_*" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_*"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:ASTERISK&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="button_red" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_button_red"    string="codeset" waitforresponse='0' cmd='type:button&#10;name:RED&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="button_green" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_button_green"  string="codeset" waitforresponse='0' cmd='type:button&#10;name:GREEN&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="button_blue" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_button_blue"   string="codeset" waitforresponse='0' cmd='type:button&#10;name:BLUE&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="button_yellow" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_button_yellow" string="codeset" waitforresponse='0' cmd='type:button&#10;name:YELLOW&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="channel_up" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_channel_up"    string="codeset" waitforresponse='0' cmd='type:button&#10;name:CHANNELUP&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="channel_down" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_channel_down"  string="codeset" waitforresponse='0' cmd='type:button&#10;name:CHANNELDOWN&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="play" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_play"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:PLAY&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="pause" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_pause"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:PAUSE&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="stop" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_stop"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:STOP&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="record" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_record"        string="codeset" waitforresponse='0' cmd='type:button&#10;name:RECORD&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="fast_forward" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_fast_forward"  string="codeset" waitforresponse='0' cmd='type:button&#10;name:FASTFORWARD&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="fast_rewind" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_fast_rewind"   string="codeset" waitforresponse='0' cmd='type:button&#10;name:REWIND&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="zoom" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_zoom"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:LIVE_ZOOM&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="audio_description" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_audio_dscription" string="codeset" waitforresponse='0' cmd='type:button&#10;name:AD&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="amazon" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_amazon"        string="codeset" waitforresponse='0' cmd='type:button&#10;name:AMAZON&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="netflix" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_netflix"       string="codeset" waitforresponse='0' cmd='type:button&#10;name:NETFLIX&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="3D" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_3D"            string="codeset" waitforresponse='0' cmd='type:button&#10;name:3D_MODE&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="power_on" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_power_on"      string="codeset" waitforresponse='0' cmd='type:button&#10;name:POWER&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="qmenu" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_qmenu"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:QMENU&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="list" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_list"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:LIST&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="aspect" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_aspect"        string="codeset" waitforresponse='0' cmd='type:button&#10;name:ASPECT_RATIO&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="teletext_index" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_teletext_index" string="codeset" waitforresponse='0' cmd='type:button&#10;name:TEXTOPTION&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<!-- No clue what is does -->
+<action name="screen_remote" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_screen_remote" string="codeset" waitforresponse='0' cmd='type:button&#10;name:SCREEN_REMOT&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="audio_direction" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_audio_direction" string="codeset" waitforresponse='0' cmd='type:button&#10;name:SAP&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="mute_toggle" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_mute_toggle"   string="codeset" waitforresponse='0' cmd='type:button&#10;name:MUTE&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="click" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_click"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:CLICK&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="3digit_input" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_3digit_input"  string="codeset" waitforresponse='0' cmd='type:button&#10;name:3DIGIT_INPUT&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="live_zoom" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_live_zoom"     string="codeset" waitforresponse='0' cmd='type:button&#10;name:LIVE_ZOOM&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="zoom" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_zoom"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:MAGNIFIER_ZOOM&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="enter" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_enter"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:ENTER&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="exit2" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_exit2"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:EXIT&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="japan_display" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_JAPAN_DISPLAY" string="codeset" waitforresponse='0' cmd='type:button&#10;name:JAPAN_DISPLAY&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="program (EPG Key)" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_program"       string="codeset" waitforresponse='0' cmd='type:button&#10;name:PROGRAM&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="previous_tv_channel" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_previous_tv_channel" string="codeset" waitforresponse='0' cmd='type:button&#10;name:FLASHBACK&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="eject" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_eject"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:EJECT&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="previous_app" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_previous_app"  string="codeset" waitforresponse='0' cmd='type:button&#10;name:RECENT&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="bml_data" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_BML_DATA"      string="codeset" waitforresponse='0' cmd='type:button&#10;name:BML_DATA&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="settings" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_settings"      string="codeset" waitforresponse='0' cmd='type:button&#10;name:ADVANCE_SETTING&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="help" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_help"          string="codeset" waitforresponse='0' cmd='type:button&#10;name:EMANUAL&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="showsearch" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_search"        string="codeset" waitforresponse='0' cmd='type:button&#10;name:SEARCH&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="hub" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_hub"           string="codeset" waitforresponse='0' cmd='type:button&#10;name:INPUT_HUB&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="sleep" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_sleep"         string="codeset" waitforresponse='0' cmd='type:button&#10;name:TIMER&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="sport_mode" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_sport_mode"    string="codeset" waitforresponse='0' cmd='type:button&#10;name:SOCCER&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_tv" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_tv"        string="codeset" waitforresponse='0' cmd='type:button&#10;name:TV&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_twin" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_tv"        string="codeset" waitforresponse='0' cmd='type:button&#10;name:TWIN&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_ivi" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_tv"        string="codeset" waitforresponse='0' cmd='type:button&#10;name:IVI&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="select_mode" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_select_mode"   string="codeset" waitforresponse='0' cmd='type:button&#10;name:EZPIC&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<!--   EZ_ADJUST (CAREFUL! EzAdjust Service Menu. Default code is 0413) -->
+<action name="ez_adjust" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_ez_adjust"     string="codeset" waitforresponse='0' cmd='type:button&#10;name:EZ_ADJUST&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="energy_mode" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_energy:mode"   string="codeset" waitforresponse='0' cmd='type:button&#10;name:EYE_Q&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="key_epg" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_key_epg"       string="codeset" waitforresponse='0' cmd='type:button&#10;name:GUIDE&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="simlink" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_simlink"       string="codeset" waitforresponse='0' cmd='type:button&#10;name:HREC&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="mediathek" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_mediathek"     string="codeset" waitforresponse='0' cmd='type:button&#10;name:USP&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="alexa" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_mediathek"     string="codeset" waitforresponse='0' cmd='type:button&#10;name:ALEXA&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<action name="clock_toggle" type="alias" cmd="alt" />
+    <action name="alt" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_settings"      string="codeset" waitforresponse='0' cmd='type:button&#10;name:ALEXA&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+<!--  does not work -->
+<action name="audiochannel_select" >
+    <action type="alias"            cmd="connect_input" />
+    <action name="ci_audiolanguage" string="codeset" waitforresponse='0' cmd='type:button&#10;name:AC&#10;&#10;' socket='$cvar(sock_path)'/>
+</action>
+
+
+<!-- Trigger here
+    We need those line to tell the parser, what value to parse on a trigger response
+-->
+<!-- Default to parse the values -->
+<action1 string="codeset" name='defaultresponse' function='triggerfunction' waitforresponse='0' ldestvar='"lgwebos_register","lgwebos_client-key","lgwebos_pairingtype","lgwebos_error"' gdestvar='"lgwebos_register","lgwebos_client-key","lgwebos_pairingtype","lgwebos_error"' getvar='"type","payload,client-key","payload,pairingType","error"' parseflags='L' />
+<action string="codeset" name='defaultresponse' function='triggerfunction' waitforresponse='0' ldestvar='LGWEBOSTRIGGERRESPONSE' gdestvar='LGWEBOSTRIGGERRESPONSE' parseoption="store" />
+
+<!-- Function to parse the details -->
+<!--
+["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "LIST", "AD", "DASH", "MUTE", "VOLUMEUP", "VOLUMEDOWN", "CHANNELUP", "CHANNELDOWN", "HOME", "MENU", "UP", "DOWN", "LEFT", "RIGHT", "CLICK", "BACK", "EXIT", "PROGRAM", "ENTER", "INFO", "RED", "GREEN", "YELLOW", "BLUE", "LIVE_ZOOM", "CC", "PLAY", "PAUSE", "REWIND", "FASTFORWARD", "POWER", "FAVORITES", "RECORD", "FLASHBACK", "QMENU", "GOTOPREV", "GOTONEXT", "3D_MODE", "SAP", "ASPECT_RATIO", "EJECT", "MYAPPS", "RECENT", "BS", "BS_NUM_1", "BS_NUM_2", "BS_NUM_3", "BS_NUM_4", "BS_NUM_5", "BS_NUM_6", "BS_NUM_7", "BS_NUM_8", "BS_NUM_9", "BS_NUM_10", "BS_NUM_11", "BS_NUM_12", "CS1", "CS1_NUM_1", "CS1_NUM_2", "CS1_NUM_3", "CS1_NUM_4", "CS1_NUM_5", "CS1_NUM_6", "CS1_NUM_7", "CS1_NUM_8", "CS1_NUM_9", "CS1_NUM_10", "CS1_NUM_11", "CS1_NUM_12", "CS2", "CS2_NUM_1", "CS2_NUM_2", "CS2_NUM_3", "CS2_NUM_4", "CS2_NUM_5", "CS2_NUM_6", "CS2_NUM_7", "CS2_NUM_8", "CS2_NUM_9", "CS2_NUM_10", "CS2_NUM_11", "CS2_NUM_12", "TER", "TER_NUM_1", "TER_NUM_2", "TER_NUM_3", "TER_NUM_4", "TER_NUM_5", "TER_NUM_6", "TER_NUM_7", "TER_NUM_8", "TER_NUM_9", "TER_NUM_10", "TER_NUM_11", "TER_NUM_12", "3DIGIT_INPUT", "BML_DATA", "JAPAN_DISPLAY", "TELETEXT", "TEXTOPTION", "MAGNIFIER_ZOOM", "SCREEN_REMOT"];
+[  , "GOTOPREV", "GOTONEXT",   ,
+"BS", "BS_NUM_1", "BS_NUM_2", "BS_NUM_3", "BS_NUM_4", "BS_NUM_5", "BS_NUM_6", "BS_NUM_7", "BS_NUM_8", "BS_NUM_9", "BS_NUM_10", "BS_NUM_11", "BS_NUM_12",
+"CS1", "CS1_NUM_1", "CS1_NUM_2", "CS1_NUM_3", "CS1_NUM_4", "CS1_NUM_5", "CS1_NUM_6", "CS1_NUM_7", "CS1_NUM_8", "CS1_NUM_9", "CS1_NUM_10", "CS1_NUM_11", "CS1_NUM_12",
+"CS2", "CS2_NUM_1", "CS2_NUM_2", "CS2_NUM_3", "CS2_NUM_4", "CS2_NUM_5", "CS2_NUM_6", "CS2_NUM_7", "CS2_NUM_8", "CS2_NUM_9", "CS2_NUM_10", "CS2_NUM_11", "CS2_NUM_12",
+"TER", "TER_NUM_1", "TER_NUM_2", "TER_NUM_3", "TER_NUM_4", "TER_NUM_5", "TER_NUM_6", "TER_NUM_7", "TER_NUM_8", "TER_NUM_9", "TER_NUM_10", "TER_NUM_11", "TER_NUM_12",
+IN_START (CAREFUL! InStart Service Menu. Default code is 0413),
+RECLIST,    ,
+UPDOWN (Always Ready app) USP, YANDEX, BENDABLE, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+Command: {"type":"register","id": "96180040-6a5c-4cb0-9368-b6fce148de2a","payload":{........
+Response: {"type":"registered","id":"BlaBla","payload":{"client-key":"BlaBla2"}}
+Not Sure, when this gets returned
+Response: {"type":"response","id":"BlaBla","payload":{"returnValue":true,"volume":3,"soundOutput":""}}
+Command:  {"type": "subscribe", "id": "96180040-6a5c-4cb0-9368-b6fce148de2a", "uri": "ssap://audio/getVolume"}
+Response: {"type":"response","id":"BlaBla","payload":{"returnValue":true,"volumeStatus":{"volumeLimitable":true,"activeStatus":true,"maxVolume":100,"ossActivate":false,"volumeLimiter":"none","soundOutput":"tv_external_speaker","volume":3,"cause":"volumeDown","mode":"normal","externalDeviceControl":false,"muteStatus":false,"volumeSyncable":false,"adjustVolume":true},"callerId":"secondscreen.client"}}
+Command: {"type": "request", "id": "BlaBla", "uri": "ssap://audio/getVolume"}
+Response: {"type":"response","id": "BlaBla","payload":{"returnValue":true,"volumeStatus":{"volumeLimitable":true,"activeStatus":true,"maxVolume":100,"ossActivate":false,"volumeLimiter":"none","soundOutput":"tv_external_speaker","volume":3,"mode":"normal","externalDeviceControl":false,"muteStatus":false,"volumeSyncable":false,"adjustVolume":true},"callerId":"secondscreen.client"}}
+-->
+
+</includes>

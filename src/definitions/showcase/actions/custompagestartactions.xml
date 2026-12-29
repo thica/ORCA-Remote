@@ -32,6 +32,10 @@
     <action name="" string="setvar video1_len=0" />
     <action name="" string="setvar video2_position=0" />
     <action name="" string="setvar video2_len=0" />
+    <action name="" string="setvar video1_postext=0:00:00" />
+    <action name="" string="setvar video1_lentext=0:00:00" />
+    <action name="" string="setvar video2_postext=0:00:00" />
+    <action name="" string="setvar video2_lentext=0:00:00" />
 
     <action name="" string="setvar scrollcontent_button1_text[]=" />
     <action name="" string="setvar scrollcontent_button1_text[2]=Upper Button 2" />
@@ -74,12 +78,14 @@
     <action name="" string="setvar TAB_5=0" />
     <action name="" string="setvar TAB_6=0" />
 
+    <action name="Init Status" string="setvar Status_Second_Caption_Page_Icons=0" />
     <action1 string="call TestTheArray" />
 
   </pagestartaction>
   <pagestartaction name="definitionstart">
     <action name="" string="setvar DEFINITIONSTARTPAGE=Page_Main" />
     <action name="Init Effect" string="setvar EFFECT=slide"/>
+    <action1 name="Testing new Download1" string="runscript"  scriptname="tool_createtvlogos" cmd_type="downloadpiconrepository" commandparameter='{"dimension1":"220x132", "dimension2":"190x102", "linktype":"hardlink", "color":"dark.on.transparent","repotype":"dark.on.transparent", "picontype":"tar.xz","targetpath":"resources/tvlogos", "source":"all"}' />
   </pagestartaction>
   <pagestartaction name="Page_Knobs">
 

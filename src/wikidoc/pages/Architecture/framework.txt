@@ -3,34 +3,26 @@ WikiDoc:Doc
 WikiDoc:Context:Architecture
 WikiDoc:Page:The Framework
 WikiDoc:TOCTitle:1=The Framework
-Orca is witten in [http://www.python.org/ Python]. Python is an interpreter language, so the sources will not be compiled.  You do not need a compiler and you do not need a developmnet environment. Using PyCharm as an IDE is helpful, but not mandantory. A simple text editir will do the job as well.
+Orca is written in [https://www.python.org/ Python]. Python is an interpreted language, so the sources do not need to be compiled to run ORCA on a PC. Using PyCharm as an IDE is helpful, but not mandatory.
 
-Orca is based on the [http://kivy.org/#home Kivy] framework. Kivy is a portable framework for developing mobile applications using python. Currently kivy is supporting the following Operating Systems:
+Orca is based on the [https://kivy.org/ Kivy] framework. Kivy is a portable framework for developing applications using Python. ORCA is built and tested for the following operating systems:
 
 * Windows
 * Android
-* Unix
-* MacOSx
-* IOS
+* Linux (Debian packages / AppImage)
 
-Due to the lack of availability of any Apple devices. MacOSx and IOS is untested.
+The structure is prepared for macOS and iOS, but due to the lack of Apple devices, these are not built or tested.
 
-To setup a development environment for ORCA ou ned the following components:
+To set up a development environment for ORCA you need the following components:
 
-* A PC running Windows 7/10 or Linux (Ubuntu is tested)
-* Python installed (Version 2.7 or 3.7 or both)
-* Pycharm as IDE
-* install kivy following the instruction from the kivy home page (incl. gstreamer)
+* A PC running Windows or Linux
+* Python 3 (currently Python 3.14 is used)
+* Kivy 2.3
+* The Python modules listed in [https://github.com/thica/ORCA-Remote/blob/master/src/PyCharm%20Project%20MultiOs/requirements.txt requirements.txt], install them with: pip install -r requirements.txt
+* PyCharm as IDE (optional)
+* Some environment variables, set before the IDE is started, see [[Development Environment]]
 
-Within Pycharm you need to add the following python modules
-* future
-* mw-client
-* plyer
-* requests
-* rsa
-* urllib3
-* wakeonlan
-* ws4py
+How to build the ORCA packages for Android, Linux and Windows is described in [https://github.com/thica/ORCA-Remote/blob/master/custombuildscripts/HowToCompileOrca.md HowToCompileOrca.md].
 
 
 WikiDoc:End

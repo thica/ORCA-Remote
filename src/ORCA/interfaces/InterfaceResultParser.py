@@ -1,37 +1,18 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+from __future__                             import annotations
+from typing                                 import TYPE_CHECKING
+from typing                                 import Tuple
+from typing                                 import Union
+from ORCA.utils.ParseResult                 import cResultParser
+from ORCA.action.Action                     import cAction
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
-from typing import Tuple
-from typing import Union
-from ORCA.utils.ParseResult import cResultParser
-from ORCA.action.Action import cAction
-
-
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.interfaces.BaseInterfaceSettings  import cBaseInterFaceSettings
     from ORCA.interfaces.BaseInterface          import cBaseInterFace
-else:
-    from typing import TypeVar
-    cBaseInterFace = TypeVar('cBaseInterFace')
-    cBaseInterFaceSettings = TypeVar('cBaseInterFaceSettings')
 
 class cInterFaceResultParser(cResultParser):
     """ Resultparser object for Interfaces  """
@@ -56,6 +37,7 @@ class cInterFaceResultParser(cResultParser):
 
         self.oAction      = oAction
         self.oSetting     = oSetting
+
         return self.Parse(uResponse=uResponse,
                           uGetVar=oAction.uGetVar,
                           uParseResultOption=oAction.uParseResultOption,

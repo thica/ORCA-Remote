@@ -1,0 +1,24 @@
+source:
+Website: https://www.picons.eu/
+New: https://github.com/picons/picons/releases
+
+Use the hardlinks 220x132
+use: 
+
+dark.on.reflection
+light.on.transparent
+dark.on.transparent
+
+example: snp-full.220x132-190x102.dark.on.reflection_yyyy-mm-dd--hh-mm-ss.hardlink.tar.xz
+
+download:
+srp.index from the github (https://github.com/picons/picons/tree/master/build-source)
+https://raw.githubusercontent.com/picons/picons/master/build-source/srp.index
+
+Copy all 4 files to c:/tvlogos-src (windows) or ~/tvlogos-src (linux)
+Run the Create TV Logos scripts from ORCA
+
+ 
+https://github.com/picons/picons/blob/master/build-source/srp.index
+https://github.com/picons/picons/raw/refs/heads/master/build-source/srp.index
+

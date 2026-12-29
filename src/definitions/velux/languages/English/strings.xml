@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--$Revision$ -->
+<strings>
+  <!--Custom Strings , 10000 to 10099 resevred for velux interface-->
+
+    <string id="velux_10100">Error</string>
+    <string id="velux_10101">Rooms</string>
+    <string id="velux_10102">Devices</string>
+
+    <string id="velux_10110">Set</string>
+    <string id="velux_10120">Room</string>
+    <string id="velux_10121">Device</string>
+    <string id="velux_10122">Open</string>
+    <string id="velux_10123">Closed</string>
+
+    <string id="velux_10202">Favourite 1</string>
+    <string id="velux_10203">Favourite Position 1</string>
+    <string id="velux_10204">Favourite 2</string>
+    <string id="velux_10205">Favourite Position 2</string>
+
+    <string id="velux_10240">Navigation Bar</string>
+    <string id="velux_10241">Select the type of the navigation bar</string>
+    <string id="velux_10242">Device Picture</string>
+    <string id="velux_10243">Picture / Logo to show</string>
+
+</strings>

@@ -6,7 +6,7 @@
     <defaultfont></defaultfont>
     <fontsize_button>%h30</fontsize_button>
     <fontsize_text>%h30</fontsize_text>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
     <installationhint></installationhint>
     <orientations>landscape,portrait</orientations>
     <definitionvars>{"definition_alias_philips_hue":"PHILIPS_HUE"}</definitionvars>
@@ -90,8 +90,8 @@
       <description language='English'>Philips Hue Light Control via LAN conrol</description>
       <description language='German'>Philips Hue Lich Fernbedienung über LAN</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/philips hue</local>
@@ -107,6 +107,7 @@
       </dependencies>
       <skipfiles>
         <file>$var(APPLICATIONPATH)/definitions/philips hue/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/philips hue/scriptsettings*</file>
         <file>$var(APPLICATIONPATH)/definitions/philips hue/atlas*</file>
       </skipfiles>
     </entry>

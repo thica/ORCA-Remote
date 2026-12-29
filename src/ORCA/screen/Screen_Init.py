@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 #  Copyright (c) 2024. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 #  Morbi non lorem porttitor neque feugiat blandit. Ut vitae ipsum eget quam lacinia accumsan.
@@ -24,7 +9,12 @@
 #  Proin dapibus sapien vel ante. Aliquam erat volutpat. Pellentesque sagittis ligula eget metus.
 #  Vestibulum commodo. Ut rhoncus gravida arcu.
 
-from typing import Optional
+from __future__             import annotations
+from typing                 import TYPE_CHECKING
+from typing                 import Optional
+
+import math
+from kivy.metrics import Metrics
 
 from xml.etree.ElementTree  import ParseError
 from xml.etree.ElementTree  import Element
@@ -44,27 +34,19 @@ import kivy.core.window
 from ORCA.screen.Screen import cTheScreen
 from ORCA.ui.ShowErrorPopUp         import ShowErrorPopUp
 from ORCA.utils.LogError            import LogError
-from ORCA.utils.TypeConvert         import ToFloat
-from ORCA.utils.TypeConvert         import ToStringVersion
-from ORCA.utils.TypeConvert         import ToUnicode
+from ORCA.utils.typeconvert         import ToFloat
+from ORCA.utils.typeconvert         import ToStringVersion
 from ORCA.utils.XML                 import GetXMLIntValue
 from ORCA.utils.XML                 import GetXMLTextValue
 from ORCA.vars.Replace              import ReplaceVars
 from ORCA.vars.Access               import SetVar
 from ORCA.vars.Access               import GetVar
 from ORCA.actions.ReturnCode        import eReturnCode
-
 from ORCA.settings.BuildSettingOptionList  import BuildSettingOptionListVar
+from ORCA.Globals                   import Globals
 
-from ORCA.Globals import Globals
-
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.definition.Definition import cDefinition
-else:
-    from typing import TypeVar
-    cDefinition = TypeVar('cDefinition')
-
 
 # noinspection PyMethodMayBeStatic
 class cTheScreenWithInit(cTheScreen):
@@ -89,9 +71,17 @@ class cTheScreenWithInit(cTheScreen):
     def __CreateSplashBackGround(self) -> None:
         """ Creates the Background for the splash screen """
         if len(self.oSplashBackground.children) == 0:
+
+            text_size_logger1='24sp'
+            text_size_logger2 = '20sp'
+
+            if  (math.sqrt(Globals.iAppWidth ** 2 + Globals.iAppHeight ** 2) / Metrics.dpi) <5:
+                text_size_logger1 = '14sp'
+                text_size_logger2 = '8sp'
+
             self.oSplashBox                         = BoxLayout(orientation='vertical')
-            self.oSplashLogger                      = Label(font_size = '24sp',text = 'Starting....', halign='center')
-            self.oSplashLogger2                     = Label(font_size = '20sp',halign='center')
+            self.oSplashLogger                      = Label(font_size = text_size_logger1,text = 'Starting....', halign='center')
+            self.oSplashLogger2                     = Label(font_size = text_size_logger2,halign='center')
             self.oProgessBar                        = ProgressBar(size_hint=(0.5,None),pos_hint={'center_x': .5})
             self.oSplashBox.add_widget(Label())
             self.oSplashBox.add_widget(self.oSplashLogger)
@@ -104,23 +94,18 @@ class cTheScreenWithInit(cTheScreen):
         """ Logs a main text message to the splash screen """
         fPercentage: float
         self.uSplashText                        = uText
-        self.oSplashLogger.size                 = (Globals.iAppWidth*0.95,Globals.iAppHeight/3)
-        self.oSplashLogger.text_size            = (Globals.iAppWidth*0.95,None)
-        self.oSplashLogger.text                 = ReplaceVars(uText)
         if uPercentage!='':
             if uPercentage.startswith('+'):
                 fPercentage=self.oProgessBar.value+ToFloat(uPercentage[1:])
             else:
                 fPercentage=ToFloat(uPercentage)
             self.oProgessBar.value=fPercentage
-
         self.LogToSplashScreen2(uText='')
         return None
 
     def LogToSplashScreen2(self,*,uText:str,uPercentage:str='') -> None:
         """ Logs a sub text message to the splash screen """
-        self.oSplashLogger2.size                 =(Globals.iAppWidth*0.95,Globals.iAppHeight/3)
-        self.oSplashLogger2.text_size            =(Globals.iAppWidth*0.95,None)
+
         self.oSplashLogger2.text                 = ReplaceVars(uText)
         if uPercentage!='':
             fPercentage:float
@@ -334,57 +319,47 @@ class cTheScreenWithInit(cTheScreen):
     def AddGlobalVars(self) -> None:
         """ Adds system vars """
 
-        SetVar(uVarName='DEFINITIONROOTPATH',    oVarValue=str(Globals.oPathDefinitionRoot))
+        SetVar(uVarName='ACTIONPATH',            oVarValue=str(Globals.oPathAction))
+        SetVar(uVarName='APPLICATIONPATH',       oVarValue=str(Globals.oPathRoot))
+        SetVar(uVarName='AUTHOR',                oVarValue=Globals.uAuthor)
         SetVar(uVarName='CODESETPATH',           oVarValue=str(Globals.oPathCodesets))
-        SetVar(uVarName='SKINPATH',              oVarValue=str(Globals.oPathSkin))
-        SetVar(uVarName='SOUNDSPATH',            oVarValue=str(Globals.oPathSounds))
-        SetVar(uVarName='RESOURCEPATH',          oVarValue=str(Globals.oPathResources))
-        SetVar(uVarName='SHAREDDOCUMENTSPATH',   oVarValue=str(Globals.oPathSharedDocuments))
+        SetVar(uVarName='CREDITSFILE',           oVarValue=str(Globals.oFnCredits))
+        SetVar(uVarName='CURRENTPAGE',           oVarValue='')
+        SetVar(uVarName='DEFAULTTRANSITIONDIRECTION', oVarValue=Globals.uDefaultTransitionDirection)
+        SetVar(uVarName='DEFAULTTRANSITIONTYPE', oVarValue=Globals.uDefaultTransitionType)
+        SetVar(uVarName='DEFINITIONROOTPATH',    oVarValue=str(Globals.oPathDefinitionRoot))
+        SetVar(uVarName='DEFINITIONSTARTPAGE',   oVarValue='Page_Settings')
+        SetVar(uVarName='DOWNLOADSPATH',         oVarValue=str(Globals.oPathUserDownload))
+        SetVar(uVarName='FIRSTPAGE',             oVarValue='')
+        SetVar(uVarName='GESTURESPATH',          oVarValue=str(Globals.oPathGestures))
+        SetVar(uVarName='INTERFACENAMES',        oVarValue=Globals.oInterFaces.uInterFaceListSettingString)
         SetVar(uVarName='INTERFACEPATH',         oVarValue=str(Globals.oPathInterface))
         SetVar(uVarName='INTERFACESETTINGSPATH', oVarValue=str(Globals.oDefinitionPathes.oPathDefinitionInterfaceSettings))
-        SetVar(uVarName='SCRIPTSETTINGSPATH',    oVarValue=str(Globals.oDefinitionPathes.oPathDefinitionScriptSettings))
-        SetVar(uVarName='APPLICATIONPATH',       oVarValue=str(Globals.oPathRoot))
-        SetVar(uVarName='STANDARDPAGESPATH',     oVarValue=str(Globals.oPathStandardPages))
-        SetVar(uVarName='STANDARDELEMENTSPATH',  oVarValue=str(Globals.oPathStandardElements))
-        SetVar(uVarName='TMPPATH',               oVarValue=str(Globals.oPathTmp))
-        SetVar(uVarName='ACTIONPATH',            oVarValue=str(Globals.oPathAction))
-        SetVar(uVarName='GESTURESPATH',          oVarValue=str(Globals.oPathGestures))
-        SetVar(uVarName='DOWNLOADSPATH',         oVarValue=str(Globals.oPathUserDownload))
-        SetVar(uVarName='SKINNAME',              oVarValue=Globals.uSkinName)
         SetVar(uVarName='LANGUAGE',              oVarValue=Globals.uLanguage)
-        SetVar(uVarName='CURRENTPAGE',           oVarValue='')
         SetVar(uVarName='LASTPAGE',              oVarValue='')
         SetVar(uVarName='LASTPAGEREAL',          oVarValue='')
-        SetVar(uVarName='LOGFILE',               oVarValue=str(Globals.oFnLog))
-        SetVar(uVarName='LICENSEFILE',           oVarValue=str(Globals.oFnLicense))
-        SetVar(uVarName='CREDITSFILE',           oVarValue=str(Globals.oFnCredits))
-        SetVar(uVarName='VERSION',               oVarValue=Globals.uVersion)
         SetVar(uVarName='LASTVERSION',           oVarValue=ToStringVersion(Globals.iLastInstalledVersion))
-        SetVar(uVarName='AUTHOR',                oVarValue=Globals.uAuthor)
-        SetVar(uVarName='SUPPORT',               oVarValue=Globals.uSupport)
-        SetVar(uVarName='LOCALTIME',             oVarValue=Globals.oLanguage.GetLocalizedTime(Globals.bClockWithSeconds))
+        SetVar(uVarName='LICENSEFILE',           oVarValue=str(Globals.oFnLicense))
         SetVar(uVarName='LOCALDATE',             oVarValue=Globals.oLanguage.GetLocalizedDate(Globals.bLongDate, Globals.bLongMonth, Globals.bLongDay))
-        SetVar(uVarName='IP_ADDRESSV4',          oVarValue=Globals.uIPAddressV4)
-        SetVar(uVarName='IP_GATEWAYV4',          oVarValue=Globals.uIPGateWayV4)
-        SetVar(uVarName='IP_SUBNETV4',           oVarValue=Globals.uIPSubNetV4)
-        SetVar(uVarName='IP_ADDRESSV6',          oVarValue=Globals.uIPAddressV6)
-        SetVar(uVarName='IP_ADDRESSV6FULL',      oVarValue=Globals.uIPAddressV6Full)
-        SetVar(uVarName='IP_GATEWAYV6',          oVarValue=Globals.uIPGateWayV6)
-        SetVar(uVarName='IP_SUBNETV6',           oVarValue=Globals.uIPSubNetV6)
-        SetVar(uVarName='IP_INTERFACENAME_OS',   oVarValue=Globals.uIPInterfaceName_OS)
-        SetVar(uVarName='IP_INTERFACENAME_PHYS', oVarValue=Globals.uIPInterfaceName_Phys)
-        SetVar(uVarName='IP_INTERFACENAME_NICE', oVarValue=Globals.uIPInterfaceName_Nice)
-        SetVar(uVarName='MAC_ADDRESS_COLON',     oVarValue=Globals.uMACAddressColon)
-        SetVar(uVarName='MAC_ADDRESS_DASH',      oVarValue=Globals.uMACAddressDash)
-        SetVar(uVarName='DEFAULTTRANSITIONTYPE', oVarValue=Globals.uDefaultTransitionType)
-        SetVar(uVarName='DEFAULTTRANSITIONDIRECTION', oVarValue=Globals.uDefaultTransitionDirection)
-
-        SetVar(uVarName='DEFINITIONSTARTPAGE',   oVarValue='Page_Settings')
-        SetVar(uVarName='INTERFACENAMES',        oVarValue=Globals.oInterFaces.uInterFaceListSettingString)
-        SetVar(uVarName='WAITFORROTATION',       oVarValue='0')
-        SetVar(uVarName='FIRSTPAGE',             oVarValue='')
+        SetVar(uVarName='LOCALTIME',             oVarValue=Globals.oLanguage.GetLocalizedTime(Globals.bClockWithSeconds))
+        SetVar(uVarName='LOGFILE',               oVarValue=str(Globals.oFnLog))
+        SetVar(uVarName='LOGFILEPATH',           oVarValue=str(Globals.oFnLog.oPath.string))
+        SetVar(uVarName='PLATFORM',              oVarValue=Globals.uPlatform)
+        SetVar(uVarName='RESOURCEPATH',          oVarValue=str(Globals.oPathResources))
         SetVar(uVarName='RETCODE_ERROR',         oVarValue=str(eReturnCode.Error))
         SetVar(uVarName='RETCODE_SUCCESS',       oVarValue=str(eReturnCode.Success))
+        SetVar(uVarName='SCRIPTSETTINGSPATH',    oVarValue=str(Globals.oDefinitionPathes.oPathDefinitionScriptSettings))
+        SetVar(uVarName='SHAREDDOCUMENTSPATH',   oVarValue=str(Globals.oPathSharedDocuments))
+        SetVar(uVarName='SKINNAME',              oVarValue=Globals.uSkinName)
+        SetVar(uVarName='SKINPATH',              oVarValue=str(Globals.oPathSkin))
+        SetVar(uVarName='SOUNDSPATH',            oVarValue=str(Globals.oPathSounds))
+        SetVar(uVarName='STANDARDELEMENTSPATH',  oVarValue=str(Globals.oPathStandardElements))
+        SetVar(uVarName='STANDARDPAGESPATH',     oVarValue=str(Globals.oPathStandardPages))
+        SetVar(uVarName='SUPPORT',               oVarValue=Globals.uSupport)
+        SetVar(uVarName='TMPPATH',               oVarValue=str(Globals.oPathTmp))
+        SetVar(uVarName='UUID4',                 oVarValue=Globals.uUUID4)
+        SetVar(uVarName='VERSION',               oVarValue=Globals.uVersion)
+        SetVar(uVarName='WAITFORROTATION',       oVarValue='0')
 
         # do NOT change this if we change the definition context
         SetVar(uVarName = 'DEFINITIONNAME',                        oVarValue = Globals.uDefinitionName)

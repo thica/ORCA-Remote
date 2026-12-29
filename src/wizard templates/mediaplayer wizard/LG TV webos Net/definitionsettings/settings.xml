@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+  <settings>
+
+    <setting title="LG TV WebOs" type='section' />
+
+    <setting title="$lvar(lgwebos_10011)" desc="$lvar(lgwebos_10012)" var="$dvar(definition_alias_mediaplayer_template)_reloadbouquet"      type="buttons"  buttons='[{"title":"$lvar(lgwebos_10013)","id":"button_reloadbouquet"}]'/>
+
+
+    <default var="$dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN"               default="websocket" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN"              default="DEVICE_$dvar(definition_alias_mediaplayer_template)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_INTERFACE_POWERON"            default="wake_on_lan" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CONFIGNAME_POWERON"           default="DEVICE_$dvar(definition_alias_mediaplayer_template)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_INTERFACE_VOLUME"             default="websocket" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CONFIGNAME_VOLUME"            default="DEVICE_$dvar(definition_alias_mediaplayer_template)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_WAITFORDEVICE"                default="1" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_POWERONCHECKCOMMAND"          default="Send Ping" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_DEVICEPICTURE"                default="device tv" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_PRETTYNAME"                   default="LG TV" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SHOWNUMBERPAD"                default="1" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_MEDIABAR_TYPE"                default="SMALL" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_FAVORITES_TYPE"               default="TVICONS" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_GETCURRENTVOL"                default="1" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_MAXVOLUME"                    default="50" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_VOLUMECONTROLTYPE"            default="Slider" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_MENUEITEM[1]"            default="icon:info" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_MENUEITEM[1]"             default="Send Info" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_MENUEITEM[1]"      default="$lvar(1022)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_MENUEITEM[2]"            default="icon:escape" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_MENUEITEM[2]"             default="Send Escape" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_MENUEITEM[2]"      default="$lvar(1027)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_MENUEITEM[3]"            default="icon:menu" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_MENUEITEM[3]"             default="Send Menu" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_MENUEITEM[3]"      default="$lvar(1024)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_MENUEITEM[4]"            default="icon:epg" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_MENUEITEM[4]"             default="Send EPG" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_MENUEITEM[4]"      default="$lvar(1056)" />
+
+    <default var="$dvar(definition_alias_mediaplayer_template)_SHOWBUTTONBAR[1]"                default="1" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[1][1]"        default="icon:clock" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[1][1]"         default="Send Clock Toggle" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[1][1]"  default="$lvar(1095)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[1][2]"        default="icon:source_hdmi" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[1][2]"         default="Send Source HDMI 1" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[1][2]"  default="$lvar(3110)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[1][3]"        default="icon:source_tv" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[1][3]"         default="Send Source TV" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[1][3]"  default="$lvar(3106)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[1][4]"        default="icon:source:::$lvar(3110):::$lvar(3111):::$lvar(3112):::$lvar(3113):::$lvar(3106)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[1][4]"         default="Send Source HDMI 1:::Send Source HDMI 2:::Send Source HDMI 3:::Send Source HDMI 4:::Send Source TV" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[1][4]"  default="$lvar(1082):::$lvar(3110):::$lvar(3111):::$lvar(3112):::$lvar(3113):::$lvar(3106)" />
+
+    <default var="$dvar(definition_alias_mediaplayer_template)_SHOWBUTTONBAR[2]"                default="1" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[2][1]"        default="icon:prev_channel" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[2][1]"         default="Send Previous TV Channel" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[2][1]"  default="$lvar(1038)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[2][2]"        default="icon:subtitles" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[2][2]"         default="Send Subtitles Toggle" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[2][2]"  default="$lvar(1077)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[2][3]"        default="icon:aspect" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[2][3]"         default="Send Aspect" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[2][3]"  default="$lvar(1078)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[2][4]"        default="icon:context" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[2][4]"         default="Send Option" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[2][4]"  default="$lvar(1080)" />
+
+    <default var="$dvar(definition_alias_mediaplayer_template)_SHOWBUTTONBAR[3]"                default="1" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[3][1]"        default="icon:teletext" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[3][1]"         default="Send Teletext Toggle" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[3][1]"  default="$lvar(1057)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[3][2]"        default="icon:home" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[3][2]"         default="Send Home" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[3][2]"  default="$lvar(1110)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[3][3]"        default="icon:source_cloud" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[3][3]"         default="sendcommand mediathek" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[3][3]"  default="$lvar(3022)" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_TEXT_BUTTONBARITEM[3][4]"        default="icon:functions:::pic:icon_service_netflix_black:::pic:icon_service_primevideo_blue:::pic:icon_service_alexa_blue:::pic:icon_service_disneyplus_blue" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_CMD_BUTTONBARITEM[3][4]"         default="sendcommand netflix:::sendcommand amazon:::sendcommand alexa:::sendcommand disneyplus" />
+    <default var="$dvar(definition_alias_mediaplayer_template)_SECONDTEXT_BUTTONBARITEM[3][4]"  default="$lvar(3133)" />
+
+    <default var="$dvar(definition_alias_mediaplayer_template)_SHOWBUTTONBAR[4]"                  default="1" />
+
+
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][1]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][2]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][3]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][4]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][5]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][6]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][7]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][8]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][9]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][10]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][11]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][12]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][13]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][14]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][15]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][16]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][17]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][18]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][19]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][20]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][21]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][22]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][23]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][24]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][25]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][26]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[1][27]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][1]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][2]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][3]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][4]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][5]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][6]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][7]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][8]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][9]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][10]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][11]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][12]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][13]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][14]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][15]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][16]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][17]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][18]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][19]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][20]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][21]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][22]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][23]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][24]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][25]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][26]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[2][27]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][1]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][2]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][3]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][4]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][5]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][6]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][7]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][8]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][9]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][10]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][11]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][12]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][13]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][14]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][15]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][16]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][17]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][18]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][19]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][20]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][21]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][22]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][23]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][24]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][25]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][26]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[3][27]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][1]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][2]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][3]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][4]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][5]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][6]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][7]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][8]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][9]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][10]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][11]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][12]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][13]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][14]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][15]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][16]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][17]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][18]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][19]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][20]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][21]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][22]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][23]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][24]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][25]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][26]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[4][27]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][1]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][2]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][3]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][4]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][5]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][6]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][7]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][8]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][9]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][10]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][11]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][12]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][13]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][14]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][15]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][16]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][17]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][18]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][19]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][20]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][21]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][22]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][23]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][24]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][25]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][26]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[5][27]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][1]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][2]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][3]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][4]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][5]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][6]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][7]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][8]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][9]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][10]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][11]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][12]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][13]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][14]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][15]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][16]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][17]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][18]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][19]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][20]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][21]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][22]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][23]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][24]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][25]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][26]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[6][27]"      default="discover" />
+
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][1]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][2]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][3]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][4]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][5]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][6]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][7]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][8]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][9]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][10]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][11]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][12]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][13]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][14]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][15]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][16]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][17]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][18]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][19]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][20]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][21]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][22]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][23]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][24]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][25]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][26]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[7][27]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][1]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][2]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][3]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][4]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][5]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][6]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][7]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][8]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][9]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][10]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][11]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][12]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][13]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][14]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][15]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][16]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][17]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][18]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][19]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][20]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][21]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][22]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][23]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][24]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][25]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][26]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[8][27]"      default="discover" />
+
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][1]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][2]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][3]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][4]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][5]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][6]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][7]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][8]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][9]"       default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][10]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][11]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][12]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][13]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][14]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][15]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][16]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][17]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][18]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][19]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][20]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][21]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][22]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][23]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][24]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][25]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][26]"      default="discover" />
+    <default var="$dvar(definition_alias_tvfavorites_template)_tvlogo[9][27]"      default="discover" />
+
+
+  </settings>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORCA - Open Remote Control Application</title>
+  <meta name="description" content="ORCA (Open Remote Control Application) has moved to GitHub: source code, downloads, wiki and discussions.">
+  <link rel="canonical" href="https://github.com/thica/ORCA-Remote">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2a4a'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M20 30a17 17 0 0 1 24 0M24.5 35a10.5 10.5 0 0 1 15 0' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='40' r='2.8' fill='%23fff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --fg: #1f2328; --muted: #59636e; --bg: #f4f6f9; --card: #ffffff; --line: #dde3ea; --accent: #0b6bcb;
+      --hero1: #0b2a4a; --hero2: #0e5a7a; --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+      --shadow-hover: 0 8px 24px rgba(16, 24, 40, .14);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fg: #e6edf3; --muted: #9aa4af; --bg: #0b0f14; --card: #131a22; --line: #27313c; --accent: #5aa9ff;
+        --hero1: #071a2e; --hero2: #0a3d55; --shadow: 0 1px 2px rgba(0, 0, 0, .4); --shadow-hover: 0 8px 24px rgba(0, 0, 0, .55);
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: var(--fg); background: var(--bg); }
+    a { color: var(--accent); }
+
+    header.hero { color: #fff; background: radial-gradient(1200px 400px at 85% -10%, rgba(90, 169, 255, .35), transparent 60%), linear-gradient(135deg, var(--hero1), var(--hero2)); }
+    header .inner { max-width: 960px; margin: 0 auto; padding: 56px 24px 64px; }
+    .brand { display: flex; align-items: center; gap: 20px; margin-bottom: 40px; }
+    .brand svg { width: 96px; height: 96px; flex: none; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .35)); }
+    .brand .name { font-size: 2.6rem; font-weight: 800; letter-spacing: .06em; line-height: 1; }
+    .brand .tag { font-size: 1rem; opacity: .8; margin-top: 6px; }
+    h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 14px; }
+    .lead { font-size: 1.15rem; max-width: 640px; margin: 0 0 28px; opacity: .9; }
+    .button { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: #fff; color: #0b2a4a; font-weight: 700; text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); transition: transform .15s ease, box-shadow .15s ease; }
+    .button:hover, .button:focus { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, .3); outline: none; }
+    .button svg { width: 20px; height: 20px; }
+
+    main { max-width: 960px; margin: -32px auto 0; padding: 0 24px 32px; }
+    ul.links { list-style: none; margin: 0 0 32px; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    ul.links a { display: flex; gap: 14px; height: 100%; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: var(--fg); text-decoration: none; box-shadow: var(--shadow); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+    ul.links a:hover, ul.links a:focus { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--accent); outline: none; }
+    ul.links .icon { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+    ul.links .icon svg { width: 22px; height: 22px; }
+    ul.links strong { display: block; font-size: 1.05rem; }
+    ul.links span.desc { color: var(--muted); font-size: .95rem; }
+    p.note { color: var(--muted); margin: 0; }
+    footer { max-width: 960px; margin: 0 auto; padding: 20px 24px 40px; color: var(--muted); font-size: .9rem; }
+    footer .line { border-top: 1px solid var(--line); padding-top: 20px; }
+    footer a { color: var(--muted); }
+    @media (max-width: 560px) {
+      header .inner { padding: 40px 20px 56px; }
+      .brand svg { width: 72px; height: 72px; }
+      .brand .name { font-size: 2rem; }
+      h1 { font-size: 1.7rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="inner">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" role="img" aria-label="ORCA logo">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1b4f7f"/>
+              <stop offset="1" stop-color="#071a2e"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="14" fill="url(#g)"/>
+          <circle cx="32" cy="32" r="22" fill="none" stroke="#fff" stroke-width="5"/>
+          <path d="M20 30a17 17 0 0 1 24 0M24.5 35a10.5 10.5 0 0 1 15 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="32" cy="40" r="2.8" fill="#fff"/>
+        </svg>
+        <div>
+          <div class="name">ORCA</div>
+          <div class="tag">Open Remote Control Application</div>
+        </div>
+      </div>
+
+      <h1>ORCA has moved to GitHub</h1>
+      <p class="lead">
+        ORCA is developed and maintained on GitHub. This website is no longer updated &ndash;
+        source code, downloads, documentation and support are all available there.
+      </p>
+      <a class="button" href="https://github.com/thica/ORCA-Remote">
+        Go to GitHub
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <ul class="links">
+      <li><a href="https://github.com/thica/ORCA-Remote">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span>
+        <span><strong>Project &amp; source code</strong><span class="desc">github.com/thica/ORCA-Remote</span></span>
+      </a></li>
+      <li><a href="https://github.com/thica/ORCA-Remote/releases/latest">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+        <span><strong>Downloads</strong><span class="desc">Releases for Android, Linux and Windows</span></span>
+      </a></li>
+      <li><a href="https://github.com/thica/ORCA-Remote/wiki">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7"/></svg></span>
+        <span><strong>Wiki &amp; documentation</strong><span class="desc">Installation, configuration and reference</span></span>
+      </a></li>
+      <li><a href="https://github.com/thica/ORCA-Remote/discussions">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
+        <span><strong>Discussions</strong><span class="desc">Questions, ideas and support</span></span>
+      </a></li>
+      <li><a href="https://github.com/thica/ORCA-Remote/issues">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></span>
+        <span><strong>Issues</strong><span class="desc">Report a bug</span></span>
+      </a></li>
+    </ul>
+
+    <p class="note">
+      The former forum and the wiki on this website have been discontinued.
+      Please use the GitHub wiki and GitHub Discussions instead.
+    </p>
+  </main>
+
+  <footer>
+    <div class="line">
+      ORCA is free software, licensed under the
+      <a href="https://github.com/thica/ORCA-Remote/blob/master/LICENSE">GNU GPL v3.0 or later</a>.
+      &middot; <a href="impressum.html">Impressum</a>
+    </div>
+  </footer>
+</body>
+</html>

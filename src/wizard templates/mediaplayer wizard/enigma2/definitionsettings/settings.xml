@@ -2,7 +2,7 @@
 <settings>
     <setting title="Enigma2" type='section' />
 
-    <setting title="$lvar(enigma2_10001)" desc="$lvar(enigma2_10002)" var="$dvar(definition_alias_mediaplayer_template)_INTERFACE_ROOT"     type="scrolloptions" default="telnet" options='$var(INTERFACENAMES)'/>
+    <setting title="$lvar(enigma2_10001)" desc="$lvar(enigma2_10002)" var="$dvar(definition_alias_mediaplayer_template)_INTERFACE_ROOT"     type="scrolloptions" default="telnet2" options='$var(INTERFACENAMES)'/>
     <setting title="$lvar(enigma2_10003)" desc="$lvar(enigma2_10004)" var="$dvar(definition_alias_mediaplayer_template)_CONFIGNAME_ROOT"    type="string" default="DEVICE_$dvar(definition_alias_mediaplayer_template)" />
     <setting title="$lvar(enigma2_10011)" desc="$lvar(enigma2_10012)" var="$dvar(definition_alias_mediaplayer_template)_reloadbouquet"      type="buttons"  buttons='[{"title":"$lvar(enigma2_10013)","id":"button_reloadbouquet"}]'/>
     <setting title="Functions ($dvar(definition_alias_mediaplayer_template)"   type='title' />

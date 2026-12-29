@@ -7,8 +7,8 @@
       <description language='English'>Jointspace/Philips control by Webserver/URL</description>
       <description language='German'>Jointspace/Philips Konrolle über Webserver/URL</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/codesets/url/CODESET_url_JOINTSPACE.xml</local>

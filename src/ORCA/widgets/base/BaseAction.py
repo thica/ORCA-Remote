@@ -1,25 +1,10 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
-from __future__                        import annotations #todo: remove in Python 4.0
+from __future__                        import annotations
+from typing                            import TYPE_CHECKING
 
 from typing                            import Dict
 from typing                            import List
@@ -30,23 +15,18 @@ from kivy.logger                       import Logger
 from kivy.uix.widget                   import Widget
 
 from ORCA.utils.LogError               import LogError
-from ORCA.utils.Platform               import OS_Vibrate
-from ORCA.utils.TypeConvert            import ToDic
+from ORCA.utils.platform               import OS_Vibrate
+from ORCA.utils.typeconvert            import ToDic
 from ORCA.utils.XML                    import GetXMLTextAttribute
 from ORCA.vars.Replace                 import ReplaceVars
 from ORCA.widgets.helper.WidgetType    import eWidgetType
 from ORCA.widgets.base.BaseBase        import cWidgetBaseBase
 
-from ORCA.Globals import Globals
+from ORCA.Globals                       import Globals
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.screen.ScreenPage import cScreenPage
     from ORCA.action.Action import cAction
-else:
-    from typing import TypeVar
-    cScreenPage   = TypeVar('cScreenPage')
-    cAction       = TypeVar('cAction')
 
 __all__ = ['cWidgetBaseAction']
 
@@ -89,7 +69,8 @@ class cWidgetBaseAction(cWidgetBaseBase):
                     self.uActionName='Send'
 
             if not self.uInterFace=='':
-                Globals.oInterFaces.dUsedInterfaces[self.uInterFace]=True
+                if not "$var(" in self.uInterFace:
+                    Globals.oInterFaces.dUsedInterfaces[self.uInterFace]=True
 
             return super().ParseXMLBaseNode (oXMLNode,oParentScreenPage, uAnchor)
 
@@ -182,7 +163,8 @@ class cWidgetBaseAction(cWidgetBaseBase):
                 Logger.debug (f'WidgetBaseAction: [{self.uTapType}] Action queued for Object [{self.uName}] [{uUseActionName}]')
             else:
                 Globals.oEvents.AddToSimpleActionList(aActionList=aActions,aActions=[{'string':uUseActionName}])
-                aActions[-1].dActionPars=self.dActionPars
+                # aActions[-1].dActionPars=self.dActionPars
+                aActions[-1].dActionPars.update(self.dActionPars)
         if len(aActions)>0:
             Globals.oEvents.ExecuteActionsNewQueue(aActions=aActions,oParentWidget=self,uQueueName="Button_clicked")
         return

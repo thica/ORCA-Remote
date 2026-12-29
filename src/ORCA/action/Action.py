@@ -1,45 +1,26 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-from __future__ import annotations
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Union
-from xml.etree.ElementTree import Element
-
+from __future__             import annotations
+from typing                 import TYPE_CHECKING
+from typing                 import Dict
+from typing                 import List
+from typing                 import Optional
+from typing                 import Union
+from xml.etree.ElementTree  import Element
 from copy                   import copy
 from kivy.logger            import Logger
 from ORCA.vars.Replace      import ReplaceVars
-from ORCA.utils.TypeConvert import ToDic
+from ORCA.utils.typeconvert import ToDic
+from ORCA.utils.typeconvert import ToBool
 from ORCA.utils.LogError    import LogError
 from ORCA.vars.Helpers      import CopyDict
+from ORCA.Globals           import Globals
 
-
-from ORCA.Globals import Globals
-
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.widgets.base.Base import cWidgetBase
-else:
-    from typing import TypeVar
-    cWidgetBase = TypeVar('cWidgetBase')
 
 
 __all__ = ['cAction','GetActionID','CreateActionForSimpleActionList']
@@ -48,6 +29,7 @@ dSplitActions:Dict[str,Dict] =     {'if':           {'DstPars': ['condition'],  
                                     'showpage':     {'DstPars': ['pagename'],           'SrcParsToken': ''},
                                     'call':         {'DstPars': ['actionname'],         'SrcParsToken': ''},
                                     'setvar':       {'DstPars': ['varname','varvalue'], 'SrcParsToken': '='},
+                                    'setcvar':      {'DstPars': ['varname','varvalue'], 'SrcParsToken': '='},
                                     'goto':         {'DstPars': ['label'],              'SrcParsToken': ''},
                                     'dump':         {'DstPars': ['type'],               'SrcParsToken': ''},
                                     'wait':         {'DstPars': ['time'],               'SrcParsToken': ''},
@@ -55,10 +37,15 @@ dSplitActions:Dict[str,Dict] =     {'if':           {'DstPars': ['condition'],  
                                     'blockgui':     {'DstPars': ['status'],             'SrcParsToken': ''},
                                     'sendcommand':  {'DstPars': ['commandname'],        'SrcParsToken': ''},
                                     'modifyvar':    {'DstPars': ['varname'],            'SrcParsToken': ''},
+                                    'setglobalvar': {'DstPars': ['varname', 'varvalue'], 'SrcParsToken': '='},
                                     }
+
 
 def CreateActionForSimpleActionList(dAction:Dict) -> cAction:
     """ Creates a single action for the actionlist """
+    oAction=cAction(pars=dAction)
+    oAction.ParseAction(vSource=dAction)
+    return oAction
     return cAction(pars=dAction)
 
 def GetActionID(uID:str) -> int:
@@ -74,6 +61,7 @@ class cAction:
         self.dCommandParameter:Dict             = {}  # just internal for interfaces
         self.iActionId:int                      = 0
         self.oParentWidget:Optional[cWidgetBase]= None
+        self.oCallingQueue                      = None
         self.uActionName:str                    = ''
         self.uActionString:str                  = ''
         self.uActionTapType:str                 = 'both'  # could be both, single, double
@@ -92,10 +80,13 @@ class cAction:
         self.iCodeOK:int                        = 0  # used by some interfaces
         self.uFunctionContext:str
 
+        # for codesets
         if 'actionname' in kwargs:
             self.iActionId             = GetActionID(kwargs['actionname'])
             self.dActionPars['string'] = kwargs['actionname']
             self.uActionString         = kwargs['actionname']
+
+        #for codesets
         if 'actionstring' in kwargs:
             self.dActionPars['string'] = kwargs['actionstring']
             self.uActionString         = kwargs['actionstring']
@@ -129,7 +120,7 @@ class cAction:
     def ParseAction(self,*,vSource:Union[str,Dict,Element],oParentWidget:Optional[cWidgetBase]=None) -> None:
         """
         Parses the action parameter in the action
-        :param vSource: The sources for the values, could be a string, a dict or a xml element
+        :param vSource: The sources for the values, could be a string, a dict or an xml element
         :param oParentWidget: The parent widget for the action
         :return: None
         """
@@ -173,14 +164,11 @@ class cAction:
             uInterFace         =  self.dActionPars.get('interface',uInterFace)
 
             if uInterFace:
-                Globals.oInterFaces.dUsedInterfaces[uInterFace]=True
-
-
-            if self.uActionName =="gethomes":
-                i=1
+                if not "$var(" in uInterFace:
+                    Globals.oInterFaces.dUsedInterfaces[uInterFace]=True
 
             self.uRetVar            =  self.dActionPars.get('retvar','')
-            self.bForce             =  self.dActionPars.get('force',False)
+            self.bForce             =  ToBool(self.dActionPars.get('force',False))
         except Exception as e:
             LogError(uMsg='Can\'t parse Action' , oException=e)
 
@@ -196,7 +184,11 @@ class cAction:
         dSplitAction:Dict
         aParameter:List
         uVarName:str
-        aSeps:List[str]=['/','*','+','-','fromwar','trim']
+        dSeps:Dict[str,str] = { '/':'divide',
+                                '*':'multiply',
+                                '+':'increase',
+                                '-':'decrease'}
+
         uSep:str
 
         try:
@@ -213,48 +205,23 @@ class cAction:
                         for i in range(len(dSplitAction['DstPars'])):
                             self.dActionPars[dSplitAction['DstPars'][i]] = aParameter[i]
                     if uString=="modifyvar":
-                        uVarName=self.dActionPars.get('varname')
-                        if uVarName:
-                            for uSep in aSeps:
-                                aParameter=uVarName.split(uSep)
-                                if len(aParameter) >1:
-                                    if uSep=='/':
-                                        self.dActionPars['varname']=aParameter[0]
-                                        self.dActionPars['operator']='divide'
-                                        self.dActionPars['parameter1']=aParameter[1]
-                                        break
-                                    if uSep=='*':
-                                        self.dActionPars['varname']=aParameter[0]
-                                        self.dActionPars['operator']='multiply'
-                                        self.dActionPars['parameter1']=aParameter[1]
-                                        break
-                                    if uSep=="+":
-                                        self.dActionPars['varname']=aParameter[0]
-                                        self.dActionPars['operator']='increase'
-                                        self.dActionPars['parameter1']=aParameter[1]
-                                        aParameter = aParameter[1].split(" ")
-                                        if len(aParameter)>1:
-                                            self.dActionPars['parameter1']=aParameter[0]
-                                            self.dActionPars['parameter2']=aParameter[1]
-                                        break
-                                    if uSep=="-":
-                                        self.dActionPars['varname']=aParameter[0]
-                                        self.dActionPars['operator']='decrease'
-                                        self.dActionPars['parameter1']=aParameter[1]
-                                        aParameter = aParameter[1].split(" ")
-                                        if len(aParameter)>1:
-                                            self.dActionPars['parameter1']=aParameter[0]
-                                            self.dActionPars['parameter2']=aParameter[1]
-                                        break
-                                    if uSep=="fromvar":
-                                        self.dActionPars['varname']=aParameter[0]
-                                        self.dActionPars['operator']='fromvar'
-                                        break
-                                    if uSep=="trim":
-                                        self.dActionPars['varname']=aParameter[0]
-                                        self.dActionPars['operator']='trim'
-                                        break
-
+                        aParameter=uParameter.split(' ')
+                        if len(aParameter)>1:
+                            uVarName = aParameter[0]
+                            self.dActionPars['varname'] = uVarName
+                            self.dActionPars['operator'] = aParameter[1]
+                            if len(aParameter) > 2: self.dActionPars['parameter1'] = aParameter[2]
+                            if len(aParameter) > 3: self.dActionPars['parameter2'] = aParameter[3]
+                            uParameter = uParameter[uParameter.find(aParameter[1])+1:].strip(' ')
+                            if len(self.dActionPars['operator'])>0:
+                                uSep=self.dActionPars['operator'][0]
+                                if uSep in dSeps.keys():
+                                    self.dActionPars['parameter1'] = self.dActionPars['operator'][1:].strip(' ')
+                                    self.dActionPars['operator'] = dSeps[uSep]
+                                    aParameter = uParameter.split(" ")
+                                    if len(aParameter) > 1:
+                                        self.dActionPars['parameter1'] = aParameter[0]
+                                        self.dActionPars['parameter2'] = aParameter[1]
                     self.uActionString = uString
                     self.dActionPars['string'] = uString
         except Exception as e:

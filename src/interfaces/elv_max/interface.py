@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 '''
@@ -44,10 +44,10 @@ from ORCA.vars.Replace              import ReplaceVars
 from ORCA.utils.Path                import cPath
 from ORCA.utils.FileName            import cFileName
 from ORCA.vars.QueryDict            import TypedQueryDict
-from ORCA.utils.TypeConvert         import ToInt
-from ORCA.utils.TypeConvert         import ToFloat
-from ORCA.utils.TypeConvert         import ToDic
-from ORCA.utils.TypeConvert         import ToList
+from ORCA.utils.typeconvert         import ToInt
+from ORCA.utils.typeconvert         import ToFloat
+from ORCA.utils.typeconvert         import ToDic
+from ORCA.utils.typeconvert         import ToList
 from ORCA.vars.Actions              import Var_DelArray
 from ORCA.action.Action import cAction
 from ORCA.actions.ReturnCode        import eReturnCode
@@ -75,8 +75,8 @@ else:
       <description language='English'>Interface control ELV MAX</description>
       <description language='German'>Interface um ALV MAX Geräte zu steuern</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/elv_max</local>
@@ -176,8 +176,8 @@ class cInterface(cBaseInterFace):
         self.oObjectConfig.dDefaultSettings['FNCodeset']['active']                   = 'enabled'
         self.oObjectConfig.dDefaultSettings['TimeToClose']['active']                 = 'enabled'
         self.oObjectConfig.dDefaultSettings['DisableInterFaceOnError']['active']     = 'enabled'
-        self.oObjectConfig.dDefaultSettings['DisconnectInterFaceOnSleep']['active']  = 'enabled'
         self.oObjectConfig.dDefaultSettings['DiscoverSettingButton']['active']       = 'enabled'
+        self.oObjectConfig.dDefaultSettings['RetryCount']['active']                  = 'enabled'
 
     def DeInit(self, **kwargs) -> None:
         super().DeInit(**kwargs)
@@ -200,8 +200,11 @@ class cInterface(cBaseInterFace):
         uCmd:str      = dCmd['method']
         dParams:Dict  = dCmd.get('params',{})
 
-        while iTryCount<self.iMaxTryCount:
+        while iTryCount<oSetting.aIniSettings.iRetryCount:
             iTryCount+=1
+            if iTryCount>1:
+                oSetting.Disconnect()
+
             oSetting.Connect()
             if oSetting.bIsConnected:
                 try:
@@ -312,7 +315,7 @@ class cInterface(cBaseInterFace):
 
         aRet:List        = []
         i:int            = 0
-        uRoom:str        = ReplaceVars(dParams['room'],self.uObjectName+'/'+oSetting.uConfigName)
+        uRoom:str        = oSetting.GetContextVarComplete(dParams['room'])
 
         aTmpDestVar:List = ToList(oAction.uGlobalDestVar)
         for uVarName in aTmpDestVar:
@@ -382,7 +385,7 @@ class cInterface(cBaseInterFace):
 
             uTemperature= dParams.get('temperature')
             if uTemperature is not None:
-                fTemperature = ToFloat(ReplaceVars(uTemperature,self.uObjectName+'/'+oSetting.uConfigName))
+                fTemperature = ToFloat(oSetting.GetContextVarComplete(uVarName=uTemperature))
 
             if oRoom:
                 if uTemperature is not None:
@@ -454,8 +457,8 @@ class cInterface(cBaseInterFace):
 
         oDevice:MaxCube
 
-        uRF_Address:str                         = ReplaceVars(dParams['rf_address'],self.uObjectName+'/'+oSetting.uConfigName)
-        uAttribute:str                          = ReplaceVars(dParams['attributename'],self.uObjectName+'/'+oSetting.uConfigName)
+        uRF_Address:str                         = oSetting.GetContextVarComplete(uVarName=dParams['rf_address'])
+        uAttribute:str                          = oSetting.GetContextVarComplete(uVarName=dParams['attributename'])
 
         try:
             oDevice = oSetting.oDevice.device_by_rf(uRF_Address)

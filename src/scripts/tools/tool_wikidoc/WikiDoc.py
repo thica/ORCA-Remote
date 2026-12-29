@@ -1,33 +1,18 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__                     import annotations
 from typing                         import List
 from typing                         import Dict
 from typing                         import Tuple
+from typing                         import Optional
 
 import  mwclient
 from kivy.logger                    import Logger
 from ORCA.utils.LogError            import LogError
-from ORCA.utils.TypeConvert         import EscapeUnicode
+from ORCA.utils.typeconvert         import EscapeUnicode
 from ORCA.utils.Path                import cPath
 from ORCA.utils.FileName            import cFileName
 from ORCA.utils.Sleep               import fSleep
@@ -119,11 +104,12 @@ class cWikiPage:
 
         oFileName:cFileName = cFileName(uPath) + (self.uPage+'.mediawiki')
         # oFileName.Delete()
-        f = open(str(oFileName), 'w')
+        # newline='\n': always write LF, independent of the OS
+        f = open(str(oFileName), 'w', newline='\n')
 
         # _Header.md currently not working, so add it static
         if self.uWikiApp == 'GITWIKI':
-            f.write('[[https://github.com/thica/ORCA-Remote/blob/master/src/wikidoc/images/orca.png]]\r\n')
+            f.write('[[https://github.com/thica/ORCA-Remote/blob/master/src/wikidoc/images/orca.png]]\n')
 
         for uLine in self.uContent:
             f.write(EscapeUnicode(uLine)+'\n')
@@ -230,10 +216,11 @@ class cWikiDoc:
         """ Collects all Wiki Docs """
         self.CleanUp()
         #self.CollectFile(self.uSourcePath + "/widgets/wikidoc.txt")
-        self.CollectFile(oFile  = cFileName(self.oSourcePath + "widgets") + "Base.py")
+        self.CollectFile(oFile  = cFileName(self.oSourcePath + "widgets/base") + "Base.py")
         self.CollectFiles(oPath = self.oSourcePath + "widgets")
         self.CollectFiles(oPath = self.oSourcePath + "actions")
-        self.CollectFiles(oPath = Globals.oPathCodesets, bSubDirs=True)
+        # codesets contain their wiki doc in the xml files
+        self.CollectFiles(oPath = Globals.oPathCodesets, bSubDirs=True, aExtensions=['.xml'])
         self.CollectFiles(oPath = Globals.oPathInterface, bSubDirs=True)
         self.CollectFiles(oPath = Globals.oPathScripts, bSubDirs=True)
         self.CollectFiles(oPath = Globals.oPathDefinitionRoot, bSubDirs=True)
@@ -309,12 +296,15 @@ class cWikiDoc:
     def CollectFile(self,oFile:cFileName) -> None:
         """ Adds a file to list of sources """
         self.dFileList[str(oFile)]=oFile
-    def CollectFiles(self,oPath, bSubDirs=False):
-        """ adds all files in a folder to the list of sources """
+    def CollectFiles(self,oPath, bSubDirs=False, aExtensions:Optional[List[str]]=None):
+        """ adds all files in a folder to the list of sources (.py, .txt and the given additional extensions) """
+        aAllowed:List[str] = ['.py','.txt']
+        if aExtensions:
+            aAllowed = aAllowed + aExtensions
         aFiles=oPath.GetFileList(bSubDirs=bSubDirs,bFullPath=True)
         for uFile in aFiles:
             oFile=cFileName(uFile)
-            if str(oFile).endswith('.py') or str(oFile).endswith('.txt'):
+            if str(oFile).endswith(tuple(aAllowed)):
                 self.dFileList[str(oFile)]=oFile
 
     def ParseFiles(self) -> None:

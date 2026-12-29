@@ -88,7 +88,7 @@ The following attributes are used to define a pic:
 * device power strip
 * device game console
 * device inetradio
-* device xbmc
+* device kodi
 * device dvbviewer
 * bulb off
 * bulb on
@@ -179,7 +179,7 @@ Below you see an example for a skin definition
     <pic name="device game console" file="$var(SKINPATH)/pics/devices/device game console.png" />
     <pic name="device inetradio" file="$var(SKINPATH)/pics/devices/device inetradio.png" />
 
-    <pic name="device xbmc" file="$var(SKINPATH)/pics/devices/device xbmc.png" />
+    <pic name="device kodi" file="$var(SKINPATH)/pics/devices/device kodi.png" />
     <pic name="device dvbviewer" file="$var(SKINPATH)/pics/devices/device dvbviewer.png" />
     <pic name="bulb off" file="$var(SKINPATH)/pics/devices/bulb off.png" />
     <pic name="bulb on" file="$var(SKINPATH)/pics/devices/bulb on.png" />

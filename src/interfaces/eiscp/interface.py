@@ -2,8 +2,8 @@
 #  Onkyo eiscp
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from __future__                            import annotations
@@ -29,7 +29,7 @@ from typing                                import cast
 from typing                                import TYPE_CHECKING
 from time                                  import sleep
 from threading                             import Thread
-from threading                             import currentThread
+from threading                             import current_thread
 from copy                                  import copy
 
 import select
@@ -44,8 +44,8 @@ from ORCA.interfaces.BaseTrigger           import cBaseTrigger
 from ORCA.vars.Replace                     import ReplaceVars
 from ORCA.vars.Access                      import SetVar
 from ORCA.vars.Actions                     import Var_Int2Hex
-from ORCA.utils.TypeConvert                import ToUnicode
-from ORCA.utils.TypeConvert                import ToBytes
+from ORCA.utils.typeconvert                import ToUnicode
+from ORCA.utils.typeconvert                import ToBytes
 
 from ORCA.utils.wait.StartWait             import StartWait
 from ORCA.utils.FileName                   import cFileName
@@ -61,8 +61,8 @@ from ORCA.Globals import Globals
       <description language='English'>Onkyo EISCP Interface (LAN/IP)</description>
       <description language='German'>Onkyo EISCP Interface (LAN/IP)</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/eiscp</local>
@@ -115,6 +115,9 @@ class cInterface(cBaseInterFace):
             self.aIniSettings.uDISCOVER_EISCP_models        = ''
             self.aIniSettings.uDISCOVER_UPNP_servicetypes   = 'upnp:rootdevice'
             self.aIniSettings.uDISCOVER_UPNP_manufacturer   = 'Onkyo & Pioneer Corporation'
+            self.aIniSettings.bNeedsPause                   = True
+            self.aIniSettings.bNeedsRestore                 = True
+            self.aIniSettings.bNeedsDeInit                  = True
             self.oThread                                    = None
 
         def Connect(self) -> bool:
@@ -149,7 +152,7 @@ class cInterface(cBaseInterFace):
                     self.oThread = None
 
                 if self.oThread is None:
-                    self.oThread = Thread(target = self.Receive,)
+                    self.oThread = Thread(target = self.Receive, daemon=True)
                 self.bStopThreadEvent = False
                 self.oThread.oParent = self
                 self.oThread.start()
@@ -263,9 +266,9 @@ class cInterface(cBaseInterFace):
         def Receive(self):
 
             # Main Listening Thread to receive eiscp messages
-            # self (the settings object) is not reliable passed , to we use it passed from the Thread object
+            # self (the settings object) is not reliably passed , to we use it passed from the Thread object
 
-            oThread = currentThread()
+            oThread = current_thread()
             # noinspection PyUnresolvedReferences
             oParent:cInterFaceSettings = oThread.oParent
             aReadSocket:List
@@ -283,7 +286,7 @@ class cInterface(cBaseInterFace):
                     if oParent.oSocket is not None:
 
                         # on Windows, the timeout does not work, (known error)
-                        # which means the the receiveall will run on error, so we need to skip the error message
+                        # which means the receiveall will run on error, so we need to skip the error message
                         aReadSocket, aWriteSocket, aExceptional = select.select([oParent.oSocket],[],[],0.1)
 
                         if len(aReadSocket) >0 and aReadSocket[0]:
@@ -390,7 +393,7 @@ class cInterface(cBaseInterFace):
                                                 if not uCommand+ ':'+uResponse=="NST:p--":
                                                     oParent.ShowDebug(uMsg=f'Discard message: [{uCommand}]:[{uResponse}]: Looking for [{oParent.uMsg[:3]}]')
 #                               self.uMsg=''
-                                # We do not need to wait for an response anymore
+                                # We do not need to wait for a response anymore
                                 StartWait(0)
                             else:
                                 Logger.warning('Onkyo close request')
@@ -442,8 +445,12 @@ class cInterface(cBaseInterFace):
         self.oObjectConfig.dDefaultSettings['TimeToClose']['active']                 = 'enabled'
         self.oObjectConfig.dDefaultSettings['RetryCount']['active']                  = 'enabled'
         self.oObjectConfig.dDefaultSettings['DisableInterFaceOnError']['active']     = 'enabled'
-        self.oObjectConfig.dDefaultSettings['DisconnectInterFaceOnSleep']['active']  = 'enabled'
+        self.oObjectConfig.dDefaultSettings['NeedsPause']['active']                  = 'enabled'
+        self.oObjectConfig.dDefaultSettings['NeedsRestore']['active']                = 'enabled'
+        self.oObjectConfig.dDefaultSettings['NeedsResume']['active']                 = 'enabled'
         self.oObjectConfig.dDefaultSettings['DiscoverSettingButton']['active']       = 'enabled'
+        self.oObjectConfig.dDefaultSettings['RetryCount']['active']                  = 'enabled'
+
 
         if TYPE_CHECKING:
             from interfaces.eiscp.DeviceSettings import cDeviceSettings
@@ -459,7 +466,10 @@ class cInterface(cBaseInterFace):
             self.dSettings[uSettingName].DeInit()
 
     def GetConfigJSON(self) -> Dict:
-        return {'UnitType': {'active': 'enabled', 'order': 3, 'type': 'numeric', 'title': '$lvar(IFACE_EISCP_1)', 'desc': '$lvar(IFACE_EISCP_2)', 'section': '$var(ObjectConfigSection)','key': 'UnitType', 'default':'1' }}
+        dRet:Dict = super().GetConfigJSON()
+        dAdd:Dict = {'UnitType': {'active': 'enabled', 'order': 3, 'type': 'numeric', 'title': '$lvar(IFACE_EISCP_1)', 'desc': '$lvar(IFACE_EISCP_2)', 'section': '$var(ObjectConfigSection)','key': 'UnitType', 'default':'1' }}
+        dRet.update(dAdd)
+        return dRet
 
     def DoAction(self,oAction:cAction) -> eReturnCode:
         uCmd:str=oAction.dActionPars.get('commandname','')
@@ -495,8 +505,7 @@ class cInterface(cBaseInterFace):
 
             Var_Int2Hex(uVarName = self.uObjectName + '/' + oSetting.uConfigName + 'volumetoset', uFormat = uFormat)
 
-        uMsg             = ReplaceVars(uMsg,self.uObjectName+'/'+oSetting.uConfigName)
-        uMsg             = ReplaceVars(uMsg)
+        uMsg             = oSetting.GetContextVarComplete(uVarName=uMsg)
         oSetting.uMsg    = uMsg
         oSetting.uRetVar = uRetVar
 
@@ -513,12 +522,12 @@ class cInterface(cBaseInterFace):
         #Logger.info ('Interface '+self.uObjectName+': Sending Command: '+uCommand + ' to '+oSetting.sHost+':'+oSetting.sPort)
         while iTryCount<oSetting.aIniSettings.iRetryCount:
             iTryCount+=1
+            if iTryCount>1:
+                oSetting.Disconnect()
             oSetting.Connect()
             if oSetting.bIsConnected:
                 try:
-                    oAction.uGetVar         = ReplaceVars(oAction.uGetVar,self.uObjectName+'/'+oSetting.uConfigName)
-                    oAction.uGetVar         = ReplaceVars(oAction.uGetVar)
-
+                    oAction.uGetVar = oSetting.GetContextVarComplete(uVarName=oAction.uGetVar)
                     self.ShowInfo (uMsg='Sending Command: '+uMsg + ' to '+oSetting.aIniSettings.uHost+':'+oSetting.aIniSettings.uPort,uParConfigName=oSetting.uConfigName)
                     byMsg:bytes = oSetting.CreateEISPHeader(uMsg)
                     if oAction.bWaitForResponse:
@@ -537,7 +546,7 @@ class cInterface(cBaseInterFace):
                     if not uRetVar=='':
                         SetVar(uVarName = uRetVar, oVarValue = 'Error')
             else:
-                if iTryCount==self.iMaxTryCount:
+                if iTryCount==oSetting.aIniSettings.iRetryCount:
                     self.ShowWarning(uMsg='Nothing done,not connected! ->[%s]' % oAction.uActionName, uParConfigName=oSetting.uConfigName)
                 if uRetVar:
                     SetVar(uVarName = uRetVar, oVarValue = '?')

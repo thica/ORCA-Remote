@@ -6,7 +6,7 @@
     <defaultfont></defaultfont>
     <fontsize_button>%h30</fontsize_button>
     <fontsize_text>%h30</fontsize_text>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
     <orientations>landscape,portrait</orientations>
     <definitionvars>{"definition_alias_mediaplayer_template":"Mediaplayer",
                      "definition_alias_appfavorites_template":"App Favorites",
@@ -241,8 +241,8 @@
       <description language='English'>Generic Template for TVs and DVB Receiver</description>
       <description language='German'>Generisches Template für TVs und DVB Receiver</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/mediaplayer_template</local>
@@ -267,9 +267,15 @@
               <type>wizard templates</type>
               <name>KODI Media Center (JSON)</name>
           </dependency>
+        <dependency>
+          <type>interfaces</type>
+          <name>URL-Web</name>
+        </dependency>
+
       </dependencies>
       <skipfiles>
         <file>$var(APPLICATIONPATH)/definitions/mediaplayer_template/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/mediaplayer_template/scriptsettings*</file>
         <file>$var(APPLICATIONPATH)/definitions/mediaplayer_template/atlas*</file>
       </skipfiles>
     </entry>

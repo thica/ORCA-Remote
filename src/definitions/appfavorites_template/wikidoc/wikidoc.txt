@@ -59,19 +59,15 @@ This template defines the following settings:
 The following default vars are defined (which fits to android devices). This may not work on different type of Android devices.
 
 * $dvar(definition_alias_appfavorites_template)_appname[1]   = Kodi
-* $dvar(definition_alias_appfavorites_template)_execname[1]  = org.xbmc.kodi/.Splash
+* $dvar(definition_alias_appfavorites_template)_execname[1]  = [*org.xbmc.kodi*],[*org.xbmc.*],[*.xbmc.*],[*.kodi.*],[*kodi*]
 * $dvar(definition_alias_appfavorites_template)_appname[2]   = Netflix
-* $dvar(definition_alias_appfavorites_template)_execname[2]  = com.netflix.ninja/.MainActivity
-* $dvar(definition_alias_appfavorites_template)_appname[3]   = Hulu Plus
-* $dvar(definition_alias_appfavorites_template)_execname[3]  = com.hulu.plusx.activity.Root
+* $dvar(definition_alias_appfavorites_template)_execname[2]  = [*com.netflix.ninja],[*com.netflix.*],[*.netflix.*],[*netflix*]
+* $dvar(definition_alias_appfavorites_template)_appname[3]   = Zatoo
+* $dvar(definition_alias_appfavorites_template)_execname[3]  = [*com.zattoo.player],[*com.zattoo.*],[*.zattoo.*],[*zattoo*]
 * $dvar(definition_alias_appfavorites_template)_appname[4]   = YouTube TV
-* $dvar(definition_alias_appfavorites_template)_execname[4]  = com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.TvGuideActivity
-* $dvar(definition_alias_appfavorites_template)_appname[5]   = Pandora
-* $dvar(definition_alias_appfavorites_template)_execname[5]  = com.pandora.android/.Main
-* $dvar(definition_alias_appfavorites_template)_appname[6]   = Amazon Prime
-* $dvar(definition_alias_appfavorites_template)_execname[6]  = com.amazon.amazonvideo.livingroom.nvidia/com.amazon.ignition.IgnitionActivity
-* $dvar(definition_alias_appfavorites_template)_appname[7]   = Google Music
-* $dvar(definition_alias_appfavorites_template)_execname[7]  = com.google.android.music/.tutorial.ExternalTutorialLaunchActivity
+* $dvar(definition_alias_appfavorites_template)_execname[4]  = [*com.google.android.youtube.tvmusic],[*youtube.tvmusic*],[*.youtube.*],[*youtube*]
+* $dvar(definition_alias_appfavorites_template)_appname[5]   = Amazon Prime
+* $dvar(definition_alias_appfavorites_template)_execname[5]  = [am start -a android.intent.action.VIEW -n com.amazon.amazonvideo.livingroom/com.amazon.ignition.IgnitionActivity--->android_shield],[*com.amazon.amazonvideo.*],[*.amazon.amazonvideo.*],[*.amazonvideo.*],[*amazonvideo*]
 
 = How to import =
 

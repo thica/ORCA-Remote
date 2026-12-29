@@ -337,12 +337,12 @@
 
 
     <action name="$dvar(definition_alias_fritz_sm_heating)_SetTemperatureToManual_sub" >
-        <action name="Set Var"                 string="setvar TMP=$par(TEMPERATUREVAR)" />
-        <action name="normalize"               string="call $dvar(definition_alias_fritz_sm_heating)_to_temperaturefritz" realtemperature="$par(TEMPERATUREVAR)" dstvar="TMP_TEMPERATURE"/>
-        <action name="Set Var"                 string="setvar TMP_AIN=$var($dvar(definition_alias_fritz_sm_heating)_ain)" />
-        <action name="normalize ain"          string="modifyvar" operator="regex_sub" varname="TMP_AIN" parameter1="\s" parameter2=""/>
-        <action name="Set Temperature Device"    string="sendcommand device_set_temperature_manual"   commandparameter='{"ain":"$var(TMP_AIN)","temperature":"$var(TMP_TEMPERATURE)"}'  interface="$var($dvar(definition_alias_fritz_sm_heating)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_fritz_sm_heating)_CONFIGNAME_MAIN)"  />
-        <action name="Get all Devices/rooms"               string="call $dvar(definition_alias_fritz_sm_heating)_GetAllValues"  />
+        <action name="Set Var"                  string="setvar TMP=$par(TEMPERATUREVAR)" />
+        <action name="normalize"                string="call $dvar(definition_alias_fritz_sm_heating)_to_temperaturefritz" realtemperature="$par(TEMPERATUREVAR)" dstvar="TMP_TEMPERATURE"/>
+        <action name="Set Var"                  string="setvar TMP_AIN=$var($dvar(definition_alias_fritz_sm_heating)_ain)" />
+        <action name="normalize ain"            string="modifyvar" operator="regex_sub" varname="TMP_AIN" parameter1="\s" parameter2=""/>
+        <action name="Set Temperature Device"   string="sendcommand device_set_temperature_manual"   commandparameter='{"ain":"$var(TMP_AIN)","temperature":"$var(TMP_TEMPERATURE)"}'  interface="$var($dvar(definition_alias_fritz_sm_heating)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_fritz_sm_heating)_CONFIGNAME_MAIN)"  />
+        <action name="Get all Devices/rooms"    string="call $dvar(definition_alias_fritz_sm_heating)_GetAllValues"  />
         <action string="call $dvar(definition_alias_fritz_sm_heating)_GetDeviceParameter" device_id="$var(current_device_id)" />
     </action>
 

@@ -1,22 +1,8 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
 from typing                                  import Union
 from typing                                  import Optional
 
@@ -34,7 +20,7 @@ from ORCA.interfaces.InterfaceConfig         import cInterFaceConfig
 from ORCA.interfaces.InterfaceConfigDiscover import cInterFaceConfigDiscover
 from ORCA.utils.FileName                     import cFileName
 from ORCA.utils.Path                         import cPath
-from ORCA.utils.TypeConvert                  import ToDic
+from ORCA.utils.typeconvert                  import ToDic
 from ORCA.vars.Replace                       import ReplaceVars
 from ORCA.vars.Access                        import SetVar
 from ORCA.action.Action import cAction
@@ -53,17 +39,14 @@ class cBaseInterFace(cBaseObject):
         pass
 
     def __init__(self):
-
         super().__init__()
-
         self.oObjectConfig:Optional[cInterFaceConfig]                    = None
         self.oObjectConfigDiscover:Optional[cInterFaceConfigDiscover]    = None
         self.uObjectType:str                                             = 'interface'
-
         self.aDiscoverScriptsBlackList:List[str]                         = []
         self.aDiscoverScriptsWhiteList:List[str]                         = []
         self.oAction:Optional[cAction]                                   = None
-        self.iMaxTryCount:int                                            = 2
+        self.aActions:List[cAction]                                      = []
 
     def Init(self,uObjectName:str,oFnObject:Optional[cFileName]=None) -> None:
         """ Initializes the Interface
@@ -73,7 +56,6 @@ class cBaseInterFace(cBaseObject):
         """
 
         super().Init(uObjectName=uObjectName,oFnObject=oFnObject)
-
         self.oObjectConfig           = cInterFaceConfig(self)
         self.oObjectConfig.Init()
         self.oObjectConfigDiscover   = cInterFaceConfigDiscover(self)
@@ -93,7 +75,7 @@ class cBaseInterFace(cBaseObject):
         aActions:List[cAction]              = Globals.oActions.GetActionList(uActionName = uCmdNameLocal, bNoCopy = False)
 
         if aActions is None:
-            self.ShowError(uMsg='Action not found:'+uCmdName,uParConfigName=uConfigName,uParAdd=oSetting.aIniSettings.uFNCodeset)
+            self.ShowError(uMsg=f'DoAction: Action not found: "{uCmdName}"',uParConfigName=uConfigName,uParAdd=oSetting.aIniSettings.uFNCodeset)
             return eReturnCode.NotFound
 
         for uKey in oAction.dCommandParameter:
@@ -111,7 +93,7 @@ class cBaseInterFace(cBaseObject):
                     dRepeatCmds:Dict[str,Dict]    = ToDic(uCmd)
                     uRepeatCmd:str     = dRepeatCmds['REPEAT']['REPEATCMD']
                     uRepeatVarName:str = dRepeatCmds['REPEAT']['REPEATVAR']
-                    uRepeatVar:str     = ReplaceVars(uRepeatVarName,self.uObjectName+'/'+oSetting.uConfigName)
+                    uRepeatVar:str     = oSetting.GetContextVarComplete(uVarName=uRepeatVarName)
                     if uRepeatVar == '':
                         uRepeatVar = ReplaceVars(uRepeatVarName)
                     iLen:int = len(uRepeatVar)
@@ -161,7 +143,6 @@ class cBaseInterFace(cBaseObject):
         oSetting.SetContextVar(uVarName='codeset_configname', uVarValue=oSetting.uConfigName)
         SetVar(uVarName='codeset_interfacename', oVarValue=self.uObjectName)
         SetVar(uVarName='codeset_configname', oVarValue=oSetting.uConfigName)
-
         return eReturnCode.Success
 
     def AddTrigger(self,oAction:cAction) -> None:
@@ -196,41 +177,6 @@ class cBaseInterFace(cBaseObject):
         oSetting=self.GetSettingObjectForConfigName(uConfigName=uConfigName)
         oSetting.DelTrigger(uTrigger=uTrigger,uActionName=uActionName)
 
-    def OnPause(self,**kwargs) -> None:
-        """
-        entry for the onpause event
-
-        """
-        self.ShowInfo(uMsg='OnPause')
-
-        uSettingName:str
-
-        for uSettingName in self.dSettings:
-            oSetting:cBaseInterFaceSettings = self.dSettings[uSettingName]
-            if oSetting.aIniSettings.bDisconnectInterFaceOnSleep:
-                if oSetting.bIsConnected:
-                    oSetting.bResumeConnection=True
-                    self.dSettings[uSettingName].Disconnect()
-
-    def OnResume(self,**kwargs) -> None:
-        """
-        entry for the onresume event
-
-        """
-        self.ShowInfo(uMsg='OnResume')
-
-        uSettingName:str
-
-        for uSettingName in self.dSettings:
-            oSetting:cBaseInterFaceSettings=self.dSettings[uSettingName]
-            if oSetting.bResumeConnection:
-                oSetting.bResumeConnection=False
-                oSetting.Connect()
-                if oSetting.bIsConnected:
-                    if oSetting.aIniSettings.get('iTimeToClose') is not None:
-                        if oSetting.aIniSettings.iTimeToClose>0:
-                            Clock.unschedule(oSetting.FktDisconnect)
-                            Clock.schedule_once(oSetting.FktDisconnect, oSetting.aIniSettings.iTimeToClose)
 
     def FindCodesetFile(self,uFNCodeset:str) -> Union[cFileName,None]:
         """
@@ -323,3 +269,8 @@ class cBaseInterFace(cBaseObject):
                 elif oSetting.aIniSettings.iTimeToClose!=-1:
                     Clock.unschedule(oSetting.FktDisconnect)
                     Clock.schedule_once(oSetting.FktDisconnect, oSetting.aIniSettings.iTimeToClose)
+
+
+
+
+

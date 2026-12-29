@@ -2,4 +2,8 @@
 <!--$Revision$ -->
 <strings>
   <!--Custom Strings -->
+  <string id="IFACE_ANDROID_ADB_1">Zugriff auf Android-Gerät</string>
+  <string id="IFACE_ANDROID_ADB_2">Den Zugriff von ORCA erlauben? (Debugging zulassen/Von diesem Computer immer zulassen)</string>
+  <string id="IFACE_ANDROID_ADB_3">Pause nach Abbruch</string>
+  <string id="IFACE_ANDROID_ADB_4">Zeit (in Sekunden), in der das Interface keine Befehle sendet, wenn die Zugriffsanfrage am Gerät abgebrochen wurde</string>
 </strings>

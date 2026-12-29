@@ -1,24 +1,10 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
 import                              logging
+import                              json
 from typing                         import List
 from typing                         import Dict
 from typing                         import Union
@@ -50,10 +36,9 @@ from ORCA.utils.XML                 import LoadXMLFile
 from ORCA.vars.Replace              import ReplaceVars
 from ORCA.vars.Access               import SetDefVar
 from ORCA.vars.Access               import SetVar
-from ORCA.utils.TypeConvert         import ToDic
-from ORCA.utils.TypeConvert         import UnEscapeUnicode
-from ORCA.utils.TypeConvert         import EscapeUnicode
-from ORCA.utils.TypeConvert         import ToOrderedDic
+from ORCA.utils.typeconvert         import ToDic
+from ORCA.utils.typeconvert         import UnEscapeUnicode
+from ORCA.utils.typeconvert         import EscapeUnicode
 from ORCA.utils.XML                 import LoadXMLString
 from ORCA.utils.Cookies import GetCookieValue
 from ORCA.definition.DefinitionVars import cDefinitionVars
@@ -293,7 +278,7 @@ class cDefinitions(OrderedDict): # [str,cDefinition]
             oRef = oET_Root.find('def_parameter')
             # And merge / Replace the existing Vars
             oDefinition.oDefinitionVars.clear()
-            oDefinition.oDefinitionVars.update(ToOrderedDic(GetXMLTextValue(oXMLNode=oRef,uTag='definitionvars',bMandatory=False,vDefault='{}')))
+            oDefinition.oDefinitionVars.update(ToDic(GetXMLTextValue(oXMLNode=oRef,uTag='definitionvars',bMandatory=False,vDefault='{}')))
 
             if len(oDefinitionVarsFromParent)>0:
                 for uVarName in oDefinition.oDefinitionVars:
@@ -305,6 +290,11 @@ class cDefinitions(OrderedDict): # [str,cDefinition]
                     if not uVarName in oDefinition.oDefinitionVars:
                         oDefinition.oDefinitionVars[uVarName]=oDefinition.oDefinitionVarsFromParent[uVarName]
                         dAdditionalDefVars[uVarName]=oDefinition.oDefinitionVarsFromParent[uVarName]
+
+            # definition vars are always strings, even if a definition writes values without quotes (eg {"volume":50})
+            for uKey in oDefinition.oDefinitionVars:
+                if not isinstance(oDefinition.oDefinitionVars[uKey], str):
+                    oDefinition.oDefinitionVars[uKey] = json.dumps(oDefinition.oDefinitionVars[uKey])
 
             for uKey in oDefinition.oDefinitionVars:
                 uVar:str=oDefinition.oDefinitionVars[uKey]

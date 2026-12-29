@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<elements>
+  <element name="Anchor Pos Select" type="ANCHOR" >
+    <elements>
+      <element name="Background"     type="PICTURE"    picturenormal="background boxes" />
+      <element name='Anchor KNOB' type='ANCHOR'  posy='bottom'  height='of:width:self'>
+        <elements>
+          <element name="Amp Back" type="PICTURE" picturenormal="knob back" />
+          <element name="Knob Position"       type="KNOB" posx="%50" posy="%50"  width="%86"  height="of:width:self" picturenormal="knob" action="Set Position By Widget $dvar(definition_alias_velux)" destvar="$dvar(definition_alias_velux)_set_position" mindatavalue="0" maxdatavalue="100" leftboundaryangle="-135" rightboundaryangle="+135"  roundpos="0" discardmoves="1" />
+          <element name="Pos Knob Textvalue"  type="TEXTFIELD" posx="center" posy="middle"    width="%80"  height="%30" caption="$var($dvar(definition_alias_velux)_set_text_position)" fontsize='%h50' vtextalign='middle' htextalign='center' />
+          <element name='Button Pos Up'       type='BUTTON'    posx='left'  posy='top'    width="%17"  height='of:width:self'   picturenormal='transparentpic' picturepressed="button round pressed" action='Send_Pos_Up_$dvar(definition_alias_velux)'     fontsize='%h30'  iconfontsize='%h50' caption='icon:osd_up'     />
+          <element name='Button Pos Down'     type='BUTTON'    posx='right' posy='top'    width="%17"  height='of:width:self'   picturenormal='transparentpic' picturepressed="button round pressed" action='Send_Pos_Down_$dvar(definition_alias_velux)'   fontsize='%h30'  iconfontsize='%h50' caption='icon:osd_down'  />
+          <element name='Button Fav Left'     type='BUTTON'    posx='left'  posy='bottom' width="%17"  height='of:width:self'   picturenormal='transparentpic' picturepressed="button round pressed" action='Set Position1 By Widget $dvar(definition_alias_velux)' actionlongtap="noaction" fontsize='%h50' caption='$var($dvar(definition_alias_velux)_fav_position1)'  />
+          <element name='Button Fav Right'    type='BUTTON'    posx='right' posy='bottom' width="%17"  height='of:width:self'   picturenormal='transparentpic' picturepressed="button round pressed" action='Set Position2 By Widget $dvar(definition_alias_velux)' actionlongtap="noaction" fontsize='%h50' caption='$var($dvar(definition_alias_velux)_fav_position2)'  />
+        </elements>
+      </element>
+
+    </elements>
+  </element>
+</elements>

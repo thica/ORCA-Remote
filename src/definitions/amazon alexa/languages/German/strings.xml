@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<strings>
+  <!--Custom Strings -->
+    <string id="alexa_10000">Demo für Amazon Alexa: Zeigt alle Textbefehle der Alexa-Schnittstelle und einen Player für das Echo-Gerät. Ein Druck auf einen Befehl sendet ihn an das Echo-Gerät. Der Player zeigt, was gerade läuft, und steuert die Wiedergabe und die Lautstärke. Im Eingabefeld unter der Liste kann man einen beliebigen Textbefehl eingeben, Enter sendet ihn (an ein anderes Gerät mit 'Gerätename|Text'). Zuerst mit 'Anmelden' beim Amazon-Konto anmelden. Die Befehle und das Gerät stellt man in den Einstellungen der Schnittstelle ein.</string>
+    <string id="alexa_10100">Alexa Textbefehle</string>
+    <string id="alexa_10101">Anmelden</string>
+    <string id="alexa_10102">Lautstärke</string>
+    <string id="alexa_10103">Freier Textbefehl (Enter sendet)</string>
+
+    <!-- player states, the id ends with the state of the interface -->
+    <string id="alexa_state_PLAYING">Wiedergabe</string>
+    <string id="alexa_state_PAUSED">Pausiert</string>
+    <string id="alexa_state_BUFFERING">Lädt</string>
+    <string id="alexa_state_IDLE">Keine Wiedergabe</string>
+
+    <string id="alexa_10200">Amazon Alexa</string>
+    <string id="alexa_10240">Navigations Leiste</string>
+    <string id="alexa_10241">Wähle den Typ der Navigations Leiste</string>
+</strings>

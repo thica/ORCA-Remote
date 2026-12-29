@@ -1,0 +1,6 @@
+# Line endings: LF for all text files, CRLF only for Windows scripts
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.iss text eol=crlf

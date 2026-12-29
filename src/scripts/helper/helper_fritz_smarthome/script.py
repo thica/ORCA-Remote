@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 
@@ -32,7 +32,7 @@ import hashlib
 from ORCA.scripts.BaseScript                import cBaseScript
 from ORCA.vars.Replace                      import ReplaceVars
 from ORCA.vars.Access                       import SetVar
-from ORCA.utils.TypeConvert                 import ToInt
+from ORCA.utils.typeconvert                 import ToInt
 from ORCA.utils.FileName                    import cFileName
 
 from ORCA.Globals import Globals
@@ -47,8 +47,8 @@ from ORCA.Globals import Globals
       <description language='English'>Fritz Smarthome Helper Script</description>
       <description language='German'>Fritz Smarthome Hilfs - Skript</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>
@@ -125,6 +125,7 @@ class cScript(cBaseScript):
 
     def RunScript(self, *args, **kwargs) -> Union[Dict,None]:
         """ Main Entry point, parses the cmd_type and calls the relevant functions """
+        super().RunScript(*args, **kwargs)
         uCmdType:str
         try:
             if 'cmd_type' in kwargs:

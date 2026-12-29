@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <strings>
-     <string id="SCRIPT_TOOLS_CREATETVLOGOS_1">Create TV Logos</string>
-     <string id="SCRIPT_TOOLS_CREATETVLOGOS_2">Loads TV from the Internet and coverts them for ORCA</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_1">Create TV Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_2">Loads TV-Picons from the Internet and coverts them for ORCA</string>
      <string id="SCRIPT_TOOLS_CREATETVLOGOS_3">Create</string>
-     <string id="SCRIPT_TOOLS_CREATETVLOGOS_4">TV-Logos</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_4">TV-Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_10">Picons Filter</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_11">Select Sources/Sats to use (or All)</string>
+
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_101">Download Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_102">Load SAT Index File</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_103">Load GITHUB Content</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_104">Download Piconfile</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_105">Extract Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_106">Sort Picons to destination</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_107">Deleting old Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_108">Counting downloaded icons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_109">Deleting temporary Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_110">Load satellites.xml</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_111">Cannot download SAT Index from Github</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_112">Cannot download Picon File from Github</string>
+
   </strings>
 

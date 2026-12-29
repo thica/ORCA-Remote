@@ -1,29 +1,14 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing import Union
 
-from ORCA.utils.TypeConvert import ToUnicode
-from ORCA.utils.TypeConvert import ToFloat
-from ORCA.utils.TypeConvert import ToInt
+from ORCA.utils.typeconvert import ToUnicode
+from ORCA.utils.typeconvert import ToFloat
+from ORCA.utils.typeconvert import ToInt
+from ORCA.utils.typeconvert import ToBool
 from ORCA.utils.Path        import cPath
 from kivy.config            import ConfigParser
 
@@ -34,7 +19,7 @@ __all__ = ['Config_GetDefault_Bool',
            'Config_GetDefault_Path']
 
 def Config_GetDefault_Bool(*,oConfig: ConfigParser, uSection: str, uOption: str, uDefaultValue: str) ->bool:
-    return Config_GetDefault_Str(oConfig=oConfig,uSection=uSection,uOption=uOption, vDefaultValue=uDefaultValue) == '1'
+    return ToBool(Config_GetDefault_Str(oConfig=oConfig,uSection=uSection,uOption=uOption, vDefaultValue=uDefaultValue))
 
 def Config_GetDefault_Float(*,oConfig: ConfigParser, uSection: str, uOption: str, uDefaultValue: str) ->float:
     return ToFloat(Config_GetDefault_Str(oConfig=oConfig,uSection=uSection,uOption=uOption, vDefaultValue=uDefaultValue))
@@ -52,7 +37,7 @@ def Config_GetDefault_Str(*,oConfig: ConfigParser , uSection: str, uOption: str,
     :param oConfig: The configparser object
     :param uSection: The name of the section
     :param uOption: The name of the option
-    :param vDefaultValue: The default value
+    :param vDefaultValue: The default value. If None and the option does not exist, an empty string is returned and nothing is written to the config
     :return: The value of an ini setting or the default value
     """
     uDefaultValue:str = ''
@@ -61,14 +46,14 @@ def Config_GetDefault_Str(*,oConfig: ConfigParser , uSection: str, uOption: str,
         oConfig.add_section(uSection)
     if not oConfig.has_option(uSection, uOption):
         if vDefaultValue is not None:
-            if type(vDefaultValue)==bool:
+            if isinstance(vDefaultValue, bool):
                 if vDefaultValue:
-                    uDefaultValue: str='1'
+                    uDefaultValue = '1'
                 else:
-                    uDefaultValue: str = '0'
+                    uDefaultValue = '0'
             else:
                 uDefaultValue = vDefaultValue
             oConfig.set(uSection, uOption, uDefaultValue)
-        return uDefaultValue
+        return ToUnicode(uDefaultValue)
     uRetVal: str = ToUnicode(oConfig.get(uSection, uOption))
     return uRetVal

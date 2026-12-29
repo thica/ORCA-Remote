@@ -34,6 +34,11 @@ var/
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
+# These spec files are written by hand and required for the ORCA builds
+!custombuildscripts/android/ORCA/buildozer_ORCA.spec
+!custombuildscripts/android/SHOWCASE/buildozer_SHOWCASE.spec
+!custombuildscripts/debian/ORCA/debian.spec
+!custombuildscripts/windows/ORCA/windows.spec
 
 # Installer logs
 pip-log.txt
@@ -61,3 +66,23 @@ docs/_build/
 
 # PyBuilder
 target/
+
+# ORCA temp folder (cookies, downloads, repository manager output)
+src/tmp/
+
+# TV logos are generated, do not commit
+src/resources/tvlogos/
+src/resources/tvlogos-src/
+src/resources/srp.index.txt
+
+# Own adb key pair of the android_adb interface (private key!), created at runtime
+src/globalsettings/interfaces/android_adb/adbkey*
+
+# Amazon account of the amazon_alexa interface (refresh token: private!), created at runtime
+src/globalsettings/interfaces/amazon_alexa/alexa_account.json
+
+# Module of the velux_kix300 interface: loaded from https://github.com/thica/veluxtinyapi
+src/interfaces/velux_kix300/veluxtinyapi
+
+# Script settings of a definition, created at runtime
+src/definitions/*/scriptsettings/

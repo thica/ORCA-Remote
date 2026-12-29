@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<orca>
+  <repositorymanager>
+    <entry>
+      <name>LG TV Models WebOS Lan</name>
+      <description language='English'>LG WebOs TV models LAN Control (for mediaplayer template)</description>
+      <description language='German'>LG WebOs TV Modell LAN Kontrolle (Für Mediaplayer Template)</description>
+      <author>Carsten Thielepape</author>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
+      <sources>
+        <source>
+          <local>$var(APPLICATIONPATH)/wizard templates/mediaplayer wizard/LG TV webos Net</local>
+          <sourcefile>$var(REPOSITORYWWWPATH)/wizard templates/LG TV webos Net.zip</sourcefile>
+          <targetpath>wizard templates/mediaplayer wizard</targetpath>
+        </source>
+      </sources>
+      <dependencies>
+        <dependency>
+          <type>codesets</type>
+          <name>LG WEBOS (WEBSOCKET)</name>
+        </dependency>
+        <dependency>
+          <type>interfaces</type>
+          <name>Wake-On-LAN</name>
+        </dependency>
+        <dependency>
+          <type>definitions</type>
+          <name>Mediaplayer Wizard</name>
+        </dependency>
+        <dependency>
+          <type>others</type>
+          <name>TV Logo Pack Dark Transparent Background (ORCA)</name>
+        </dependency>
+        <dependency>
+            <type>scripts</type>
+            <name>TV Logos Helper Script</name>
+        </dependency>
+        <dependency>
+            <type>scripts</type>
+            <name>LG WebOS Helper Script</name>
+        </dependency>
+
+      </dependencies>
+    </entry>
+  </repositorymanager>
+</orca>

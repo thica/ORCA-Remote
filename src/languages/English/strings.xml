@@ -8,8 +8,8 @@
       <description language='English'>English language strings</description>
       <description language='German'>Englische Zeichenketten</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/languages/English</local>
@@ -104,7 +104,7 @@
   <string id="417">Register Fonts</string>
   <string id="418">Initialize interface settings</string>
   <string id="419">No ORCA files found</string>
-  <string id="420">Found new ORCA installation</string>
+  <string id="420">ORCA needs to load components</string>
   <string id="421">ORCA needs do download central components (skins,fonts,languages, etc). This can take up to 20 MB of files. Would you like to to continue?</string>
   <string id="422">New ORCA version found</string>
   <string id="423">Register keyhandler scripts</string>
@@ -336,17 +336,36 @@
   <string id="753">Update All</string>
   <string id="754">Discover Script</string>
   <string id="755">Discover Script to use for discover</string>
+  <string id="756">The following items could not be updated, their sources are not available. They keep the installed version, you can update them later in the settings:</string>
+  <string id="759">The ORCA files could not be updated. ORCA will be closed, please try again later. Details are in the log file.</string>
   <string id="760">Re-discover devices</string>
   <string id="761">Re-discover devives used in this definition</string>
   <string id="800">sec</string>
   <string id="801">min</string>
   <string id="802">hour</string>
 
-  <string id="804">Persistence (mobile devices only)</string>
+  <string id="804">Persistence/Pause (mobile devices only)</string>
   <string id="805">On sleep</string>
   <string id="806">Save persistence on sleep</string>
   <string id="807">On page start</string>
   <string id="808">Save persistence on page start</string>
+  <string id="809">Manage On Pause</string>
+  <string id="810">Manages system On Pause Events </string>
+  <string id="811">Sleep time</string>
+  <string id="812">Max seconds for wake up</string>
+
+  <string id="813">On Pause</string>
+  <string id="814">Will on OnPause sent to the configuration</string>
+  <string id="815">On Resume</string>
+  <string id="816">Will on OnResume sent to the configuration</string>
+  <string id="817">On Restore</string>
+  <string id="818">Will on OnRestore sent to the configuration</string>
+  <string id="819">Details On Resume</string>
+  <string id="820">Show Details on OnPause/OnResume</string>
+  <string id="821">DeInit</string>
+  <string id="822">Is a DeInit Message required</string>
+
+  <string id="830">Analysing...</string>
 
     <!--Button Strings -->
   <string id="1000">Power</string>
@@ -487,6 +506,9 @@
   <string id="3019">PC</string>
   <string id="3020">Camcorder</string>
   <string id="3021">Internet Radio</string>
+  <string id="3022">Apps</string>
+
+
 
   <!--Input Strings -->
   <string id="3100">iPod</string>
@@ -585,7 +607,16 @@
   <string id="5043">Grant Access</string>
   <string id="5044">Do you really want to delete this setting?</string>
   <string id="5045"> Discover Processes running</string>
-
+  <string id="5046">Configure Settings</string>
+  <string id="5047">Configure Interface-Settings</string>
+  <string id="5050">Sleeping</string>
+  <string id="5051">Switching On</string>
+  <string id="5052">Switching Off</string>
+  <string id="5053">Setting Volume</string>
+  <string id="5054">Pausing</string>
+  <string id="5055">Resuming</string>
+  <string id="5056">Restore</string>
+  <string id="5057">Stopping</string>
 
   <!--Generic Interfaces Config Strings for multi interface use-->
   <string id="6000">Codeset</string>
@@ -608,7 +639,7 @@
   <string id="6017">Discover Pretty Name</string>
   <string id="6018">For Autodiscover: Pretty device name to look for (or leave blank)</string>
   <string id="6019">Timeout</string>
-  <string id="6020">Timeout for network commands</string>
+  <string id="6020">Timeout for network commands (sending something)</string>
   <string id="6021">Discovered IP</string>
   <string id="6022">For Autodiscover: The last discovered IP</string>
   <string id="6023">Discover Service Types IP</string>
@@ -632,4 +663,6 @@
   <string id="6041">Retry count</string>
   <string id="6042">Numbers of retries in case of failure</string>
   <string id="6043">MAC-Address of the device</string>
+  <string id="6044">Response Timeout</string>
+  <string id="6045">Timeout if an interface is waiting for an response of a device</string>
 </strings>

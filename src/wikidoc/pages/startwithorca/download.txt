@@ -3,6 +3,6 @@ WikiDoc:Doc
 WikiDoc:Context:StartWithOrca
 WikiDoc:Page:Download
 WikiDoc:TOCTitle:4=Download
-Pleaser refer to the download section [http://www.orca-remote.org/?page_id=29 Downloads] to find the package for target system.
+Please refer to the [https://github.com/thica/ORCA-Remote/releases/latest latest release on GitHub] to find the package for your target system (Android, Linux, Windows).
 WikiDoc:End
 '''

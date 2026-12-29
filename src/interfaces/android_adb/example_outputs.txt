@@ -257,7 +257,7 @@ adb shell 'am start $(cmd package resolve-activity --brief com.google.android.ca
 
  adb shell 'pm list packages -f
 
-Shiel:
+Shield:
 
 package:/system/priv-app/shield_platform_analyzer/shield_platform_analyzer.apk=com.nvidia.SHIELD.Platform.Analyzer
 package:/system/priv-app/CtsShimPrivPrebuilt/CtsShimPrivPrebuilt.apk=com.android.cts.priv.ctsshim

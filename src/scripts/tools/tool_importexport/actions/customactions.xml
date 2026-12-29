@@ -1,16 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ORCA>
  <actions>
+
+   <action name="Fkt Import_Export">
+    <action name="show hourglass" string="showpage Page_Wait" effect="no" />
+    <action name="Export" string="call Fkt Export" condition="$var(ORCA_IE_DIRECTION)==EXPORT" />
+    <action name="Import" string="call Fkt Import" condition="$var(ORCA_IE_DIRECTION)==IMPORT" />
+  </action>
+
   <action name="Fkt Export">
+    <action name="Set String for Wait Popup"  string="setvar WAITMESSAGE=$lvar(5014) (Export)" />
     <action name="show hourglass" string="showpage Page_Wait" effect="no" />
     <action name="Export" string="sendnotification" notification="STARTSCRIPTIMPORTEXPORT-DOEXPORT"  />
     <action name="Close Export Window" string="showpage Page_Settings" />
   </action>
 
  <action name="Fkt Import">
+     <action name="Set String for Wait Popup"  string="setvar WAITMESSAGE=$lvar(5014) (Import)" />
      <action name="show hourglass" string="showpage Page_Wait" effect="no" />
      <action name="Import" string="sendnotification" notification="STARTSCRIPTIMPORTEXPORT-DOIMPORT"  />
-     <action name="Close Export Window" string="showpage Page_Settings" />
+     <action name="Close Import Window" string="showpage Page_Settings" />
  </action>
 
   <action name="ToggleCheckbox_EXPORT_CHANGE_LOCATION">

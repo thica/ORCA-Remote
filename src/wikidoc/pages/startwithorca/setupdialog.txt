@@ -188,7 +188,7 @@ delayedpageinitinterval = 2
 startrepeatdelay = 0.8
 contrepeatdelay = 0.05
 checkfornetwork = 0
-checknetworkaddress = http://173.194.70.100</nowiki>
+checknetworkaddress = auto</nowiki>
 
 Normally, there is no need to adjust the ini file manually, as you can set all the values using the settings dialog
 

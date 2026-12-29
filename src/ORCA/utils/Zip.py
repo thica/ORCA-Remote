@@ -1,23 +1,7 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing import Union
 from typing import List
@@ -34,9 +18,11 @@ from zipfile                import is_zipfile
 from kivy.logger            import Logger
 
 from ORCA.utils.FileName    import cFileName
+from ORCA.utils.Filesystem  import IsArchiveNameSafe
+from ORCA.utils.Filesystem  import IsInsideFolder
 from ORCA.utils.LogError    import LogError
 from ORCA.utils.Path        import cPath
-from ORCA.utils.TypeConvert import ToUnicode
+from ORCA.utils.typeconvert import ToUnicode
 
 __all__ = ['cZipFile','cZipPath']
 
@@ -63,16 +49,17 @@ class cZipFile(cFileName):
         """
 
         try:
-            oZipFile:ZipFile = ZipFile(str(oZipDest), 'w', ZIP_DEFLATED)
-            if uRemovePath == '':
-                oZipFile.write(str(self))
-            else:
-                uArc:str = str(self)[len(uRemovePath):]
-                oZipFile.write(str(self), uArc)
-            oZipFile.close()
+            with ZipFile(str(oZipDest), 'w', ZIP_DEFLATED) as oZipFile:
+                if uRemovePath == '':
+                    oZipFile.write(str(self))
+                else:
+                    uArc:str = str(self)[len(uRemovePath):]
+                    oZipFile.write(str(self), uArc)
             return True
         except Exception as e:
             Logger.critical(f'Zip: Fatal Error Zipping File: {ToUnicode(e)}')
+            # do not leave an incomplete zip file
+            oZipDest.Delete()
             return False
 
     def Unzip(self, oPath:cPath) -> bool:
@@ -84,48 +71,52 @@ class cZipFile(cFileName):
         :return: True if successful
         """
 
-        oZip:Union[ZipFile,None]=None
         uEach:str
+        uEachNorm:str
         uRoot:str
         uName:str
-        oFn:cFileName
-        # oFn:cPath
+        uFn:str
+        oFn:Union[cFileName,None] = None
+        oFolder:cPath
 
         try:
 
             Logger.debug(f'Extracting file [{self}] to path [{oPath}]')
 
-            oZip = ZipFile(str(self), 'r')
-            if not oPath.IsDir():
-                oPath.Create()
-            for uEach in oZip.namelist():
-                # each=ToUnicode(each)
+            with ZipFile(str(self), 'r') as oZip:
+                if not oPath.IsDir():
+                    oPath.Create()
+                for uEach in oZip.namelist():
+                    oFn = None
+                    # zip names always use slashes, but some tools store backslashes
+                    uEachNorm = uEach.replace('\\', '/')
 
-                Logger.debug(f'Extracting {ToUnicode(basename(uEach))}  ...')
-                # Check to see if the item was written to the zip file with an
-                # archive name that includes a parent directory. If it does, create
-                # the parent folder in the output workspace and then write the file,
-                # otherwise, just write the file to the workspace.
-                #
-                if not uEach.endswith('/'):
-                    uRoot, uName = split(uEach)
-                    oFolder = cPath(oPath) + uRoot
-                    if not oFolder.IsDir():
-                        oFolder.Create()
-                    oFn = cFileName(oFolder) + uName
-                    uFn = str(oFn)
-                    Logger.debug(f'... Writing to {uFn}')
-                    oFile = open(uFn, 'wb')
-                    oFile.write(oZip.read(uEach))
-                    oFile.close()
-            oZip.close()
+                    Logger.debug(f'Extracting {ToUnicode(basename(uEachNorm))}  ...')
+                    # Check to see if the item was written to the zip file with an
+                    # archive name that includes a parent directory. If it does, create
+                    # the parent folder in the output workspace and then write the file,
+                    # otherwise, just write the file to the workspace.
+                    #
+                    if not uEachNorm.endswith('/'):
+                        uRoot, uName = split(uEachNorm)
+                        oFolder = cPath(oPath) + uRoot
+                        uFn = str(cFileName(oFolder) + uName)
+                        # never write outside of the target folder (eg names with '../' or absolute names in a manipulated zip)
+                        if not IsArchiveNameSafe(uName=uEachNorm) or not IsInsideFolder(uFolder=str(oPath), uFile=uFn):
+                            Logger.warning(f'Unzip: Skipping file outside of the target folder: [{uEach}] in [{self}]')
+                            continue
+                        if not oFolder.IsDir():
+                            oFolder.Create()
+                        oFn = cFileName(oFolder) + uName
+                        Logger.debug(f'... Writing to {uFn}')
+                        with open(uFn, 'wb') as oFile:
+                            oFile.write(oZip.read(uEach))
             return True
         except Exception as e:
             LogError(uMsg='Unzip: Fatal Error unzipping file',oException=e)
-            try:
-                oZip.close()
-            except Exception:
-                pass
+            # do not leave an incomplete file
+            if oFn is not None:
+                oFn.Delete()
             return False
 
 
@@ -142,50 +133,49 @@ class cZipPath(cPath):
         """
 
         uRoot:str
-        aDirs:List[str]
-        aFiles:List[str]
 
         try:
             Logger.debug(f'Zipping path [{self}] to file [{oFnZipDest}] , removing path [{uRemovePath}]')
-            oZipFile:ZipFile = ZipFile(str(oFnZipDest), 'w')
-            for uRoot, uDirs, uFiles in walk(str(self)):
-                for uFile in uFiles:
-                    uFile      = join(uRoot, uFile)
-                    uFile2:str = ''
-                    if uRemovePath != '':
-                        uFile2 = uFile[len(uRemovePath) + 1:]
+            # no compression by purpose: zipping with compression is very slow on Android
+            with ZipFile(str(oFnZipDest), 'w') as oZipFile:
+                for uRoot, uDirs, uFiles in walk(str(self)):
+                    for uFile in uFiles:
+                        uFile      = join(uRoot, uFile)
+                        uFile2:str = ''
+                        if uRemovePath != '':
+                            uFile2 = uFile[len(uRemovePath) + 1:]
 
-                    bSkip:bool = False
-                    if (uFile in aSkipFiles) or (uFile2 in aSkipFiles):
-                        bSkip = True
-                    for uSkipFile in aSkipFiles:
-                        if uSkipFile.endswith('*'):
-                            uSkipFile = uSkipFile[:-1]
-                            if uFile.startswith(uSkipFile):
-                                bSkip = True
-                                break
-                        if uSkipFile.startswith('*'):
-                            if uFile.endswith(uSkipFile[1:]):
-                                bSkip = True
-                                break
+                        bSkip:bool = False
+                        if (uFile in aSkipFiles) or (uFile2 in aSkipFiles):
+                            bSkip = True
+                        for uSkipFile in aSkipFiles:
+                            if uSkipFile.endswith('*'):
+                                uSkipFile = uSkipFile[:-1]
+                                if uFile.startswith(uSkipFile):
+                                    bSkip = True
+                                    break
+                            if uSkipFile.startswith('*'):
+                                if uFile.endswith(uSkipFile[1:]):
+                                    bSkip = True
+                                    break
+                            if not bSkip:
+                                if fnmatch(uFile, uSkipFile):
+                                    bSkip = True
+                                    break
+
                         if not bSkip:
-                            if fnmatch(uFile, uSkipFile):
-                                bSkip = True
-                                break
-
-                    if not bSkip:
-                        if uRemovePath == '':
-                            if not uFile in aSkipFiles:
+                            if uRemovePath == '':
                                 oZipFile.write(uFile)
+                            else:
+                                uArc:str = uFile[len(uRemovePath):]
+                                oZipFile.write(uFile, uArc)
                         else:
-                            uArc:str = uFile[len(uRemovePath):]
-                            oZipFile.write(uFile, uArc)
-                    else:
-                        Logger.debug(f'Skip Zipping File [{uFile}]')
+                            Logger.debug(f'Skip Zipping File [{uFile}]')
 
-            oZipFile.close()
             return True
         except Exception as e:
             uMsg = 'Zip: Fatal Error Zipping Directory:' + ToUnicode(e)
             Logger.critical(uMsg)
+            # do not leave an incomplete zip file
+            oFnZipDest.Delete()
             return False

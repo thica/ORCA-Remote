@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<orca>
+  <def_parameter>
+    <maxx>19200</maxx>
+    <maxy>11280</maxy>
+    <defaultfont></defaultfont>
+    <fontsize_button>%h30</fontsize_button>
+    <fontsize_text>%h30</fontsize_text>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
+    <installationhint></installationhint>
+    <orientations>landscape,portrait</orientations>
+    <definitionvars>{"definition_alias_velux":"VELUX"}</definitionvars>
+  </def_parameter>
+
+  <startskip condition="$dvar(definition_alias_velux_IMPORTPAGES)=0"/>
+    <pages xmlns:xi="http://www.w3.org/2001/XInclude">
+      <xi:include href="$var(DEFINITIONPATH)/page_*" parse="xml"></xi:include>
+      <xi:include href="$var(DEFINITIONPATHSKINELEMENTS)/pages/landscape_largesize/page_*" parse="xml" condition="$var(SCREEN)==SCREEN_LL"></xi:include>
+      <xi:include href="$var(DEFINITIONPATHSKINELEMENTS)/pages/landscape_largesize/page_*" parse="xml" condition="$var(SCREEN)==SCREEN_LL"></xi:include>
+      <xi:include href="$var(DEFINITIONPATHSKINELEMENTS)/pages/portrait_largesize/page_*" parse="xml" condition="$var(SCREEN)==SCREEN_PL"></xi:include>
+      <xi:include href="$var(DEFINITIONPATHSKINELEMENTS)/pages/portrait_largesize/page_*" parse="xml" condition="$var(SCREEN)==SCREEN_PL"></xi:include>
+      <xi:include href="$var(STANDARDPAGESPATH)/page_*" parse="xml" condition="$var(ORCASTANDARDPAGESINCLUDED)!=1"></xi:include>
+    </pages>
+  <stopskip/>
+
+
+  <settings>
+    <!-- Interfaces -->
+    <setting title="$lvar(561)" type='section' />
+    <setting title="$lvar(700)"  desc="$lvar(701)" var="$dvar(definition_alias_velux)_INTERFACE_MAIN"     type="scrolloptions"    default="velux_kix300" options='$var(INTERFACENAMES)'/>
+    <setting title="$lvar(702)"  desc="$lvar(703)" var="$dvar(definition_alias_velux)_CONFIGNAME_MAIN"    type="string"           default="DEVICE_$dvar(definition_alias_velux)" />
+
+    <setting title="$lvar(velux_10200)"   type='title' />
+    <setting title="$lvar(velux_10202)" desc="$lvar(velux_10203)"    var="$dvar(definition_alias_velux)_fav_position1" type="numericslider" default="0" min="0" max="100" roundpos="0"/>
+    <setting title="$lvar(velux_10204)" desc="$lvar(velux_10205)"    var="$dvar(definition_alias_velux)_fav_position2" type="numericslider" default="100" min="0" max="100" roundpos="0"/>
+
+    <setting title="$lvar(velux_10240)" desc="$lvar(velux_10241)"    var="$dvar(definition_alias_velux)_NAVIGATIONBAR"   type="string"   default="$var(STANDARDELEMENTSPATH)/block_topline.xml" />
+    <setting title="$lvar(velux_10242)" desc="$lvar(velux_10243)"    var="$dvar(definition_alias_velux)_DEVICEPICTURE"   type='string'   default='$var(DEFINITIONPATH[velux])/pics/logo.png'  />
+
+  </settings>
+  <repositorymanager>
+    <entry>
+      <name>VELUX</name>
+      <description language='English'>Velux shutter control</description>
+      <description language='German'>Velux Rollo Steuerung</description>
+      <author>Carsten Thielepape</author>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
+      <sources>
+        <source>
+          <local>$var(APPLICATIONPATH)/definitions/velux</local>
+          <sourcefile>$var(REPOSITORYWWWPATH)/definitions/velux.zip</sourcefile>
+          <targetpath>definitions</targetpath>
+        </source>
+      </sources>
+      <dependencies>
+        <dependency>
+          <type>codesets</type>
+          <name>VELUX KIX300</name>
+        </dependency>
+      </dependencies>
+      <skipfiles>
+        <file>$var(APPLICATIONPATH)/definitions/velux/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/velux/scriptsettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/velux/atlas*</file>
+      </skipfiles>
+    </entry>
+  </repositorymanager>
+</orca>

@@ -1,24 +1,7 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 '''
 
@@ -96,9 +79,9 @@ from kivy.lang import Builder
 from kivy.utils import platform as core_platform
 from kivy.clock import Clock
 from kivy.uix.widget import Widget
-from ORCA.utils.Platform import OS_GetDrives
-from ORCA.utils.Platform import OS_GetPlaces
-from ORCA.utils.Platform import OS_GetSystemUserPath
+from ORCA.utils.platform import OS_GetDrives
+from ORCA.utils.platform import OS_GetPlaces
+from ORCA.utils.platform import OS_GetSystemUserPath
 
 
 __all__ = ('FileBrowser', )

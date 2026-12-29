@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from __future__                             import annotations
@@ -26,21 +26,12 @@ from typing                                 import Dict
 
 from ORCA.interfaces.BaseInterface          import cBaseInterFace
 from ORCA.interfaces.BaseInterfaceSettings  import cBaseInterFaceSettings
-from ORCA.utils.TypeConvert                 import ToInt
+from ORCA.utils.typeconvert                 import ToInt
 from ORCA.vars.Access                       import SetVar
-from ORCA.vars.Replace                      import ReplaceVars
-from ORCA.action.Action import cAction
+from ORCA.action.Action                     import cAction
 from ORCA.utils.FileName                    import cFileName
 from ORCA.actions.ReturnCode                import eReturnCode
 from ORCA.utils.Telnet                      import cTelnet
-
-
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    pass
-else:
-    from typing import TypeVar
-    cBaseTrigger = TypeVar('cBaseTrigger')
 
 '''
 <root>
@@ -50,8 +41,8 @@ else:
       <description language='English'>Interface to send telnet commands (new)</description>
       <description language='German'>Interface um Telnet Kommandos zu senden (neu)</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/telnet2</local>
@@ -120,6 +111,9 @@ class cInterface(cBaseInterFace):
             if not super().Disconnect():
                 return False
             return True
+        def OnRestore(self,  bForce:bool=False) -> None:
+            self.oTelnet = None
+            self.bIsConnected=False
 
     def __init__(self):
         cInterFaceSettings = self.cInterFaceSettings
@@ -141,8 +135,11 @@ class cInterface(cBaseInterFace):
         self.oObjectConfig.dDefaultSettings['TimeOut']['active']                     = 'enabled'
         self.oObjectConfig.dDefaultSettings['TimeToClose']['active']                 = 'enabled'
         self.oObjectConfig.dDefaultSettings['DisableInterFaceOnError']['active']     = 'enabled'
-        self.oObjectConfig.dDefaultSettings['DisconnectInterFaceOnSleep']['active']  = 'enabled'
         self.oObjectConfig.dDefaultSettings['DiscoverSettingButton']['active']       = 'enabled'
+        self.oObjectConfig.dDefaultSettings['NeedsPause']['active']                  = 'enabled'
+        self.oObjectConfig.dDefaultSettings['NeedsRestore']['active']                = 'enabled'
+        self.oObjectConfig.dDefaultSettings['NeedsResume']['active']                 = 'enabled'
+
 
     def DeInit(self, **kwargs) -> None:
         super().DeInit(**kwargs)
@@ -157,7 +154,7 @@ class cInterface(cBaseInterFace):
 
     def SendCommand(self,oAction:cAction,oSetting:cInterFaceSettings,uRetVar:str,bNoLogOut:bool=False) -> eReturnCode:
         super().SendCommand(oAction=oAction,oSetting=oSetting,uRetVar=uRetVar,bNoLogOut=bNoLogOut)
-        eRet:eReturnCode  = eReturnCode.Error
+        eRet:eReturnCode
         uMsg:str
         byMsg:bytes
 
@@ -165,11 +162,7 @@ class cInterface(cBaseInterFace):
             oAction.uGlobalDestVar=uRetVar
 
         oSetting.uRetVar=uRetVar
-
-        uMsg=oAction.uCmd
-        uMsg=ReplaceVars(uMsg,self.uObjectName+'/'+oSetting.uConfigName)
-        uMsg=ReplaceVars(uMsg)
-
+        uMsg = oSetting.GetContextVarComplete(uVarName=oAction.uCmd)
         oSetting.Connect()
 
         self.ShowInfo(uMsg=f'Setting Credentials: User:"{oSetting.aIniSettings.uUser}" Password: "{oSetting.aIniSettings.uPassword}"', uParConfigName=oSetting.uConfigName)

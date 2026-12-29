@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <repositorymanager>
+    <entry>
+      <name>TV Logo Pack Dark Transparent Background (ORCA)</name>
+      <description language='English'>TV Logos Dark on transparent background (50 MB!)</description>
+      <description language='German'>TV Logos Dunkel auf transparentem Hintergrund  (50 MB!)</description>
+      <author>Carsten Thielepape</author>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
+      <skip>0</skip>
+      <sources>
+        <source>
+          <local>$var(RESOURCEPATH)/tvlogos/dark.on.transparent</local>
+          <sourcefile>$var(REPOSITORYWWWPATH)/others/tvlogos_dark.on.transparent.zip</sourcefile>
+          <targetpath>resources/tvlogos</targetpath>
+        </source>
+      </sources>
+    </entry>
+  </repositorymanager>
+</root>

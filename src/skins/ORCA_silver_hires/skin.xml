@@ -54,6 +54,22 @@
     <pic name="activity video streaming" file="$var(SKINPATH)/pics/activities/activity-videostreaming.png"/>
     <pic name="bulb off" file="$var(SKINPATH)/pics/devices/bulb off.png"/>
     <pic name="bulb on" file="$var(SKINPATH)/pics/devices/bulb on.png"/>
+    <pic name="icon_service_alexa_transparent" file="$var(SKINPATH)/pics/services/icon_amazonalexa_transparent.png"/>
+    <pic name="icon_service_netflix_transparent" file="$var(SKINPATH)/pics/services/icon_netflix_transparent.png"/>
+    <pic name="icon_service_primevideo_transparent" file="$var(SKINPATH)/pics/services/icon_amazonvideo_transparent.png"/>
+    <pic name="icon_service_primemusic_transparent" file="$var(SKINPATH)/pics/services/icon_amazonmusic_transparent.png"/>
+    <pic name="icon_service_disneyplus_transparent" file="$var(SKINPATH)/pics/services/icon_disneyplus_transparent.png"/>
+    <pic name="icon_service_appletv_transparent"    file="$var(SKINPATH)/pics/services/icon_appletv_transparent.png"/>
+
+    <pic name="icon_service_alexa_blue" file="$var(SKINPATH)/pics/services/icon_amazonalexa_blue.png"/>
+    <pic name="icon_service_netflix_black" file="$var(SKINPATH)/pics/services/icon_netflix_black.png"/>
+    <pic name="icon_service_primevideo_blue" file="$var(SKINPATH)/pics/services/icon_amazonvideo_blue.png"/>
+    <pic name="icon_service_primemusic_blue" file="$var(SKINPATH)/pics/services/icon_amazonmusic_blue.png"/>
+    <pic name="icon_service_disneyplus_blue" file="$var(SKINPATH)/pics/services/icon_disneyplus_blue.png"/>
+    <pic name="icon_service_appletv_black" file="$var(SKINPATH)/pics/services/icon_appletv_black.png"/>
+
+    <pic name="icon_service_cloudstreaming_transparent" file="$var(SKINPATH)/pics/services/icon_cloud-streaming.png"/>
+
   </pics>
   <attributes>
     <attribute name="color font button" att="$var(black)"/>
@@ -94,8 +110,8 @@
       <description language='English'>ORCA Standard Skin, High Resolution, Silver Elements</description>
       <description language='German'>ORCA Standard Skin, Hohe Auflösung, Silberne Elemente</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/skins/ORCA_silver_hires</local>

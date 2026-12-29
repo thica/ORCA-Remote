@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes  xmlns:xi="http://www.w3.org/2001/XInclude">
+
+     <action name="FKT SwitchOn $dvar(definition_alias_mediaplayer_template)">
+        <!-- Original wakeup will be called first by default, so we just add the second stuff-->
+        <!-- disabled as it slows down power on if we use WOL -->
+        <action1 name="Call Web PowerOn (even if fails)" string="sendcommand power_on"  interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)" condition="$var(POWERSTATUS_$dvar(definition_alias_mediaplayer_template))==OFF"   />
+    </action>
+
+    <action name="FKT SwitchOn $dvar(definition_alias_mediaplayer_template) Force">
+        <!-- Original wakeup will be called first by default, so we just add the second stuff-->
+        <!-- disabled as it slows down power on if we use WOL -->
+        <action1 name="Call Web PowerOn (even if fails)" string="sendcommand power_on"  interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)"  configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)"/>
+    </action>
+
+    <action name="FKT WaitForReady_$dvar(definition_alias_mediaplayer_template)">
+      <action name="if we need to detect channels" string="if $var($dvar(definition_alias_tvfavorites_template)_tvlogo[1][1])==discover" />
+          <action name="Load Bouquet" string="call $dvar(definition_alias_mediaplayer_template)_updatebouquet" condition="$var(DEVICEISONLINE)!=FALSE"/>
+          <action1 name="Return to last page" string="call gotolastpage" />
+      <action name="endif (we want to wait)" string="endif" />"
+    </action>
+
+    <action name="$dvar(definition_alias_mediaplayer_template)_updatebouquet" >
+          <action name="Set String for Wait Popup"  string="setvar WAITMESSAGE=$lvar(5014) (LGTV Update Bouqet)" />
+          <action name="show hourglass" string="showpage Page_Wait" effect="no" />
+          <action name="Load Settings from Enigma by sending something (LG)" string="sendcommand getvolume" retvar="dummy" interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)"  />
+          <action name='Assign the channels from LG TV (2)' string="runscript"  scriptname="helper_lgwebos" commandparameter='{"cmd_type":"assign_channels","interface":"$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)","configname":"$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)","definitionalias":"$dvar(definition_alias_tvfavorites_template)","force":"0","logopackfoldername":"$var($dvar(definition_alias_tvfavorites_template)_logopackfoldername)"}' />
+          <action name="Return to last page" string="call gotolastpage" />
+          <action name="Load TV Pictures" string="call $dvar(definition_alias_tvfavorites_template)_switchbouquet" BOUQUETNUM="$var($dvar(definition_alias_tvfavorites_template)_bouquet)" />
+          <action name="Check if widget exists on current page" string="getwidgetattribute" widgetname="DropDown_Bouquets" attributename="exists" retvar="TMPWIDGETEXISTS" />
+          <action name="update the bouquet drop down" string="updatewidget DropDown_Bouquets" condition="$var(TMPWIDGETEXISTS)=1" />
+    </action>
+
+      <action name="$dvar(definition_alias_mediaplayer_template)_updatebouquet_force" >
+          <action name="Set String for Wait Popup"  string="setvar WAITMESSAGE=$lvar(5014) (LGTV Update Bouqet2)" />
+          <action name="show hourglass" string="showpage Page_Wait" effect="no" />
+          <action name="Load Settings from Enigma by sending something (LG TV)" string="sendcommand getvolume" retvar="dummy" interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)"  />
+          <action name='Assign the channels from LG TV (3)' string="runscript"  scriptname="helper_lgwebos" commandparameter='{"cmd_type":"assign_channels","interface":"$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)","configname":"$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)","definitionalias":"$dvar(definition_alias_tvfavorites_template)","force":"1","logopackfoldername":"$var($dvar(definition_alias_tvfavorites_template)_logopackfoldername)"}' />
+          <action name="Return to last page" string="call gotolastpage" />
+          <action name="Load TV Pictures" string="call $dvar(definition_alias_tvfavorites_template)_switchbouquet" BOUQUETNUM="$var($dvar(definition_alias_tvfavorites_template)_bouquet)" />
+          <action name="Check if widget exists on current page" string="getwidgetattribute" widgetname="DropDown_Bouquets" attributename="exists" retvar="TMPWIDGETEXISTS" />
+          <action name="update the bouquet drop down" string="updatewidget DropDown_Bouquets" condition="$var(TMPWIDGETEXISTS)=1" />
+          <action name="update all widgets to reach the logos as well"  string="updatewidget" widgetname="*@*"/>
+    </action>
+
+
+      <action name="Set SetupTrigger $dvar(definition_alias_mediaplayer_template)">
+      <!-- The a trigger to reload the bouquet if the reload button is pressed in the definition setings -->
+       <action name="If we pressed the button in the definition settings" string="addvarlink" varname="$dvar(definition_alias_mediaplayer_template)_reloadbouquet" linktype="call" actionname="$dvar(definition_alias_mediaplayer_template)_updatebouquet_force" />
+    </action>
+
+    <action name="Set Trigger $dvar(definition_alias_mediaplayer_template)">
+        <action name="Add Trigger on Volume changed" string="addtrigger" triggername ="OnVolumeChanged" actionname="trigger_on_$dvar(definition_alias_mediaplayer_template)volume" getvar="codesetcode:On_Volume_Changed" interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_VOLUME)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_VOLUME)" />
+    </action>
+
+    <action name="Delete Trigger $dvar(definition_alias_mediaplayer_template)">
+        <action name="Delete Trigger on Volume changed" string="deletetrigger" triggername ="OnVolumeChanged" actionname="trigger_on_$dvar(definition_alias_mediaplayer_template)volume"  />
+    </action>
+
+    <action name="trigger_on_$dvar(definition_alias_mediaplayer_template)volume">
+        <!-- even if we got passed the new main volume, it is easier to ask kodi for the cureent volume using the default functions -->
+        <action name="Get Volume" string="call FKT GetVolume_$dvar(definition_alias_mediaplayer_template)" />
+    </action>
+
+
+
+</includes>

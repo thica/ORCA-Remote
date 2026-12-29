@@ -42,7 +42,7 @@ def DumpVars(uFilter:str='') -> None:
         if isinstance(ORCA.vars.Globals.dUserVars[uVarIdx], str):
             uTmp = ORCA.vars.Globals.dUserVars[uVarIdx]
         if uFilter == '':
-            Logger.debug('DumpVar: Var:' + uVarIdx + '=' + uTmp)
+            Logger.debug(f'DumpVar: Var:{uVarIdx}={uTmp}')
         else:
             if uFilter in uVarIdx:
-                Logger.debug('DumpVar: Var:' + uVarIdx + '=' + uTmp)
+                Logger.debug(f'DumpVar: Var:{uVarIdx}={uTmp}')

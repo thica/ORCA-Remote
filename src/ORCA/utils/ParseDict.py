@@ -1,29 +1,15 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
 from typing import List
 from typing import Dict
 from typing import Union
 
-from ORCA.utils.Wildcard     import MatchWildCard
-from ORCA.utils.TypeConvert import ToUnicode
+from ORCA.utils.Wildcard        import MatchWildCard
+from ORCA.utils.typeconvert     import ToUnicode
+from ORCA.utils.LogError        import LogError
 
 __all__ = ['ParseDictKeyTree',
            'ParseDictAny',
@@ -79,31 +65,38 @@ def ParseDictKeyTree(*,vObj:Union[List,Dict], aKeys:List) -> List:
     # noinspection PyShadowingNames
     def Extract(vObj:Union[List,Dict], aResult:List, aKeys:List,iLevel:int):
         """Recursively search for values of key in JSON tree."""
-        uSearchKey:str = aKeys[iLevel]
-        iLevel += 1
-        uFoundKey:str
-        vValue:Union[List,Dict,str]
-        uResult:str
+        try:
+            if iLevel>=len(aKeys):
+                aResult.append(ToUnicode(vObj))
+                return aResult
 
-        if isinstance(vObj, dict):
-            for uFoundKey, vValue in vObj.items():
-                if MatchWildCard(uValue=uFoundKey,uMatchWithWildCard=uSearchKey):
-                    if isinstance(vValue, dict):
-                        Extract(vValue, aResult, aKeys,iLevel)
-                    elif isinstance(vValue,list) and len(vValue) > 0 and isinstance(vValue[0], (dict,list)):
-                        Extract(vValue, aResult, aKeys,iLevel)
-                    elif isinstance(vValue,list):
-                        for uResult in vValue:
-                            aResult.append(uResult)
-                    else:
-                        aResult.append(vValue)
-        elif isinstance(vObj, list):
-            for vItem in vObj:
-                iOrgLevel =  iLevel
-                Extract(vItem, aResult, aKeys, iLevel-1)
-                iLevel = iOrgLevel
-        return aResult
+            uSearchKey:str = aKeys[iLevel]
+            iLevel += 1
+            uFoundKey:str
+            vValue:Union[List,Dict,str]
+            uResult:str
 
+            if isinstance(vObj, dict):
+                for uFoundKey, vValue in vObj.items():
+                    if MatchWildCard(uValue=uFoundKey,uMatchWithWildCard=uSearchKey):
+                        if isinstance(vValue, dict):
+                            Extract(vValue, aResult, aKeys,iLevel)
+                        elif isinstance(vValue,list) and len(vValue) > 0 and isinstance(vValue[0], (dict,list)):
+                            Extract(vValue, aResult, aKeys,iLevel)
+                        elif isinstance(vValue,list):
+                            for uResult in vValue:
+                                aResult.append(uResult)
+                        else:
+                            aResult.append(vValue)
+            elif isinstance(vObj, list):
+                for vItem in vObj:
+                    iOrgLevel =  iLevel
+                    Extract(vItem, aResult, aKeys, iLevel-1)
+                    iLevel = iOrgLevel
+            return aResult
+        except Exception as e:
+            LogError(uMsg='Parser Error: Extract',oException=e)
+            return []
     return Extract(vObj, aResult, aKeys,iLevel)
 
 def ParseDictAny(*,vObj:Union[List,Dict], uSearchKey:str, bSingleValue:bool=False) -> Union[List,str]:

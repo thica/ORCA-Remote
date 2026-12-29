@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from __future__ import annotations
@@ -30,8 +30,8 @@ sys.path.append(str(Globals.oScripts.dScriptPathList['tool_irdbitach']))
 from ORCA.scripts.Scripts                   import cScriptSettingPlugin
 from ORCA.scripts.BaseScriptSettings        import cBaseScriptSettings
 from ORCA.scripttemplates.Template_Tools    import cToolsTemplate
-from ORCA.Parameter                         import cParameter
-from ORCA.Parameter                         import cParserAction
+from ORCA.utils.Parameter import cParameter
+from ORCA.utils.Parameter import cParserAction
 from ORCA.vars.Helpers                      import GetEnvVar
 # noinspection PyUnresolvedReferences
 from IRDB                                   import ShowITachIRDB
@@ -44,8 +44,8 @@ from IRDB                                   import ShowITachIRDB
       <description language='English'>Tool get IR Codes from the iTach Database</description>
       <description language='German'>Tool IR Codes von der iTach Datenbank zu beziehen</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>

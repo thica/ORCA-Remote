@@ -20,6 +20,7 @@
 
     <action name="FKT WaitForReady_$dvar(definition_alias_mediaplayer_template)">
       <action name="if we need to detect channels" string="if $var($dvar(definition_alias_tvfavorites_template)_tvlogo[1][1])==discover" />
+          <action name="Set String for Wait Popup"  string="setvar WAITMESSAGE=$lvar(5014) (Enigma Load Bouqet)" />
           <action name="show hourglass" string="showpage Page_Wait" effect="no" />
           <action name="Load Bouquet" string="call $dvar(definition_alias_mediaplayer_template)_updatebouquet" condition="$var(DEVICEISONLINE)!=FALSE"/>
           <action name="Return to last page" string="call gotolastpage" />
@@ -27,6 +28,7 @@
     </action>
 
     <action name="$dvar(definition_alias_mediaplayer_template)_updatebouquet" >
+          <action name="Set String for Wait Popup"  string="setvar WAITMESSAGE=$lvar(5014) (Enigma Update Bouqet)" />
           <action name="show hourglass" string="showpage Page_Wait" effect="no" />
           <action name="Load Settings from Enigma by sending something (Enigma)" string="sendcommand getvolume" retvar="dummy" interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)"  />
           <action name='Assign the channels from enigma' string="runscript"  scriptname="helper_enigma" commandparameter='{"cmd_type":"assign_channels","interface":"$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)","configname":"$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)","definitionalias":"$dvar(definition_alias_tvfavorites_template)","force":"0","logopackfoldername":"$var($dvar(definition_alias_tvfavorites_template)_logopackfoldername)"}' />
@@ -37,6 +39,7 @@
     </action>
 
       <action name="$dvar(definition_alias_mediaplayer_template)_updatebouquet_force" >
+          <action name="Set String for Wait Popup"  string="setvar WAITMESSAGE=$lvar(5014) (Enigma Load Bouqet2)" />
           <action name="show hourglass" string="showpage Page_Wait" effect="no" />
           <action name="Load Settings from Enigma by sending something (Enigma)" string="sendcommand getvolume" retvar="dummy" interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)"  />
           <action name='Assign the channels from enigma' string="runscript"  scriptname="helper_enigma" commandparameter='{"cmd_type":"assign_channels","interface":"$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)","configname":"$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)","definitionalias":"$dvar(definition_alias_tvfavorites_template)","force":"1","logopackfoldername":"$var($dvar(definition_alias_tvfavorites_template)_logopackfoldername)"}' />
@@ -49,7 +52,7 @@
 
 
       <action name="Set SetupTrigger $dvar(definition_alias_mediaplayer_template)">
-      <!-- The a trigger to reload the bouquet if the reload button is pressed in the definition setings -->
+      <!-- The trigger to reload the bouquet if the reload button is pressed in the definition setings -->
        <action name="If we pressed the button in the definition settings" string="addvarlink" varname="$dvar(definition_alias_mediaplayer_template)_reloadbouquet" linktype="call" actionname="$dvar(definition_alias_mediaplayer_template)_updatebouquet_force" />
     </action>
 

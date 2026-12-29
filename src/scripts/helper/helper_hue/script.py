@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from typing                                 import Dict
@@ -29,8 +29,8 @@ from ORCA.utils.FileName                    import cFileName
 
 from ORCA.utils.LogError                    import LogError
 from ORCA.utils.LogError                    import LogErrorSmall
-from ORCA.utils.TypeConvert                 import ToFloat
-from ORCA.utils.TypeConvert                 import ToDic
+from ORCA.utils.typeconvert                 import ToFloat
+from ORCA.utils.typeconvert                 import ToDic
 from ORCA.vars.Replace                      import ReplaceVars
 
 from ORCA.ui.ShowErrorPopUp                 import ShowErrorPopUp
@@ -47,8 +47,8 @@ from ORCA.Globals import Globals
       <description language='English'>HUE Helper Script</description>
       <description language='German'>HUE Hilfs - Skript</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/scripts/helper/helper_hue</local>
@@ -131,6 +131,7 @@ class cScript(cBaseScript):
 
     def RunScript(self, *args, **kwargs) -> Union[Dict,None]:
         """ Main Entry point, parses the cmd_type and calls the relevant functions """
+        super().RunScript(*args, **kwargs)
         try:
             if 'cmd_type' in kwargs:
                 uCmdType = kwargs['cmd_type']

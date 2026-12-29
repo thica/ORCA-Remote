@@ -1,23 +1,10 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
+from __future__    import annotations
+from typing        import TYPE_CHECKING
 from typing import List
 from typing import Dict
 from typing import Union
@@ -25,13 +12,8 @@ from typing import Callable
 from typing import Tuple
 from typing import Any
 from typing import Optional
-
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.definition.Definition import cDefinition
-else:
-    from typing import TypeVar
-    cDefinition = TypeVar('cDefinition')
 
 import logging
 from copy                            import copy
@@ -55,12 +37,12 @@ from ORCA.utils.CachedFile           import CachedFile
 from ORCA.utils.CheckCondition       import CheckCondition
 from ORCA.utils.GetSetDefinitionName import GetSetDefinitionName
 from ORCA.utils.LogError             import LogError
-from ORCA.utils.TypeConvert          import ToBool
-from ORCA.utils.TypeConvert          import ToDic
-from ORCA.utils.TypeConvert          import ToFloat
-from ORCA.utils.TypeConvert          import ToInt
-from ORCA.utils.TypeConvert          import ToUnicode
-from ORCA.utils.TypeConvert          import EscapeUnicode
+from ORCA.utils.typeconvert          import ToBool
+from ORCA.utils.typeconvert          import ToDic
+from ORCA.utils.typeconvert          import ToFloat
+from ORCA.utils.typeconvert          import ToInt
+from ORCA.utils.typeconvert          import ToUnicode
+from ORCA.utils.typeconvert          import EscapeUnicode
 from ORCA.vars.Replace               import ReplaceDefVars
 from ORCA.vars.Replace               import ReplaceVars
 from ORCA.utils.FileName             import cFileName

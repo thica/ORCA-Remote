@@ -12,7 +12,7 @@
     </appstartaction>
   </appstartactions>
   <actions>
-      <action name="StopApp" string="stopapp" />
+      <action name="StopApp" string="stopapp" Context="FallBack)"/>
       <action name="Fkt_LoadRepository">
           <action name="Update Splash"     string="showsplashtext"  maintext="$lvar(416)"/>
           <action name="Load repository"                            string="loadrepositorycontent"     />

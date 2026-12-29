@@ -9,7 +9,7 @@
   </pagestartaction>
 
   <pagestartaction name="definitionstart">
-    <action name="set hint to add" string="setvar" varname="TEMPLATETHINT" varvalue="$lvar(enigma2_10000)" />
+    <action name="set hint to add" string="setvar" varname="TEMPLATETHINT" varvalue="$lvar(enigma2_10000)" debugpars="nopars"/>
     <action name="Add Template Installationshint" string="call FKT_AddTemplateInstallationsHint $dvar(definition_alias_mediaplayer_wizard)" />
     <action name="handle setting changes" string="call Set SetupTrigger $dvar(definition_alias_mediaplayer_template)" />
     <action name="on first start" string="if $var(STARTCOUNT)==1"/>"

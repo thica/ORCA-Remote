@@ -81,10 +81,10 @@
       <action name="if" string="if $var(DEVICEISONLINE)==FALSE" />"
         <action name="Set Command to Poweron Device"  string="setvar DEVICEPOWERONCMD=" />
         <action name="Set Command to Check If on"     string="setvar DEVICECHECKIFONCMD=$dvar(definition_alias_philips_hue) Check if PhilipsHue Paired" />
-        <action name="Set Pause between poll"         string="setvar DEVICEWAITTIME=500" />
+        <action name="Set Pause between poll"         string="setvar DEVICEWAITTIME=1000" />
         <action name="Set String for Wait Popup"      string="setvar WAITFORMESSAGE=Press Pair Button on HUE Bridge" />
         <action name="Set Return Page"                string="setvar PAGEWAITRETURN=$var(DEFINITIONSTARTPAGE)" />
-        <action name="Wait until Online"              string="call Fkt WaitForDeviceReady" condition="$var(DEVICEISONLINE)==FALSE" />"
+        <action name="Wait until Online"              string="call app_WaitForDeviceReady" condition="$var(DEVICEISONLINE)==FALSE" />"
       <action name="endif" string="endif" />"
   </action>
 

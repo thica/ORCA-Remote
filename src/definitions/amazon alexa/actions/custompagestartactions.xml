@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+  <pagestartaction name="appstart">
+    <!-- the list of commands is built on page start: the empty array avoids a missing var warning, when the page is created -->
+    <action name="Init the list of commands" string="setvar $dvar(definition_alias_alexa)_commands[]=" />
+    <!-- player status: set by the interface command getplayerstatus (in the background), the widgets are updated by var links -->
+    <action name="" string="setvar ALEXA_PLAYER_STATE=IDLE" />
+    <action name="" string="setvar ALEXA_PLAYER_TITLE=" />
+    <action name="" string="setvar ALEXA_PLAYER_ARTIST=" />
+    <action name="" string="setvar ALEXA_PLAYER_ALBUM=" />
+    <action name="" string="setvar ALEXA_PLAYER_VOLUME=0" />
+    <action name="Update state"         string="addvarlink" varname="ALEXA_PLAYER_STATE"  linktype="widget" widgetname="Text Player State@Page_Device_$dvar(definition_alias_alexa)" />
+    <action name="Update title"         string="addvarlink" varname="ALEXA_PLAYER_TITLE"  linktype="widget" widgetname="Text Player Title@Page_Device_$dvar(definition_alias_alexa)" />
+    <action name="Update artist"        string="addvarlink" varname="ALEXA_PLAYER_ARTIST" linktype="widget" widgetname="Text Player Artist@Page_Device_$dvar(definition_alias_alexa)" />
+    <action name="Update album"         string="addvarlink" varname="ALEXA_PLAYER_ALBUM"  linktype="widget" widgetname="Text Player Album@Page_Device_$dvar(definition_alias_alexa)" />
+    <action name="Update volume slider" string="addvarlink" varname="ALEXA_PLAYER_VOLUME" linktype="widget" widgetname="Slider Volume@Page_Device_$dvar(definition_alias_alexa)" />
+    <action name="Update volume value"  string="addvarlink" varname="ALEXA_PLAYER_VOLUME" linktype="widget" widgetname="Text Volume Value@Page_Device_$dvar(definition_alias_alexa)" />
+  </pagestartaction>
+
+  <pagestartaction name="definitionstart">
+    <action name="Add Navigation Bar" string="call Add NavigationBar $dvar(definition_alias_alexa)" />
+    <action name="" string="setvar DEFINITIONSTARTPAGE=Page_Device_$dvar(definition_alias_alexa)" />
+  </pagestartaction>
+
+  <pagestartaction name="Page_Device_$dvar(definition_alias_alexa)">
+    <action name="" string="call PageStart Page_Device_$dvar(definition_alias_alexa)" />
+  </pagestartaction>
+
+  <pagestopaction name="Page_Device_$dvar(definition_alias_alexa)">
+    <action name="" string="call PageStop Page_Device_$dvar(definition_alias_alexa)" />
+  </pagestopaction>
+
+</includes>

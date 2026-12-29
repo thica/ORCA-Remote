@@ -54,7 +54,7 @@ This definition has the following capabilities
 * small / portrait
 |-
 |Interfaces
-|wakeonlan and telnet
+|wakeonlan and telnet2
 |}</div>
 
 = Definitionvars =

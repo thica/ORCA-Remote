@@ -1,21 +1,5 @@
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing import List
 from typing import Tuple
@@ -32,9 +16,9 @@ from ORCA.vars.Access       import GetVar
 from ORCA.vars.Replace      import ReplaceVars
 from ORCA.vars.Helpers      import Round, Find_nth_Character
 from ORCA.utils.LogError    import LogError
-from ORCA.utils.TypeConvert import ToFloat
-from ORCA.utils.TypeConvert import ToUnicode
-from ORCA.utils.TypeConvert import ToInt
+from ORCA.utils.typeconvert import ToFloat
+from ORCA.utils.typeconvert import ToUnicode
+from ORCA.utils.typeconvert import ToInt
 from ORCA.utils.FileName    import cFileName
 
 import ORCA.vars.Globals
@@ -70,6 +54,14 @@ __all__ = ['Var_Concatenate',
            'Var_UpperCase',
           ]
 
+dToggle: dict = {'0': '1',
+                 '1': '0',
+                 '': '1',
+                 'true': 'false',
+                 'false': 'true',
+                 'on': 'off',
+                 'off': 'on'}
+
 def Var_Invert(uVarName:str) -> str:
     """
     Inverts a given variable value.
@@ -77,7 +69,7 @@ def Var_Invert(uVarName:str) -> str:
     [0|1]
     [false:true] [False:True] [FALSE:TRUE]
     [off:on][Off:On][OFF:ON]
-    The changed variable value will be return and stored in the user vars (Triggers raised if set)
+    The changed variable value will be returned and stored in the user vars (Triggers raised if set)
 
     :param str uVarName: The variable name for the action, from where the value is pulled
     :return: The changed variable value
@@ -86,29 +78,20 @@ def Var_Invert(uVarName:str) -> str:
     uValue:str = GetVar(uVarName=uVarName)
     uValueOrg:str = uValue
 
-    match uValue:
-        case None:          pass
-        case '0'|'':        uValue = '1'
-        case '1':           uValue = '0'
-        case 'false':       uValue = 'true'
-        case 'true':        uValue = 'false'
-        case 'False':       uValue = 'True'
-        case 'True':        uValue = 'False'
-        case 'FALSE':       uValue = 'TRUE'
-        case 'TRUE':        uValue = 'FALSE'
-        case 'OFF':         uValue = 'ON'
-        case 'ON':          uValue = 'OFF'
-        case 'off':         uValue = 'on'
-        case 'on':          uValue = 'off'
-        case 'Off':         uValue = 'On'
-        case 'On' :         uValue = 'Off'
-        case _:             pass
+    if uValue is not None:
+        uResult:str = dToggle.get(uValue.lower())
+        if uResult is not None:
+            if uValue.isupper():            # TRUE, OFF
+                uValue = uResult.upper()
+            elif uValue[:1].isupper():      # True, Off
+                uValue = uResult.capitalize()
+            else:                           # true, off, 0, 1
+                uValue = uResult
+        # else: unknown value, keep uValue unchanged
 
     Logger.debug(f'Var_Invert: [{uValueOrg}] returned [{uValue}] (stored in {uVarName})')
     SetVar(uVarName=uVarName, oVarValue=uValue)
-
     return uValue
-
 
 def Var_NormalizeInt(uVar:str) -> str:
     """
@@ -368,9 +351,10 @@ def Var_FromVar(uVarName:str, uContext:str='') -> str:
     if uValue2 != '':
         uValue = uValue2
     else:
-        if not ExistVar(uVarName=uValue):
+        # if not ExistVar(uVarName=uValue):
+        if not ExistVar(uVarName=uVarName):
             Logger.warning(f"Warning: Fromvar for wrong value Varname={uVarName}, Value from Varname={uValue}, Value from Value={uValue2}" )
-        uValue=''
+        # uValue=''
     SetVar(uVarName=uVarName, oVarValue=uValue,uContext=uContext)
     return uValue
 
@@ -544,7 +528,10 @@ def Var_Find(uVarName:str, uFindVar:str, uDestVar:str) -> str:
     iPos:int = uValue.find(uFindVar)
     uResult:str = ToUnicode(iPos)
     SetVar(uVarName=uDestVar, oVarValue=uResult)
-    Logger.debug(f'Var_Find: [{uFindVar}] in [{uValue}] returned [{uResult}]  (stored in [{uDestVar}])')
+    if len(uFindVar)<100 and len(uResult)<100:
+        Logger.debug(f'Var_Find: [{uFindVar}] in [{uValue}] returned [{uResult}]  (stored in [{uDestVar}])')
+    else:
+        Logger.debug(f'Var_Find: [{uFindVar[:50]}...] in [{uValue[:50]}...] returned [{uResult}]  (stored in [{uDestVar}])')
     return uResult
 
 
@@ -591,9 +578,10 @@ def Var_GetArrayEx(uVarName:str, iLevel:int, bSort:bool = True) -> List[Tuple[st
     if iPosStart > 0:
         uRootVarName:str = uVarName[:iPosStart + 1]
         for uName in ORCA.vars.Globals.dUserVars:
-            if uName.startswith(uRootVarName) and len(uName)>len(uRootVarName) and uName[len(uRootVarName)]!=']':
-                uIndex=uName[iPosStart+1:uName.find(']',iPosStart+1)]
-                aRet.append((uName,uIndex))
+            if isinstance(uName,str):
+                if uName.startswith(uRootVarName) and len(uName)>len(uRootVarName) and uName[len(uRootVarName)]!=']':
+                    uIndex=uName[iPosStart+1:uName.find(']',iPosStart+1)]
+                    aRet.append((uName,uIndex))
         if bSort:
             aRet = sorted(aRet)
     return aRet
@@ -777,6 +765,11 @@ def Var_Format(uVarName:str, uFormat:str):
         elif uFormatToUse.startswith('(float)'):
             uFormatToUse = uFormatToUse[7:]
             uValue = uFormatToUse.format(ToFloat(uValue))
+        elif uFormatToUse.startswith('(hms)'):
+            # value in seconds, the format gets: {0} total hours, {1} minutes, {2} seconds, {3} days, {4} hours of the day (0-23)
+            uFormatToUse = uFormatToUse[5:]
+            iSeconds:int = int(ToFloat(uValue))
+            uValue = uFormatToUse.format(iSeconds // 3600, (iSeconds % 3600) // 60, iSeconds % 60, iSeconds // 86400, (iSeconds % 86400) // 3600)
         SetVar(uVarName=uVarName, oVarValue=uValue)
         return uValue
     except Exception as e:

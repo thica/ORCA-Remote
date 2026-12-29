@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <elements>
-  <element name='Shadow' type='RECTANGLE' posx='%54' posy='%51'  width="%84" height="of:width:self:*0.30" backgroundcolor='$var(shadow)' />
-    <element name='Anchor Message' type='ANCHOR' posx="%50" posy="%50" width="%84" height="of:width:self:*0.30">
-      <element name='Background'       type='PICTURE'   posx='left'           posy='top'         height="%40"            picturenormal='background boxes' />
-      <element name="Picture Wait"     type="PICTURE"   posx="right"          posy="%15"         width="of:height:self"  picturenormal="wait" />
-      <element name='Picture Transmit' type='PICTURE'   posx='of:toleft:last' posy='of:top:last' height="of:height:last" width='of:width:last'  picturenormal='transmit' enabled='0' />
-      <element name="Message Wait"     type="TEXTFIELD" posx="%5"             posy="of:top:last" height="of:height:last" width="%65"        htextalign="left"  caption="$var(WAITFORMESSAGE)" fontsize='%h35'  />
-      <element name="Button Cancel"    type="BUTTON"    posx="left"           posy="bottom"      height="%42"            picturenormal="button wide*" action="Fkt WaitForDeviceAbort" fontsize="%h35" caption="$lvar(5009)" />
-    </element>
+  <element name='__Shadow_Message_Box__'             type='RECTANGLE' posx='%65' posy='%51'  width="%90" height="of:width:self:*0.333" backgroundcolor='$var(shadow)' />
+  <element name='__Anchor Message_Box__'             type='ANCHOR'    posx="%50" posy="%50" width="of:width:last" height="of:height:last">
+    <element name='__Background Message_Box__'       type='PICTURE'   posx='left'           posy='top'         picturenormal='background boxes' />
+    <element name="__Picture_Wait_Message_Box__"     type="PICTURE"   posx="right"          posy="%15"         width="of:height:self"  height="%40"            picturenormal="wait" />
+    <element name='__Picture_Transmit_Message_Box__' type='PICTURE'   posx='of:toleft:last' posy='of:top:last' width='of:width:last'   height="of:height:last" picturenormal='transmit' enabled='0' />
+    <element name="__Message_Wait_Message_Box__"     type="TEXTFIELD" posx="%5"             posy="%15"         width="%75"             height="%43"            htextalign="left"  caption="$var(WAITFORMESSAGE)" fontsize='%h24'  />
+    <element name="__Button_Cancel_Message_Box__"    type="BUTTON"    posx="left"           posy="bottom"      height="%42"            picturenormal="button wide*" action="app_WaitForDeviceAbort" fontsize="%h30" caption="$lvar(5009)" />
+  </element>
 </elements>

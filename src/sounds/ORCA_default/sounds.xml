@@ -16,8 +16,8 @@
       <description language='English'>ORCA default sounds</description>
       <description language='German'>ORCA Standard Töne</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/sounds/ORCA_default</local>

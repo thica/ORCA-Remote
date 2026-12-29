@@ -1,32 +1,16 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from ORCA.download.InstalledReps  import cInstalledReps
-from ORCA.utils.TypeConvert       import ToUnicode
+from ORCA.utils.typeconvert       import ToUnicode
 
 from ORCA.Globals import Globals
 
 __all__ = ['RegisterDownLoad']
 
-def RegisterDownLoad(*,uType:str,uName:str,iVersion:int):
+def RegisterDownLoad(*,uType:str,uName:str,iVersion:int,uSource:str):
     """ Registers a repository """
 
     if not uName=='':
@@ -35,6 +19,7 @@ def RegisterDownLoad(*,uType:str,uName:str,iVersion:int):
         oInstalledRep.uType    = uType
         oInstalledRep.uName    = uName
         oInstalledRep.iVersion = iVersion
+        oInstalledRep.uSource  = uSource
         uKey                   = f'{oInstalledRep.uType}:{oInstalledRep.uName}'
         Globals.dInstalledReps[uKey]=oInstalledRep
 
@@ -47,5 +32,7 @@ def RegisterDownLoad(*,uType:str,uName:str,iVersion:int):
             oConfig.set('ORCA', uKey, oInstalledRep.uName)
             uKey= f'installedrep{i:d}_version'
             oConfig.set('ORCA', uKey, ToUnicode(oInstalledRep.iVersion))
+            uKey= f'installedrep{i:d}_source'
+            oConfig.set('ORCA', uKey, oInstalledRep.uSource)
             i+=1
         oConfig.write()

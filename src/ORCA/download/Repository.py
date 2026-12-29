@@ -1,24 +1,10 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
+from __future__                         import annotations
+from typing                             import TYPE_CHECKING
 from typing                             import List
 from typing                             import Union
 from xml.etree.ElementTree              import Element
@@ -36,21 +22,16 @@ from ORCA.download.DownloadObject       import cDownLoadObject
 from ORCA.download.RepEntry             import cRepEntry
 from ORCA.download.LoadOnlineResource   import cLoadOnlineResource
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.action.Events import cEvents
     from ORCA.action.Action import cAction
-else:
-    from typing import TypeVar
-    cEvents     = TypeVar('cEvents')
-    cAction     = TypeVar('cAction')
 
 # Helper class to hold all installed resources like definitions, , etc
 
 class cRepository(EventDispatcher):
     """
-    sub class which is an representation of a repostitory
-    parses all entries of an repository
+    sub class which is a representation of a repostitory
+    parses all entries of a repository
     loads and writes the xml node
     collects and holds all different rep types (definititions, codesets,..)
     all tasks for rep downloads are queued
@@ -74,8 +55,8 @@ class cRepository(EventDispatcher):
         del self.aRepEntries[:]
         del self.aDownloads[:]
 
-    def ParseFromXMLNode(self,*,oXMLNode:Element) -> None:
-        """ Parses an xml string into object vars """
+    def ParseFromXMLNode(self,*,oXMLNode:Element,uSource:str) -> None:
+        """ Parses an xml string into object vars, uSource is the (unreplaced) url of the repository source """
         oXMLEntries:Element
 
         try:
@@ -90,6 +71,7 @@ class cRepository(EventDispatcher):
                     if not oRepEntry.bSkip:
                         oRepEntry.uRepType = self.uRepType
                         oRepEntry.uUrl = self.uUrl
+                        oRepEntry.uSource = uSource
                         if oRepEntry.iMinOrcaVersion<=Globals.iVersion:
                             self.aRepEntries.append(oRepEntry)
                         else:
@@ -116,8 +98,8 @@ class cRepository(EventDispatcher):
             oRepEntry.WriteToXMLNode(oXMLNode=oXMLEntries)
 
     # noinspection PyMethodMayBeStatic,PyUnusedLocal
-    def LoadAllSubReps(self,*,uPath:str,aSubReps:List,bDoNotExecute:bool) -> List:
-        """ Load all sub reposities (dependencies) """
+    def LoadAllSubReps(self,*,uPath:str,uSource:str,aSubReps:List,bDoNotExecute:bool) -> List:
+        """ Load all sub reposities (dependencies), uSource is the (unreplaced) url of the repository source """
 
         Logger.debug('Repository: Request to download repository description: [%s]' % uPath)
 
@@ -130,7 +112,7 @@ class cRepository(EventDispatcher):
         oDownLoadObject:cDownLoadObject = cDownLoadObject()
 
         aActions:List[cAction] = oEvents.CreateSimpleActionList(aActions=[{'string':'setvar','varname':'DOWNLOADERROR','varvalue':'0'},
-                                                                          {'string':'showprogressbar','title':'$lvar(5015)','message':uPath,'max':'100'}])
+                                                                          {'string':'showprogressbar','cmd_type':'new','title':'$lvar(5015)','message':uPath,'max':'100'}])
         for uSubRep in aSubReps:
             uRepType                            = uSubRep[1]
             uRepPrettyName                      = uSubRep[0]
@@ -140,12 +122,13 @@ class cRepository(EventDispatcher):
             oDownLoadObject.dPars['Dest']       = str(cFileName(Globals.oPathTmp) + 'download.xml')
             oDownLoadObject.dPars['Finalize']   = 'REPOSITORY XML'
             oDownLoadObject.dPars['PrettyName'] = uRepPrettyName
+            oDownLoadObject.dPars['Source']     = uSource
 
-            oEvents.AddToSimpleActionList(aActionList=aActions,aActions=[{'string':'showprogressbar','message':uUrl,'current':'0'},
-                                                                         {'string':'loadresource','resourcereference':oDownLoadObject.ToString(),'condition':'$var(DOWNLOADERROR)==0'}])
+            oEvents.AddToSimpleActionList(aActionList=aActions,aActions=[{'string':'showprogressbar','cmd_type':'update','message':uUrl,'current':'0'},
+                                                                             {'string':'loadresource','resourcereference':oDownLoadObject.ToString(),'condition':'$var(DOWNLOADERROR)==0'}])
 
 
-        oEvents.AddToSimpleActionList(aActionList=aActions,aActions=[{'string':'showprogressbar'}])
+        oEvents.AddToSimpleActionList(aActionList=aActions,aActions=[{'string':'showprogressbar','cmd_type':'close'}])
 
         if bDoRefresh:
             oEvents.AddToSimpleActionList(aActionList=aActions,aActions=[{'string':'updatewidget','widgetname':'SettingsDownload'}])

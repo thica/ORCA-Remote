@@ -10,8 +10,8 @@
       <description language='English'>Command set to send FS20 Commands to FHEM using telnet</description>
       <description language='German'>Befehlssatz für FS20 Befehle an FHEM über Telnet</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/codesets/telnet2/CODESET_telnet2_fhem_fs20.xml</local>

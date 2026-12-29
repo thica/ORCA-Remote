@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing                         import List
 from typing                         import Dict
@@ -29,10 +14,10 @@ from ORCA.utils.LogError            import LogError
 from ORCA.vars.Replace              import ReplaceVars
 from ORCA.vars.Access               import SetVar
 from ORCA.vars.Access               import GetVar
-from ORCA.utils.TypeConvert         import ToUnicode
-from ORCA.utils.TypeConvert         import UnEscapeUnicode
-from ORCA.utils.TypeConvert         import EscapeUnicode
-from ORCA.utils.TypeConvert         import ToBool
+from ORCA.utils.typeconvert         import ToUnicode
+from ORCA.utils.typeconvert         import UnEscapeUnicode
+from ORCA.utils.typeconvert         import EscapeUnicode
+from ORCA.utils.typeconvert         import ToBool
 from ORCA.action.Action import cAction
 from ORCA.definition.Definition     import cDefinition
 from ORCA.interfaces.BaseInterface  import cBaseInterFace
@@ -189,10 +174,17 @@ class cEventActionsSettings(cEventActionBase):
         self.oEventDispatcher.LogAction(uTxt='SaveInterfaceSetting',oAction=oAction)
         self.oEventDispatcher.aHiddenKeyWords.append('configname')
 
+        uVarContext: str   = ReplaceVars(oAction.dActionPars.get('varcontext', ''))
         uInterfaceName:str = ReplaceVars(oAction.dActionPars.get('interfacename',''))
         uConfigName:str    = ReplaceVars(oAction.dActionPars.get('configname'   ,''))
         uVarName:str       = ReplaceVars(oAction.dActionPars.get('varname'      ,''))
         uVarValue:str      = ReplaceVars(oAction.dActionPars.get('varvalue'     ,''))
+
+        if uVarContext:
+            uInterfaceName  = ReplaceVars(uInterfaceName, uVarContext)
+            uConfigName     = ReplaceVars(uConfigName,    uVarContext)
+            uVarName        = ReplaceVars(uVarName,       uVarContext)
+            uVarValue       = ReplaceVars(uVarValue,      uVarContext)
 
         oInterFace:cBaseInterFace = Globals.oInterFaces.GetInterface(uInterfaceName)
         if oInterFace is None:

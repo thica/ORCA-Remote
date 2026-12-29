@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ORCA>
+ <actions>
+  <action name="SCRIPTACTIONS_CREATETVLOGOS">
+
+   <action name='Reset Error' string='setvar' varname='DOWNLOADERROR' varvalue='0' />
+   <action name='Start Progressbar'   string='showprogressbar' cmd_type="new" title='$lvar(SCRIPT_TOOLS_CREATETVLOGOS_101)' message='$lvar(SCRIPT_TOOLS_CREATETVLOGOS_102)' max='100' />
+   <action name='Fetch SAT Index' string='runscript' scriptname='tool_createtvlogos' cmd_type='loadsrpindex' />
+  <action name="If download failed" string="if $var(DOWNLOADERROR)==1" />
+       <action name='Error Downloading SatIndex' string='showquestion' title="$lvar(595)" message="$lvar(SCRIPT_TOOLS_CREATETVLOGOS_111)" actionyes="dummy" />
+       <action name=''  string='goto SCRIPTACTIONS_CREATETVLOGOS_END'  />
+  <action name="endif" string="endif" />
+  <action name='Update Progressbar' string='showprogressbar' cmd_type="update" message='$lvar(SCRIPT_TOOLS_CREATETVLOGOS_110)' />
+  <action name='fetch Satelites.xml' string='runscript' scriptname='tool_createtvlogos' cmd_type='loadsatellites' />
+   <action name='Update Progressbar' string='showprogressbar' cmd_type="update" message='$lvar(SCRIPT_TOOLS_CREATETVLOGOS_103)' />
+   <action name='Get actual file list from github' string='runscript' scriptname='tool_createtvlogos' cmd_type='loadgithubpiconlist'  />
+   <action name="Loop through all TVPicon Repos" string="forin" varname="CREATETVPICONS_ARRAY_COLOR[]"  level="1" actionname="SCRIPTACTIONS_CREATETVLOGOS_SUB"/>
+   <action name='Close Progressbar' string='showprogressbar' cmd_type="close"  />
+   <action1 name="show message" string="showquestion" title="$lvar(597)" message="Finished" actionyes="dummy" />
+   <action name='SCRIPTACTIONS_CREATETVLOGOS_END'  />
+</action>
+
+  <action name="SCRIPTACTIONS_CREATETVLOGOS_SUB">
+    <action name="Save Var"  string="setvar TVPAR_INDEX=$par(forin_index)" />
+    <action name="Create Name for Variable part 1"  string="setvar tmp_dimension1=CREATETVPICONS_ARRAY_DIMENSION1[$var(TVPAR_INDEX)]" />
+    <action name="Create Name for Variable part 2"  string="modifyvar" varname="tmp_dimension1" operator="fromvar"  />
+    <action name="Create Name for Variable part 1"  string="setvar tmp_dimension2=CREATETVPICONS_ARRAY_DIMENSION2[$var(TVPAR_INDEX)]" />
+    <action name="Create Name for Variable part 2"  string="modifyvar" varname="tmp_dimension2" operator="fromvar"  />
+    <action name="Create Name for Variable part 1"  string="setvar tmp_linktype=CREATETVPICONS_ARRAY_LINKTYPE[$var(TVPAR_INDEX)]" />
+    <action name="Create Name for Variable part 2"  string="modifyvar" varname="tmp_linktype" operator="fromvar"  />
+    <action name="Create Name for Variable part 1"  string="setvar tmp_color=CREATETVPICONS_ARRAY_COLOR[$var(TVPAR_INDEX)]" />
+    <action name="Create Name for Variable part 2"  string="modifyvar" varname="tmp_color" operator="fromvar"  />
+    <action name="Create Name for Variable part 1"  string="setvar tmp_picontype=CREATETVPICONS_ARRAY_PICONTYPE[$var(TVPAR_INDEX)]" />
+    <action name="Create Name for Variable part 2"  string="modifyvar" varname="tmp_picontype" operator="fromvar"  />
+    <action name="Create Name for Variable part 1"  string="setvar tmp_repotype=CREATETVPICONS_ARRAY_REPOTYPE[$var(TVPAR_INDEX)]" />
+    <action name="Create Name for Variable part 2"  string="modifyvar" varname="tmp_repotype" operator="fromvar"  />
+    <action name='Fetch the Picon File (Compressed Archive)' string='runscript' scriptname='tool_createtvlogos' cmd_type='downloadpicons' commandparameter='{"dimension1":"$var(tmp_dimension1)","dimension2":"$var(tmp_dimension2)","color":"$var(tmp_color)","picontype":"$var(tmp_picontype)", "repotype":"$var(tmp_repotype)", "linktype":"$var(tmp_linktype)" }'  />
+    <!-- after starting the download: downloadpicons sets the name of the archive file at its start -->
+    <action name='Update Progressbar'               string='showprogressbar' cmd_type="update" title= '$lvar(SCRIPT_TOOLS_CREATETVLOGOS_101) -> $var(tmp_color)' message= '$lvar(SCRIPT_TOOLS_CREATETVLOGOS_104) $var(ORCA_SCRIPT_PICONLOADER_REPOSITORY)' />
+    <action name='wait_for_finished_downloadpiconfile'  string='wait $var(WAITFORRESULTTIME_MS)'  />
+    <action name="If download failed" string="if $var(DOWNLOADERROR)==1" />
+        <action name='Error Downloading Picon File' string='showquestion' title="$lvar(595)" message="$lvar(SCRIPT_TOOLS_CREATETVLOGOS_112)" actionyes="dummy" />
+        <action name=''  string='goto SCRIPTACTIONS_CREATETVLOGOS_SUB_END'  />
+    <action name="endif" string="endif" />
+    <action name=''                                 string='goto wait_for_finished_downloadpiconfile' condition='$var(FLAG_UNTIL_FINISHED)!=finished'  />
+    <action name='Update Progressbar'               string='showprogressbar' cmd_type="update" message='$lvar(SCRIPT_TOOLS_CREATETVLOGOS_105)' />
+    <action name='Extract Archive File'             string='runscript' scriptname='tool_createtvlogos' cmd_type='untarpicons' checkvar='ORCA_SCRIPT_PICONLOADER_FLAGUNTARFISHED'/>
+    <action name='wait_for_finished_untar'          string='wait $var(WAITFORRESULTTIME_MS)'  />
+    <action name=''                                 string='goto wait_for_finished_untar' condition='$var(FLAG_UNTIL_FINISHED)!=finished'  />
+    <action name='Update Progressbar'               string='showprogressbar' cmd_type="update" message='$lvar(SCRIPT_TOOLS_CREATETVLOGOS_106)' />
+    <action name='Move the extracted Picons'        string='runscript' scriptname='tool_createtvlogos' cmd_type='clusterandcopypicons' commandparameter='{"dimension1":"$var(tmp_dimension1)","dimension2":"$var(tmp_dimension2)","color":"$var(tmp_color)","picontype":"$var(tmp_picontype)", "repotype":"$var(tmp_repotype)", "linktype":"$var(tmp_linktype)" }'  />
+    <action name='wait_for_finished_move'           string='wait $var(WAITFORRESULTTIME_MS)'  />
+    <action name=''                                 string='goto wait_for_finished_move' condition='$var(FLAG_UNTIL_FINISHED)!=finished'  />
+    <action name='SCRIPTACTIONS_CREATETVLOGOS_SUB_END'  />
+    <action1 name='dump' string="dump" type="vars" filter="CREATETVPICONS_ARRAY"/>
+    <action1 name='dump' string="dump" type="queue" />
+    <action1 name="show message" string="showquestion" title="$lvar(597)" message="Finished" actionyes="dummy" />
+    <action1 string="stopapp"   />
+  </action>
+
+ </actions>
+</ORCA>

@@ -1,41 +1,25 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+from __future__                             import annotations
+from typing                                 import TYPE_CHECKING
+from typing                                 import Any
+from typing                                 import Dict
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-from typing import Any
-from typing import Dict
-
-from ORCA.vars.QueryDict    import cMonitoredSettings
-from kivy.logger import Logger
+from kivy.logger                            import Logger
+from ORCA.vars.QueryDict                    import cMonitoredSettings
 from ORCA.utils.ConfigHelpers               import Config_GetDefault_Str
 from ORCA.utils.LogError                    import LogErrorSmall
-from ORCA.utils.TypeConvert                 import ToInt, ToFloat, ToBool, ToUnicode
+from ORCA.utils.typeconvert                 import ToInt, ToFloat, ToBool, ToUnicode
 from ORCA.vars.Access                       import SetVar
 from ORCA.vars.Access                       import GetVar
 from ORCA.vars.Replace                      import ReplaceVars
 from ORCA.utils.Path                        import cPath
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.settings.BaseObject import cBaseObject
-else:
-    from typing import TypeVar
-    cBaseObject = TypeVar('cBaseObject')
 
 class cObjectMonitoredSettings(cMonitoredSettings):
     """
@@ -53,7 +37,7 @@ class cObjectMonitoredSettings(cMonitoredSettings):
         return None
 
 class cBaseSettings:
-    """ A base class for the script settings """
+    """ A base class for the script & Interface settings """
     def __init__(self, oObject:cBaseObject ):
         # some default settings, which should be there even if not configured by the Object
         # use the exact spelling as in the settings json
@@ -66,7 +50,10 @@ class cBaseSettings:
         self.aIniSettings.bInitCompleted                        = False
         self.bOnError:bool                                      = False
         self.uType:str                                          = ''
+        self.bIsUsed:bool                                     = False
 
+    def GetContext(self) -> str:
+        return f'{self.oObject.uObjectName}/{self.uConfigName}'
 
     def SetContextVar(self,*,uVarName:str,uVarValue:str) -> None:
         """ Sets a var within the interface context
@@ -74,15 +61,27 @@ class cBaseSettings:
         :param str uVarName: The name of the var
         :param str uVarValue: The value if the var
         """
-        SetVar(uVarName = uVarName, oVarValue = ToUnicode(uVarValue), uContext = self.oObject.uObjectName+'/'+self.uConfigName)
+        SetVar(uVarName = uVarName, oVarValue = ToUnicode(uVarValue), uContext = self.GetContext())
 
     def GetContextVar(self,*,uVarName:str) -> str:
         """ Gets a var within the interface context
 
         :param str uVarName: The name of the var
         """
+        return ReplaceVars(uOrgIn=uVarName,uContext = self.GetContext())
 
-        return ReplaceVars(uOrgIn=uVarName,uContext = self.oObject.uObjectName+'/'+self.uConfigName)
+    def GetContextVarComplete(self, *, uVarName: str) -> str:
+        """ Gets a var within the interface context
+
+        :param str uVarName: The name of the var
+        """
+        uRet:str = uVarName
+        iCount:int = 0
+        while "$" in uRet and iCount<4:
+            uRet=ReplaceVars(uRet)
+            uRet=ReplaceVars(uRet, uContext=self.GetContext())
+            iCount=iCount+1
+        return uRet
 
     def ReadConfigFromIniFile(self,*,uConfigName:str) -> None:
         """
@@ -185,13 +184,16 @@ class cBaseSettings:
 
     def ShowError(self,*,uMsg:str, oException:Exception=None) -> str:
         """ Shows an error"""
-        iErrNo:int = 0
+        iErrNo:int = self.GetErrorNumber(oException=oException)
+        return LogErrorSmall (uMsg=f'{self.uType.capitalize()} {self.oObject.uObjectName}/{self.uConfigName} {uMsg} ({iErrNo:d}):', oException=oException)
+
+
+    def GetErrorNumber(self,oException:Exception=None) ->int:
+        """ Gets the Error Number of an Exception"""
+        iErrNo:int = -1
         if oException is not None:
             if hasattr(oException,'errno'):
                 iErrNo=ToInt(oException.errno)
         if iErrNo is None:
             iErrNo=-1
-
-        uRet:str = LogErrorSmall (uMsg=f'{self.uType.capitalize()} {self.oObject.uObjectName}/{self.uConfigName} {uMsg} ({iErrNo:d}):', oException=oException)
-
-        return uRet
+        return iErrNo

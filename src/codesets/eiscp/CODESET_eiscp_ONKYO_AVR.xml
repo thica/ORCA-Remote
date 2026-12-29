@@ -7,8 +7,8 @@
       <description language='English'>LAN Control for Onkyo Devices using EISCP</description>
       <description language='German'>LAN Steuerung für Onkyo Geräte mittels EISCP</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/codesets/eiscp/CODESET_eiscp_ONKYO_AVR.xml</local>
@@ -152,13 +152,13 @@
   <!-- dont remove the blank -->
   <action name="pgupstep ">
     <action name="ups" type="alias" cmd="main.setup.up" />
-    <action string="wait"          time="300" />
+    <action string="wait"          time="600" />
    </action>
 
   <!-- dont remove the blank -->
   <action name="pgdnstep ">
     <action name="downs" type="alias" cmd="main.setup.down" />
-    <action string="wait"          time="300" />
+    <action string="wait"          time="600" />
    </action>
 
   <action name="favorite pgup" type="send" cmd='{"REPEAT":{"REPEATCMD":"pgupstep","REPEATVAR":"$cvar(PAGESIZE)"}}' />

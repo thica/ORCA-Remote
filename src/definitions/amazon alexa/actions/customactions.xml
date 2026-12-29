@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+  <action name="Add NavigationBar $dvar(definition_alias_alexa)">
+    <action name="Add Topline" string="loadelement" filename="$var($dvar(definition_alias_alexa)_NAVIGATIONBAR)" pagename="Page_Device_$dvar(definition_alias_alexa)" condition="$var($dvar(definition_alias_alexa)_NAVIGATIONBAR)!="/>
+  </action>
+
+  <action name="PageStart Page_Device_$dvar(definition_alias_alexa)">
+    <action name="Build the list of commands" string="call BuildList_$dvar(definition_alias_alexa)" />
+    <action name="Read the player status"     string="call UpdatePlayerStatus_$dvar(definition_alias_alexa)" />
+    <!-- the player status is read periodically, while the page is shown -->
+    <action name="Start the status timer"     string="definetimer" timername="PlayerStatus_$dvar(definition_alias_alexa)" interval="5" switch="on" actionname="UpdatePlayerStatus_$dvar(definition_alias_alexa)" />
+  </action>
+
+  <action name="PageStop Page_Device_$dvar(definition_alias_alexa)">
+    <action name="Stop the status timer"      string="definetimer" timername="PlayerStatus_$dvar(definition_alias_alexa)" switch="off" />
+  </action>
+
+  <action name="UpdatePlayerStatus_$dvar(definition_alias_alexa)">
+    <action name="Read the player status" string="sendcommand getplayerstatus" interface="$var($dvar(definition_alias_alexa)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_alexa)_CONFIGNAME_MAIN)" />
+  </action>
+
+  <!-- called by the volume slider (after the slider has been released) -->
+  <action name="SetVolume_$dvar(definition_alias_alexa)">
+    <action name="Set the volume"         string="sendcommand setvolume" commandparameter='{"volumetoset":"$var(ALEXA_PLAYER_VOLUME)"}' interface="$var($dvar(definition_alias_alexa)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_alexa)_CONFIGNAME_MAIN)" />
+    <action name="Wait for the device"    string="wait 1500" />
+    <action name="Read the player status" string="call UpdatePlayerStatus_$dvar(definition_alias_alexa)" />
+  </action>
+
+  <!-- Builds the array of all non empty text commands of the interface configuration.
+       The array index is the number of the text command, so the scroll list returns it as SCROLLLISTVARINDEX -->
+  <action name="BuildList_$dvar(definition_alias_alexa)">
+    <action name="Clear the list"           string="modifyvar" varname="$dvar(definition_alias_alexa)_commands[]" operator="delete" />
+    <action name="Init counter"             string="setvar $dvar(definition_alias_alexa)_cmdindex=1" />
+    <action name="BuildList Loop"           string="getinterfacesetting" interfacename="$var($dvar(definition_alias_alexa)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_alexa)_CONFIGNAME_MAIN)" varname="TextCommand$var($dvar(definition_alias_alexa)_cmdindex)" retvar="$dvar(definition_alias_alexa)_cmdtext" />
+    <action name="Add non empty command"    string="setvar $dvar(definition_alias_alexa)_commands[$var($dvar(definition_alias_alexa)_cmdindex)]=$var($dvar(definition_alias_alexa)_cmdtext)" condition="$var($dvar(definition_alias_alexa)_cmdtext)!=" />
+    <action name="Next command"             string="modifyvar" varname="$dvar(definition_alias_alexa)_cmdindex" operator="increase" parameter1="1" />
+    <action name="Loop"                     string="goto BuildList Loop" condition="$var($dvar(definition_alias_alexa)_cmdindex)&lt;=30" />
+    <action name="Update the list"          string="updatewidget ScrollList Commands" ignoremissing="1" />
+  </action>
+
+  <action name="Send_Command_$dvar(definition_alias_alexa)">
+    <action name="Send text command" string="sendcommand textcommand$par(SCROLLLISTVARINDEX)" interface="$var($dvar(definition_alias_alexa)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_alexa)_CONFIGNAME_MAIN)" />
+  </action>
+
+  <!-- called by the input field: sends the free text as text command (to the device of the interface configuration, or "Device name|Text") -->
+  <action name="SendText_$dvar(definition_alias_alexa)">
+    <!-- double quotes would break the json of the command parameter: replace them by single quotes -->
+    <action name="Replace double quotes" string="modifyvar" varname="ALEXA_INPUTTEXT" operator="regex_sub" parameter1='"' parameter2="'" />
+    <action name="Send free text"        string="sendcommand textcommand" commandparameter='{"alexatext":"$var(ALEXA_INPUTTEXT)"}' interface="$var($dvar(definition_alias_alexa)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_alexa)_CONFIGNAME_MAIN)" />
+  </action>
+
+  <action name="Login_$dvar(definition_alias_alexa)">
+    <action name="Login" string="sendcommand login_start" interface="$var($dvar(definition_alias_alexa)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_alexa)_CONFIGNAME_MAIN)" />
+  </action>
+
+</includes>

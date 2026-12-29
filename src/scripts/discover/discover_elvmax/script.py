@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from __future__ import annotations
@@ -36,11 +36,11 @@ from kivy.uix.button                        import Button
 from ORCA.scripts.BaseScriptSettings        import cBaseScriptSettings
 from ORCA.scripttemplates.Template_Discover import cDiscoverScriptTemplate
 from ORCA.ui.ShowErrorPopUp                 import ShowMessagePopUp
-from ORCA.utils.TypeConvert                 import ToFloat
-from ORCA.utils.TypeConvert                 import ToBool
+from ORCA.utils.typeconvert                 import ToFloat
+from ORCA.utils.typeconvert                 import ToBool
 from ORCA.vars.QueryDict                    import TypedQueryDict
 from ORCA.utils.FileName                    import cFileName
-from ORCA.utils.TypeConvert                 import ToUnicode
+from ORCA.utils.typeconvert                 import ToUnicode
 from ORCA.utils.Wildcard                    import MatchWildCard
 from ORCA.Globals import Globals
 
@@ -53,8 +53,8 @@ from ORCA.Globals import Globals
       <description language='English'>Discover ELV MAX cubes</description>
       <description language='German'>Erkennt bwz. sucht ELV MAX Cubes</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/scripts/discover/discover_elvmax</local>
@@ -176,7 +176,7 @@ class cScript(cDiscoverScriptTemplate):
                 else:
                     self.ShowWarning(uMsg='No ELV MAX Cube found %s' % self.dReq.uSerial)
             else:
-                self.ClockCheck=Clock.schedule_interval(self.CheckFinished,0.1)
+                self.StartFinishedCheck()
 
         except Exception as e:
             self.ShowError(uMsg='Error on Discover',oException=e)
@@ -188,7 +188,7 @@ class cThread_Discover_ELVMAX(threading.Thread):
     oWaitLock = threading.Lock()
 
     def __init__(self, bOnlyOnce:bool,dReq:TypedQueryDict,uIPVersion:str, fTimeOut:float,oCaller:cScript):
-        threading.Thread.__init__(self)
+        threading.Thread.__init__(self, daemon=True)
         self.bOnlyOnce:bool     = bOnlyOnce
         self.uIPVersion:str     = uIPVersion
         self.oCaller:cScript    = oCaller

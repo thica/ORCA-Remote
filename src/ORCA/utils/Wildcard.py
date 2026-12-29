@@ -1,50 +1,22 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 __all__ = ['MatchWildCard']
 
+import fnmatch
 
-# The main function that checks if two given strings match.
-# The uMatchWithWildCard string may contain wildcard characters
-def MatchWildCard(*,uValue:str,uMatchWithWildCard:str):
-    # If we reach at the end of both strings, we are done
-    if len(uMatchWithWildCard) == 0 and len(uValue) == 0:
-        return True
+def MatchWildCard(*,uValue:str,uMatchWithWildCard:str) -> bool:
+    """
+    Checks, if a value matches a pattern with wildcards (case sensitive)
+    * matches any number of characters, ? matches a single character
+    All other characters are taken literally (also '[' and ']', unlike fnmatch)
 
-    # Make sure that the characters after '*' are present
-    # in uValue string. This function assumes that the uMatchWithWildCard
-    # string will not contain two consecutive '*'
-    if len(uMatchWithWildCard) > 1 and uMatchWithWildCard[0] == '*' and len(uValue) == 0:
-        return False
-
-    # If the uMatchWithWildCard string contains '?', or current characters
-    # of both strings match
-    if (len(uMatchWithWildCard) > 1 and uMatchWithWildCard[0] == '?') or (len(uMatchWithWildCard) != 0 and len(uValue) != 0 and uMatchWithWildCard[0] == uValue[0]):
-        return MatchWildCard(uMatchWithWildCard=uMatchWithWildCard[1:], uValue=uValue[1:])
-
-        # If there is *, then there are two possibilities
-    # a) We consider current character of uValue string
-    # b) We ignore current character of uValue string.
-    if len(uMatchWithWildCard) != 0 and uMatchWithWildCard[0] == '*':
-        return MatchWildCard(uMatchWithWildCard=uMatchWithWildCard[1:], uValue=uValue) or MatchWildCard(uMatchWithWildCard=uMatchWithWildCard, uValue=uValue[1:])
-
-    return False
+    :param uValue: The value to check
+    :param uMatchWithWildCard: The pattern
+    :return: True, if the value matches the pattern
+    """
+    # '[' would start a character class in fnmatch: '[[]' matches a literal '['
+    return fnmatch.fnmatchcase(uValue, uMatchWithWildCard.replace('[', '[[]'))
 

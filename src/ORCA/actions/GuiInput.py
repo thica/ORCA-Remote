@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from ORCA.action.Action import cAction
 from ORCA.actions.Base          import cEventActionBase
@@ -27,8 +12,10 @@ from ORCA.utils.LogError        import LogError
 from ORCA.utils.wait.StartWait  import StartWait
 from ORCA.utils.wait.StopWait   import StopWait
 from ORCA.vars.Replace          import ReplaceVars
-from ORCA.utils.TypeConvert     import ToInt
+from ORCA.utils.typeconvert     import ToInt
+from ORCA.utils.typeconvert     import ToBool
 from ORCA.actions.ReturnCode    import eReturnCode
+from ORCA.action.Queue          import RequestFrame
 
 from ORCA.Globals import Globals
 __all__ = ['cEventActionsGuiInput']
@@ -51,7 +38,7 @@ class cEventActionsGuiInput(cEventActionBase):
         Shows a progressar popup, updates the progressbar value & bar or closes a progressbar popup
         * If title and message are given, it creates a new progressbar.
         * If title is not given, but current is given, it updates the progressbar
-        * If title, message and current are not not given, the progressbar is closed
+        * If title, message and current are not given, the progressbar is closed
 
         <div style="overflow:auto; ">
         {| class="wikitable"
@@ -72,9 +59,15 @@ class cEventActionsGuiInput(cEventActionBase):
         |-
         |max
         |Maximum value of the progress bar (Minimum is always 0)
+        |-
+        |cmd_type
+        |Shows the action for the progressbar: One of 'new', 'close', 'update'
+        |-
+        |nocancelbutton
+        |If the cancelbutton will be shown, otherwise not (default 1)
+
         |}</div>
 
-        If title is empty, message is empty and current is 0, the the progressbar will be closed
         A short example:
         <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
         <action name="Show the popup" string="showprogressbar" title="My Title" message="My Message" max="100" />
@@ -86,36 +79,35 @@ class cEventActionsGuiInput(cEventActionBase):
 
         uTitle:str   = ReplaceVars(oAction.dActionPars.get('title',''))
         uMessage:str = ReplaceVars(oAction.dActionPars.get('message',''))
-        uCurrent     = ReplaceVars(oAction.dActionPars.get('current',''))
+        uCurrent     = ReplaceVars(oAction.dActionPars.get('current','-1'))
         iCurrent:int = ToInt(uCurrent)
         uMax:str     = ReplaceVars(oAction.dActionPars.get('max',''))
         iMax:int     = ToInt(uMax)
-        self.oEventDispatcher.bDoNext = False
+        uCmdType     = ReplaceVars(oAction.dActionPars.get('cmd_type',''))
+        bNoCancelButton = ToBool(ReplaceVars(oAction.dActionPars.get('nocancelbutton','1')))
+        RequestFrame(oAction)
 
-        if uTitle!='' and  iMax!=0:
-            oProgressBar=cProgressBar()
-            oProgressBar.Show(uTitle=uTitle,uMessage=uMessage,iMax=iMax)
-            self.oEventDispatcher.aProgressBars.append(oProgressBar)
-            return eReturnCode.Success
 
-        if len(self.oEventDispatcher.aProgressBars)==0:
-            LogError(uMsg='Action: Showprogressbar Failed, no active progressar')
-            return eReturnCode.Error
+        match uCmdType:
+            case 'new':
+                oProgressBar=cProgressBar()
+                oProgressBar.Show(uTitle=uTitle,uMessage=uMessage,iMax=iMax, bNoCancelButton=bNoCancelButton)
+                self.oEventDispatcher.aProgressBars.append(oProgressBar)
+                return eReturnCode.Success
+            case 'close':
+                oProgressBar = self.oEventDispatcher.aProgressBars.pop()
+                oProgressBar.ClosePopup()
+                return eReturnCode.Success
+            case 'update':
+                oProgressBar = self.oEventDispatcher.aProgressBars[-1]
+                if uTitle != '':
+                    oProgressBar.SetTitle(uTitle)
+                oProgressBar.Update(iCurrent,uMessage)
+                return eReturnCode.Success
+            case _:
+                LogError(uMsg=f'Action: Showprogressbar Failed, wrong command type: (cmd_type) {uCmdType}')
+                return eReturnCode.Error
 
-        oProgressBar=self.oEventDispatcher.aProgressBars[-1]
-
-        if uTitle=='' and  uCurrent!='':
-            oProgressBar.Update(iCurrent,uMessage)
-            return eReturnCode.Success
-
-        if uTitle=='' and uMessage=='' and iCurrent==0:
-            oProgressBar.ClosePopup()
-            self.oEventDispatcher.aProgressBars.pop()
-            return eReturnCode.Success
-
-        LogError(uMsg='Action: Showprogressbar Failed, wrong parameter combination')
-
-        return eReturnCode.Error
 
     def ExecuteActionShowInputField(self,oAction:cAction) -> eReturnCode:
         """
@@ -145,7 +137,7 @@ class cEventActionsGuiInput(cEventActionBase):
         WikiDoc:End
         """
 
-        self.oEventDispatcher.bDoNext = False
+        RequestFrame(oAction)
         self.oEventDispatcher.LogAction(uTxt='ShowInputField: DestVar:',oAction=oAction)
         uVarName:str = oAction.dActionPars.get('varname','')
         self.oInputKeyboard = ShowKeyBoard(uDestVar=uVarName,oFktNotify=None)
@@ -202,7 +194,7 @@ class cEventActionsGuiInput(cEventActionBase):
         oAction.uActionNo  = ReplaceVars(oAction.dActionPars.get('actionno',''))
         uClose:str         = ReplaceVars(oAction.dActionPars.get('close',''))
         uDontStopQueue:str = ReplaceVars(oAction.dActionPars.get('dontstopqueue',''))
-        self.oEventDispatcher.bDoNext = False
+        RequestFrame(oAction)
 
         if uClose:
             if self.oQuestionAction:

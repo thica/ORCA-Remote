@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<strings>
+  <!--Custom Strings -->
+    <string id="alexa_10000">Demo for Amazon Alexa: Shows all text commands of the Alexa interface and a player for the Echo device. Pressing a command sends it to the Echo device. The player shows what is playing and controls the playback and the volume. In the input field below the list any text command can be entered, Enter sends it (to an other device with 'Device name|Text'). First log in to the Amazon account with 'Login'. The commands and the device are set in the settings of the interface.</string>
+    <string id="alexa_10100">Alexa text commands</string>
+    <string id="alexa_10101">Login</string>
+    <string id="alexa_10102">Volume</string>
+    <string id="alexa_10103">Free text command (Enter sends)</string>
+
+    <!-- player states, the id ends with the state of the interface -->
+    <string id="alexa_state_PLAYING">Playing</string>
+    <string id="alexa_state_PAUSED">Paused</string>
+    <string id="alexa_state_BUFFERING">Loading</string>
+    <string id="alexa_state_IDLE">Nothing playing</string>
+
+    <string id="alexa_10200">Amazon Alexa</string>
+    <string id="alexa_10240">Navigation Bar</string>
+    <string id="alexa_10241">Select the type of the navigation bar</string>
+</strings>

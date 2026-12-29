@@ -1,42 +1,23 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
+from __future__                     import annotations
+from typing                         import TYPE_CHECKING
 from typing                         import Tuple
 from xml.etree.ElementTree          import Element
 from kivy.uix.widget                import Widget
 from kivy.uix.video                 import Video
 from kivy.logger                    import Logger
 from ORCA.widgets.base.Base         import cWidgetBase
-from ORCA.utils.TypeConvert         import ToUnicode
+from ORCA.utils.typeconvert         import ToUnicode
 from ORCA.utils.LogError            import LogError
 from ORCA.utils.FileName            import cFileName
+from ORCA.Globals                   import Globals
 
-from ORCA.Globals import Globals
-
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.screen.ScreenPage import cScreenPage
-else:
-    from typing import TypeVar
-    cScreenPage   = TypeVar('cScreenPage')
 
 __all__ = ['cWidgetVideo']
 
@@ -130,13 +111,17 @@ class cWidgetVideo(cWidgetBase):
     # noinspection PyMethodMayBeStatic
     def NormalizeStream(self,uStream:str) -> str:
         """ Normalizes the stream name """
-        if not uStream.startswith('rtsp') and uStream.startswith('http'):
-            uStream  = str((cFileName(uStream)))
-        if Globals.uPlatform!='win' and Globals.uPlatform!='linux':
-            # prevent bug in ffmpeg (Android) not able to deal with unicode strings
-            # todo: check with later kivy/ffmpeg versions
-            uStream=uStream.encode('utf8')
         return uStream
+        try:
+            if not uStream.startswith('rtsp') and uStream.startswith('http'):
+                uStream  = str((cFileName(uStream)))
+            if Globals.uPlatform!='win' and Globals.uPlatform!='linux':
+                # prevent bug in ffmpeg (Android) not able to deal with unicode strings
+                # todo: check with later kivy/ffmpeg versions
+                uStream=uStream.encode('utf8')
+            return uStream
+        except Exception as e:
+            LogError(uMsg=f'Widget:Video:Cannot normalize Stream: {uStream}', oException=e)
 
     def StatusControl(self,uStatus:str,uStream:str) -> Tuple[int,str]:
         """ Controls the video stream """
@@ -186,5 +171,4 @@ class cWidgetVideo(cWidgetBase):
                 return 0,ToUnicode(self.oObject.volume)
         except Exception as e:
             LogError(uMsg='Widget:Video:Error on Statuscontrol:'+uStatus,oException=e)
-
         return 0,''

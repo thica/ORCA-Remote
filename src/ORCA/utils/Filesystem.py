@@ -1,28 +1,17 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # import os
 
-from ORCA.utils.Platform     import OS_ToPath
+from os.path                 import commonpath
+from os.path                 import realpath
+import re
 
-__all__ = ['AdjustPathToOs']
+from ORCA.utils.platform     import OS_ToPath
+
+__all__ = ['AdjustPathToOs','IsArchiveNameSafe','IsInsideFolder']
 
 
 def AdjustPathToOs(*,uPath: str) ->str:
@@ -36,3 +25,40 @@ def AdjustPathToOs(*,uPath: str) ->str:
     if uPath:
         return OS_ToPath(uPath)
     return uPath
+
+def IsInsideFolder(*,uFolder:str, uFile:str) -> bool:
+    """
+    Checks, if a file (or folder) is located within a folder (after resolving '..' and links)
+    Used for unpacking archives: an archive must never write outside of its target folder
+
+    :param uFolder: The folder
+    :param uFile: The file / folder to check
+    :return: True, if the file is inside the folder
+    """
+
+    uFolderReal:str = realpath(uFolder)
+    uFileReal:str   = realpath(uFile)
+    try:
+        return commonpath([uFolderReal, uFileReal]) == uFolderReal
+    except ValueError:
+        # eg different drives on Windows
+        return False
+
+def IsArchiveNameSafe(*,uName:str) -> bool:
+    """
+    Checks a file name within an archive (zip, tar): it must be relative and must not leave the target folder by '..'
+    Names with backslashes are checked like names with slashes
+
+    :param uName: The name within the archive
+    :return: True, if the name is safe to unpack
+    """
+
+    uTmp:str = uName.replace('\\', '/')
+    if uTmp.startswith('/'):
+        return False
+    # a drive letter (eg C:/...)
+    if re.match(r'^[A-Za-z]:', uTmp):
+        return False
+    if '..' in uTmp.split('/'):
+        return False
+    return True

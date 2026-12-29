@@ -1,0 +1,55 @@
+'''
+WikiDoc:Doc
+WikiDoc:Context:Interfaces
+WikiDoc:Page:Interfaces-Amazon Alexa
+WikiDoc:TOCTitle:amazon_alexa
+= Amazon Alexa (unofficial) =
+The Amazon Alexa interface sends text commands to Alexa (Echo devices), as if they were spoken, and controls the player of an Echo device. With text commands nearly everything can be controlled, which Alexa can control: smart home devices, music, routines ("Start routine Movie night"), weather, ...
+
+This interface is unofficial: it uses the same web interface as the Alexa app. Amazon might change it at any time, then the interface stops working until it is adjusted.
+
+= Login =
+The login is required once per ORCA installation (one Amazon account). Press "Log in" in the interface settings:
+* ORCA copies a login link to the clipboard (and saves it as alexa_login_link.txt in the download folder)
+* Open a private (incognito) browser window and paste the link. In a normal window with an existing Amazon login, Amazon shows "Page not found" instead of the login page
+* Log in on the real Amazon page (if Amazon shows "Continue shopping", click it first)
+* After the login, Amazon shows "Page not found": copy the complete address of this page (it contains "maplanding") and paste it into ORCA
+ORCA registers itself at Amazon as device "...'s ORCA" and keeps only a refresh token (globalsettings/interfaces/amazon_alexa/alexa_account.json). ORCA never sees your password. Do not pass this file to others, it allows access to your Alexa account.
+To use the same login on an other ORCA installation, copy alexa_account.json into its download folder, it is imported on the first use.
+Log out deletes the local account. Please remove the ORCA device in your Amazon account as well (Your devices).
+Passkeys in the Amazon account might prevent the login.
+
+= Settings =
+<div style="overflow:auto; ">
+{| class="wikitable"
+! align="left" | Setting
+! align="left" | Description
+|-
+|Alexa device
+|Alexa device, which receives the text commands. The list of the devices is loaded after the login and at each ORCA start (reopen the settings after the login). Devices without voice output (Alexa app, speaker groups) are marked as "mute". A new configuration starts with the first device, which is not mute
+|-
+|Amazon domain
+|The Amazon site of your account (de = amazon.de)
+|-
+|Language
+|Language of the text commands, eg de-DE
+|-
+|Text command 1 ... 30
+|Text, which is sent to Alexa. Optional with an other Alexa device: "Device name|Text"
+|}</div>
+
+A new configuration starts with defaults in the ORCA language: Amazon domain, language and the text commands 1 ... 20 (eg "What time is it", "Play radio", "Volume up"). Alexa understands only commands in the language of the Echo device: if ORCA and Alexa use different languages, adjust the settings.
+
+The codeset CODESET_amazon_alexa_DEFAULT.xml provides the commands textcommand1 ... textcommand30 (sends the text of the setting) and textcommand (free text in the command parameter "alexatext").
+
+Besides the text commands, the interface sends api commands (language independent, no spoken answer):
+* player commands of the device (play, pause, next, previous, shuffle, repeat, volume 0-100): they act only on a running player (music, radio)
+* speak: Alexa speaks a text
+* do not disturb on / off
+It reads the player status as well (state, title, artist, album, provider, volume): the codeset command getplayerstatus sets the vars ALEXA_PLAYER_STATE, ALEXA_PLAYER_TITLE, ALEXA_PLAYER_ARTIST, ALEXA_PLAYER_ALBUM, ALEXA_PLAYER_PROVIDER, ALEXA_PLAYER_VOLUME and ALEXA_PLAYER_MUTED a moment later. The ORCA standard media commands (play, pause, skip, setvolume, ...) are mapped in the codeset. Details: see the description of the codeset.
+
+Remarks: the answer of a question is spoken by the device, which receives the command. A device name within the text works only for commands, where Alexa supports it (eg music: "Play ... on Echo Kitchen").
+
+The login flow is based on the project aioamazondevices (Apache-2.0): https://github.com/chemelli74/aioamazondevices
+WikiDoc:End
+'''

@@ -25,7 +25,7 @@ Interfaces have (as a standard) two to three components:
 
 Interfaces will be loaded as part of the used definition. You can download manually as well using the Online resources section of the settings.
 The config.ini file is part of your definition and is located in your definition folder. A default ini file will be created by the interface, when it gets used by your definition file. The config.ini file can be configured using the ORCA settings dialog.
-The codesets files can either be common or local to your definition. The requiered codeset files will be loaded as part of your definition. Local / customized codeset files needs to be placed in the directory, where the interface file of the defition is located. Some codeset files are ready to use (eg XBMC/Onkyo), others needs to get customize by you (eg Remoteghost). NEVER change the codeset files delivered with ORCA, they will be replaced at the next update.
+The codesets files can either be common or local to your definition. The requiered codeset files will be loaded as part of your definition. Local / customized codeset files needs to be placed in the directory, where the interface file of the defition is located. Some codeset files are ready to use (eg Kodi/Onkyo), others needs to get customize by you (eg Remoteghost). NEVER change the codeset files delivered with ORCA, they will be replaced at the next update.
 ORCA includes an interface the ITach IRDB to get access to a huge database of IR codes which can be imported and used by ORCA.
 
 * All codesets support the type='alias' attribute, where you can link to other codeset commands within the same codeset file.

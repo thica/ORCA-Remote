@@ -71,23 +71,7 @@ A folder which contains a collection of helper files.
 == widgets ==
 In this folder you can find all kind of GUI elements / widgets.
 = Environment Variables =
-The following environment variable are used for the development environment
-== Repository manager ==
-For the repository manager, to create the and upload the repository, the following variables are used
-* set ORCAFTPSERVER=ftp.orca-remote.org  : The (FTP) URl of the repository server
-* set ORCAFTPSERVERPATH=/repositories/ORCA_$var(REPVERSION) : The remote FTP Server path
-* set ORCAFTPUSER=FTPUSERNAME : The username to logon to the FTP server
-* set ORCAFTPPW=FTPPASSWORD : The password to logon to the FTP server
-* set ORCAWWWSERVERPATH=http://www.orca-remote.org/repositories/ORCA_$var(REPVERSION)/repositories : www path for the repository manager
-* SET ORCAREPSOURCEPATH=$var(APPLICATIONPATH) : The (local) root path, where to find the repository
-== The iTach control tower ==
-* set IRDBUSER=ITACHUSER : The control tower user
-* set IRDBPASSWORD=ITACHPW : The control tower password
-== Wiki creation ==
-* set ORCAWIKIUSER=WIKIUSER : The wikipedia user
-* set ORCAWIKIPW=WIKIPASSWORD : The wikipedia password
-== other ==
-* set ORCASHOWBORDERS=1 : If set, all widgets and anchors are framed with a border.
+The environment variables for the development environment (ORCA, tools and build scripts) are described in [[Development Environment]].
 
 WikiDoc:End
 '''

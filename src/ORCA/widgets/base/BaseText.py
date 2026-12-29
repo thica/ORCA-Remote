@@ -1,30 +1,16 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
-from __future__                        import annotations #todo: remove in Python 4.0
-
+from __future__                        import annotations
+from typing                            import TYPE_CHECKING
 from typing                            import Union
 from typing                            import Dict
 from typing                            import List
 from typing                            import Callable
+
+import random
 
 from xml.etree.ElementTree             import Element
 
@@ -33,7 +19,7 @@ from kivy.metrics                      import dp,sp
 from kivy.uix.widget                   import Widget
 
 from ORCA.utils.LogError               import LogError
-from ORCA.utils.TypeConvert            import ToInt
+from ORCA.utils.typeconvert            import ToInt
 from ORCA.utils.XML                    import GetXMLBoolAttribute
 from ORCA.utils.XML                    import GetXMLTextAttribute
 from ORCA.utils.XML                    import GetXMLIntAttribute
@@ -43,21 +29,17 @@ from ORCA.widgets.helper.HexColor      import GetColorFromHex
 from ORCA.widgets.helper.HexColor      import GetHexFromColor
 from ORCA.widgets.helper.HexColor      import aColorUndefined
 from ORCA.widgets.helper.HexColor      import uColorUndefined
+from ORCA.vars.Access                  import SetVar
+from ORCA.widgets.base.BaseBase         import cWidgetBaseBase
 
-from ORCA.Globals import Globals
+from ORCA.Globals                       import Globals
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.screen.ScreenPage import cScreenPage
     from ORCA.widgets.base.Base     import cWidgetBase
-else:
-    from typing import TypeVar
-    cScreenPage   = TypeVar('cScreenPage')
-    cWindgetBase  = TypeVar('cWindgetBase')
 
 __all__ = ['cWidgetBaseText']
 
-from ORCA.widgets.base.BaseBase import cWidgetBaseBase
 
 class cWidgetBaseText(cWidgetBaseBase):
     # BaseText Class for all ORCA widgets with Text Capabilities
@@ -65,6 +47,8 @@ class cWidgetBaseText(cWidgetBaseBase):
 
         super().__init__(**kwargs)
 
+        self.bIsClock:bool                              = False
+        self.bIsDate:bool                               = False
         self.bBold:bool                                 = False
         self.bShorten:bool                              = False
         self.bItalic:bool                               = False
@@ -92,6 +76,8 @@ class cWidgetBaseText(cWidgetBaseBase):
         try:
             super().ParseXMLBaseNode(oXMLNode, oParentScreenPage, uAnchor)
             self.uCaption           = ''
+            self.bIsClock           =   GetXMLBoolAttribute(oXMLNode=oXMLNode, uTag='clock',        bMandatory=False, bDefault=False)
+            self.bIsDate            =   GetXMLBoolAttribute(oXMLNode=oXMLNode, uTag='date',         bMandatory=False, bDefault=False)
             self.uhTextAlign        =   GetXMLTextAttribute (oXMLNode=oXMLNode,uTag='htextalign',   bMandatory=False, vDefault='center')
             self.uvTextAlign        =   GetXMLTextAttribute (oXMLNode=oXMLNode,uTag='vtextalign',   bMandatory=False, vDefault='middle')
             self.bShorten           =   GetXMLBoolAttribute (oXMLNode=oXMLNode,uTag='shorten',      bMandatory=False, bDefault=False)
@@ -198,16 +184,34 @@ class cWidgetBaseText(cWidgetBaseBase):
                 oFont.Register()
                 Globals.oTheScreen.oFonts.dUsedFonts[self.uFontIndex]=True
 
+            if self.bIsClock or self.bIsDate:
+                fRandom:float=random.random()
+                if self.bIsClock:
+                    Globals.oNotifications.RegisterNotification(uNotification='on_second', fNotifyFunction=self.UpdateTimerWidget, uDescription=f'Update widget time for object {fRandom} :{self.uName}', bQuiet=True)
+                if self.bIsDate:
+                    Globals.oNotifications.RegisterNotification(uNotification='on_day', fNotifyFunction=self.UpdateTimerWidget, uDescription=f'Update widget date  for object {fRandom} :{self.uName}')
+
             return True
         except Exception as e:
             LogError(uMsg='Can\'t create widget (Text):'+self.uName,oException=e)
             return False
 
-    def CalcFontSize(self) -> None:
+    def UpdateTimerWidget(self,**kwargs):
+
+        if Globals.oTheScreen.oCurrentPage == self.oParentScreenPage:
+            if self.bIsClock:
+                SetVar('LOCALTIME', Globals.oLanguage.GetLocalizedTime(Globals.bClockWithSeconds))
+            if self.bIsDate:
+                SetVar('LOCALDATE', Globals.oLanguage.GetLocalizedDate(Globals.bLongDate, Globals.bLongMonth, Globals.bLongDay))
+
+            self.UpdateWidget()
+
+    def CalcFontSize(self) -> int:
         if self.bIcon:
             self.iFontSize = int(self.iIconFontSize * self.fScale) / self.oDef.fRationX
         else:
             self.iFontSize = self.iFontSizeInit / self.oDef.fRationX
+        return self.iFontSize
 
     def UpdateWidget(self) -> bool:
         super().UpdateWidget()
@@ -288,13 +292,22 @@ class cWidgetBaseText(cWidgetBaseBase):
             uIcon = uIcon[:iPos]
             oWidget.aTextColor = GetColorFromHex(uColor)
 
-        dIcon = Globals.dIcons.get(uIcon)
+
+        uIcon2:str=uIcon
+        iPos:int = uIcon2.find(':::')
+        if iPos>0:
+            # uIcon2=uIcon2[:iPos] # Todo: Enable after we figured out why dropdowns will not work anymore
+            pass
+        dIcon = Globals.dIcons.get(uIcon2)
         if dIcon:
             oWidget.uCaption = dIcon['char']
             if dIcon['fontname']:
                 oWidget.uFontIndex = dIcon['fontname']
                 self.bIcon = True
             oWidget.fScale = dIcon['scale']
+        else:
+            if not ':::' in uIcon:
+                LogError(uMsg= f"Cant find Icon: Widget: {oWidget.uName} Icon: '{uIcon}'")
 
     def SetWidgetFontStyle(self,bBold:Union[bool,None],bItalic:Union[bool,None],uColor:Union[str,None]) -> bool:
 

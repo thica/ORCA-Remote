@@ -1,28 +1,13 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
 from __future__ import annotations
 from typing import Union
 
 import os
 import logging
-import codecs
 
 from os                     import remove
 from os                     import rename
@@ -34,7 +19,7 @@ from ORCA.utils.LogError    import LogError
 from ORCA.vars.Replace      import ReplaceVars
 from ORCA.utils.Path        import cPath
 from ORCA.utils.Path        import CleanUp
-from ORCA.utils.TypeConvert import ToUnicode
+from ORCA.utils.typeconvert import ToUnicode
 from os.path                import basename
 from os.path                import isfile
 from ORCA.utils.Path        import AdjustPathToUnix
@@ -75,21 +60,25 @@ class cFileName:
             self._CreateFinal()
             return self.uFinal
 
-    def __add__(self, uFile: str) ->cFileName:
-        if isinstance(uFile, str):
+    def __add__(self, vFile: Union[str,cFileName]) ->cFileName:
+        if isinstance(vFile, str):
             oRet: cFileName = copy(self)
-            oRet.uRaw    += uFile
+            oRet.uRaw    += vFile
             oRet.bDirty  = True
 
             if Logger.level ==logging.DEBUG:
                 for uChar in '/\\:':
-                    if uChar in self.uRaw:
+                    if uChar in vFile:
                         LogError(uMsg='do not pass full strings to a filename (use import)', bTrackStack=True)
 
             return oRet
+        elif isinstance(vFile, cFileName):
+            oRet: cFileName = copy(self)
+            oRet.uRaw+=vFile.uRaw
+            oRet.bDirty = True
+            return oRet
         else:
-            LogError(uMsg=f'cFileName, illegal add: {str(type(uFile))}')
-
+            LogError(uMsg=f'cFileName, illegal add: {str(type(vFile))}')
         return self
 
     def __radd__(self, uOther: str) ->str:
@@ -101,6 +90,32 @@ class cFileName:
     @property
     def basename(self) ->str:
         return self.uRaw
+
+    @property
+    def extension(self) ->str:
+        try:
+            uBaseName:str   = self.basename
+            iPos:int        = uBaseName.rfind('.')
+            if iPos>0:
+                return uBaseName[iPos+1:]
+            else:
+                return ''
+        except Exception:
+            Logger.error(f'Unable to get extension of {uBaseName}')
+            return ''
+
+    @property
+    def basename_without_extension(self) ->str:
+        try:
+            uBaseName: str = self.basename
+            uExtension: str = self.extension
+            if not uExtension:
+                return uBaseName
+            return uBaseName[:len(uBaseName)-len(uExtension)-1]
+        except Exception:
+            Logger.error(f'Unable to get basename without extension of {uBaseName}')
+            return uBaseName
+
 
     @property
     def string(self) ->str:
@@ -161,7 +176,7 @@ class cFileName:
     def ImportFullPath(self,*,uFnFullName: str) ->cFileName:
         if uFnFullName.startswith('$var('):
             if uFnFullName.endswith(')'):
-                if not uSeparator in uFnFullName:
+                if '/' not in uFnFullName and '\\' not in uFnFullName:
                     Logger.warning(f'Variable on FileName needs to replaced on import, is this what you want?: {uFnFullName}')
                     uFnFullName = ReplaceVars(uFnFullName)
 
@@ -245,20 +260,21 @@ class cFileName:
             f = None
             try:
                 #should work for all xml files
-                f= codecs.open(str(self), 'r', encoding='utf-8')
+                #f= codecs.open(str(self), 'r', encoding='utf-8')
+                f = open(str(self), 'r', encoding='utf-8', newline='')
                 read_data = f.read()
             except Exception:
                 if f is not None:
                     f.close()
                 # should work for common other files
                 try:
-                    f = codecs.open(str(self), 'r', encoding='latin1')
+                    f = open(str(self), 'r', encoding='latin1', newline='')
                     read_data = f.read()
                 except Exception:
                     #fallback
                     if f is not None:
                         f.close()
-                    f = codecs.open(str(self), 'r', encoding='utf-8', errors='ignore')
+                    f = open(str(self), 'r', encoding='utf-8', errors='ignore', newline='')
                     read_data = f.read()
             f.close()
             return read_data
@@ -266,3 +282,18 @@ class cFileName:
             uMsg= f'can\'t load file [{self}] : {e}  '
             Logger.error (uMsg)
             return ''
+
+    def Create(self):
+        """
+        Creates a file: not truncating it, not opening it
+        :rtype: bool
+        :return: True / False
+        """
+        try:
+            f= open(str(self), 'a')
+            f.close()
+        except Exception as e:
+            uMsg= f'can\'t create file [{self}] : {e}  '
+            Logger.error (uMsg)
+            return False
+        return True

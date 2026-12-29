@@ -1,23 +1,8 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -29,6 +14,7 @@ from kivy.uix.button        import Button
 from kivy.uix.gridlayout    import GridLayout
 from kivy.metrics           import dp
 from kivy.clock             import ClockEvent
+from kivy.clock             import Clock
 
 from ORCA.utils.LogError    import LogError
 from ORCA.scripts.BaseScript import cBaseScript
@@ -54,6 +40,7 @@ class cDiscoverScriptTemplate(cBaseScript):
 
     def RunScript(self, *args, **kwargs) -> Dict:
         """ main entry point to run the script """
+        super().RunScript(*args, **kwargs)
         if 'createlist' in kwargs:
             self.oGrid = kwargs['oGrid']
             return self.CreateDiscoverList()
@@ -128,3 +115,13 @@ class cDiscoverScriptTemplate(cBaseScript):
         if not bNotFinished:
             self.ClockCheck.cancel()
             self.SendEndNotification()
+
+    def StartFinishedCheck(self) -> None:
+        """
+        Starts the timer, which checks, if all discover threads have finished (see CheckFinished)
+        A timer of a previous run (eg discover restarted, while the previous run is still running) is stopped before,
+        otherwise it would never be stopped and would send end notifications forever
+        """
+        if self.ClockCheck is not None:
+            self.ClockCheck.cancel()
+        self.ClockCheck = Clock.schedule_interval(self.CheckFinished, 0.1)

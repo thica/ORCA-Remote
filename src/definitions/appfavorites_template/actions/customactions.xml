@@ -48,7 +48,7 @@
           <action1 name="Create Config Name part 2"        string="modifyvar" varname="tmpconfigname" operator="fromvar"  />
           <action name="Stop App with given Interface"    string="Send Close Application" interface="$var(tmpinterfacename)" configname="$var(tmpconfigname)" condition="'$var(tmpinterfacename)'!=''"/>
           <action name="Stop App with default interface"  string="Send Close Application" condition="'$var(tmpinterfacename)'==''"/>
-          <action name="wait for app to stop"             string="wait 2000"  />
+          <action name="wait for app to stop"             string="wait 4000"  />
           <action name="Start App with given Interface"   string="Send Start Application" interface="$var(tmpinterfacename)" configname="$var(tmpconfigname)" condition="'$var(tmpinterfacename)'!=''"/>
           <action name="Start App with default interface" string="Send Start Application" condition="'$var(tmpinterfacename)'==''"/>
       <action name="endif"                                string="endif"  />
@@ -92,7 +92,7 @@
         <action name="Create Config Name part 2"          string="modifyvar" varname="tmpconfigname" operator="fromvar"  />
         <action name="Stop App with given Interface"      string="Send Close Application" interface="$var(tmpinterfacename)" configname="$var(tmpconfigname)" condition="'$var(tmpinterfacename)'!=''"/>
         <action name="Stop App with default interface"    string="Send Close Application" condition="'$var(tmpinterfacename)'==''"/>
-        <action name="wait for app to stop"               string="wait 2000"  />
+        <action name="wait for app to stop"               string="wait 4000"  />
         <action name="Start App with given Interface"     string="Send Start Application" interface="$var(tmpinterfacename)" configname="$var(tmpconfigname)" condition="'$var(tmpinterfacename)'!=''"/>
         <action name="Start App with default interface"   string="Send Start Application" condition="'$var(tmpinterfacename)'==''"/>
     </action>

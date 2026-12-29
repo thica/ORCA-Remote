@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from __future__ import annotations
@@ -41,11 +41,10 @@ from ORCA.scripttemplates.Template_Discover import cDiscoverScriptTemplate
 from ORCA.ui.ShowErrorPopUp                 import ShowMessagePopUp
 from ORCA.utils.FileName                    import cFileName
 from ORCA.utils.LogError                    import LogError
-from ORCA.utils.TypeConvert                 import ToBool
-from ORCA.utils.TypeConvert                 import ToBytes
-from ORCA.utils.TypeConvert                 import ToFloat
-from ORCA.utils.TypeConvert                 import ToUnicode
-from ORCA.utils.TypeConvert                 import ToInt
+from ORCA.utils.typeconvert                 import ToBool
+from ORCA.utils.typeconvert                 import ToBytes
+from ORCA.utils.typeconvert                 import ToFloat
+from ORCA.utils.typeconvert                 import ToInt
 from ORCA.vars.QueryDict                    import TypedQueryDict
 from ORCA.Globals import Globals
 
@@ -121,7 +120,7 @@ class cDiscoverScriptTemplate_Broadcast(cDiscoverScriptTemplate):
 
     def Discover(self,**kwargs) -> Dict:
 
-        self.dReq.clear()
+        # self.dReq is not cleared: threads of a previous run (if still running) still use it. GetRequests creates a new one
         uConfigName:str              = kwargs.get('configname',self.uConfigName)
         oSetting:cBaseScriptSettings = self.GetSettingObjectForConfigName(uConfigName=uConfigName)
         self.dReq                    = self.GetRequests(kwargs)
@@ -159,7 +158,7 @@ class cDiscoverScriptTemplate_Broadcast(cDiscoverScriptTemplate):
                 else:
                     self.ShowNotFoundMessage()
             else:
-                self.ClockCheck=Clock.schedule_interval(self.CheckFinished,0.1)
+                self.StartFinishedCheck()
             return self.CreateResult(bEmpty=True)
 
         except Exception as e:
@@ -188,7 +187,7 @@ class cThread_DiscoverTemplate_Broadcast(threading.Thread):
     oWaitLock = threading.Lock()
 
     def __init__(self, bOnlyOnce:bool,dReq:TypedQueryDict,uIPVersion:str, uST:str,fTimeOut:float,oCaller:cDiscoverScriptTemplate_Broadcast):
-        threading.Thread.__init__(self)
+        threading.Thread.__init__(self, daemon=True)
         self.iReceiveSize:int   = 1024
         self.bOnlyOnce:bool     = bOnlyOnce
         self.uIPVersion:str     = uIPVersion
@@ -246,7 +245,6 @@ class cThread_DiscoverTemplate_Broadcast(threading.Thread):
                                     dRet.uFoundHostName = socket.gethostbyaddr(dRet.uFoundIP)[0]
                             except Exception as e:
                                 # Logger.error("Cant get Hostname:"+dRet.uFoundIP+" "+str(e))
-                                i=1
                                 pass
                             uTageLine:str = self.CreateTagLine(dRet=dRet)
                             if self.oCaller.dDevices.get(uTageLine) is None or uTageLine=='':
@@ -289,7 +287,7 @@ class cThread_DiscoverTemplate_Broadcast(threading.Thread):
 
     def SendFoundNotification(self,dRet:TypedQueryDict):
         """ needs to be overwritten """
-        Globals.oNotifications.SendNotification(uNotification='DISCOVER_SCRIPTFOUND',uDescription=f"from {self.uScriptTitle}",
+        Globals.oNotifications.SendNotification(uNotification='DISCOVER_SCRIPTFOUND',uDescription=f"from {self.oCaller.uScriptTitle}",
                                             **{"script": self, "scriptname": self.oCaller.uObjectName, "line": [dRet.uFoundIP, dRet.uFoundHostName, dRet.uFoundManufacturer, dRet.uFoundModel, dRet.uFoundFriendlyName, dRet.uFoundServiceType],
                                                "device": dRet})
 

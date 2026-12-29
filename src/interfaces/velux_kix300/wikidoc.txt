@@ -1,11 +1,14 @@
 '''
 WikiDoc:Doc
 WikiDoc:Context:Interfaces
-WikiDoc:Page:Interfaces-android_adb
-WikiDoc:TOCTitle:android_adb
-= android_adb =
-The ADB interface sends commands to an Android device using the adb interface by LAN. Control by USB cable is not supported. This is a bi-directional interface, which means, that the interface can read information.
-The interface supports several actions/commands, so codesets files are required. The interface supports discover of of devices by uPnP.
+WikiDoc:Page:Interfaces-velux_kix300
+WikiDoc:TOCTitle:velux_kix300
+= velux_kix300 =
+The Velux interface controls Velux shutters using the Velux Active KIX 300. The commands are sent to the Velux cloud, so an internet connection and a Velux account are required. This is a bi-directional interface, which means, that the interface can read information.
+
+The interface uses the Python module veluxtinyapi (https://github.com/thica/veluxtinyapi), which is installed together with the interface.
+
+= Settings =
 
 The following settings are supported by the interface
 <div style="overflow:auto; ">
@@ -14,102 +17,58 @@ The following settings are supported by the interface
 ! align="left" | Description
 |-
 |Host
-|Host-Name or IP-Address of your android device. Could be "discover" as well. For "discover" you need to set the discover parameters of your Android device.
-Could be "linked:interfacename:configname:parametername". In this case, the host/ip-address will be pulled from a different interface.
+|Address of the Velux cloud. Default is https://app.velux-active.com
 |-
-|Port
-|Port Address of your adb interfaces. Defaults is 5555
+|User
+|The user name (email address) of your Velux account
+|-
+|Password
+|The password of your Velux account
 |-
 |FNCodeset
-|Filename of your codeset. Without path
+|Filename of your codeset. Without path. Default is CODESET_velux_kix300.xml
 |-
-|DiscoverManufacturer
-|For Autodiscover: The discover manufacturer of your device
-|-
-|DiscoverModels
-|For Autodiscover: List of models which are accepted by discover. Seperated by commata
-|-
-|DiscoverPrettyName
-|For Autodiscover: Pretty name of the device to discover
-|-
-|DiscoverServiceTypes
-|For Autodiscover: Service Types to discover. Defaults to "urn:dial-multiscreen-org:service:dial:1"
-|-
-|DiscoverTimeOut
-|For Autodiscover: Timeout to discover a device in seconds. Defaults to 5
-|-
-|SaveDiscoveredIP
-|For Autodiscover: Flag if the discovered IP should be saved. Prevents to discover every app start.
-|-
-|OldDiscoveredIP
-|For Autodiscover: The last discoverd IP-Address. Delete, if you want the force a new discover
-|-
-|TimeToClose
-|Timeout in seconds, until the connection from the interface to the device will be close.
-* -1 The connection will not be closed
-* 0 The connection will be closed immediately
-* all other, Timeout in seconds
+|RetryCount
+|Number of tries to send a command
 |-
 |DisableInterFaceOnError
 |Disables the interface, if an error occurs. Prevents the interface to continue to send commands to a broken connection.
-|-
-|DisconnectInterFaceOnSleep
-|Disconnects the interface, when your remote control device goes to sleep
 |}</div>
 
-Discover uses the upnp discover protocol. Pleaser refer to the discover upnp documentation for details on discover.
+= Commands =
 
-You need to define the codeset filename, which contains the command set for your device
+A command is given as a json string with the elements "method" and "params". The default codeset contains all commands.
 
-A codeset file could look like that (shortened version):
+{| class="wikitable"
+! align="left" | Method
+! align="left" | Parameter
+! align="left" | Description
+|-
+|logon
+|
+|Logs on to the Velux account. This is done automatically on connect
+|-
+|gethome
+|
+|Reads all homes with their rooms and devices
+|-
+|getroomdevices
+|home, room
+|Returns the names of all devices of a room. Needs a "gethome" first
+|-
+|getdevicestate
+|home, room, device
+|Returns the position of a device (0 = closed to 100 = open), -1 on error. This is the position at the time of the last "gethome"
+|-
+|setdevicestate
+|home, room, device, position
+|Sets the position of a device: 0 to 100, or one of "open", "opened", "up", "close", "closed", "down"
+|}
+
+Example of a codeset command:
 
 <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
-<?xml version='1.0' encoding='UTF-8'?>
-<!-- Translates Orca Actions to Interface Commands action = Orca Action String -->
-<codeset>
-  <!-- KEYCODE_DPAD_CENTER /  enter=66-->
-  <action string="codeset" name='ok' waitforresponse='0' cmd='Shell' params="input keyevent 23" />
-  <!-- KEYCODE_DPAD_XXXX -->
-  <action string="codeset" name='left' waitforresponse='0' cmd='Shell' params="input keyevent 21" />
-</codeset>
+<action string="codeset" name='setdevicestate' waitforresponse='1' cmd='{"method": "setdevicestate",  "params": {"home":"$cvar(home)","room": "$cvar(room)","device": "$cvar(device)","position": "$cvar(position)"}}' />
 </syntaxhighlight></div>
-
-{| class="wikitable"
-! align="left" | Attribute
-! align="left" | Description
-|-
-|action
-|Defines, to which ORCA action the  command should be send
-|-
-|getvar
-|This defines, which information will be collected from the json respons., Only the last attribute will be used. If an attribute belongs to a list, only the first list entry is parsed.
-|-
-|ldestvar
-|This defines, which variable should be set by the information parsed by getvar. This variable is local to the interface and local to the configuration
-|-
-|gdestvar
-|This defines, which variable should be set by the information parsed by getvar. This variable is global to all ORCA functions
-|-
-|cmd
-|This is the command to transmit using adb.
-|}
-
-Variable replacement: You can use variable placeholder to use variables in your adb command string
-
-{| class="wikitable"
-! align="left" | var
-! align="left" | Description
-|-
-|var()
-|Uses a global variable name to be replaced
-|-
-|lvar()
-|Uses a language variable name to be replaced
-|-
-|cvar()
-|Uses a local variable to be replaced
-|}
-
-You can have as much actions as you like in your codeset file. You can use the same codeset file for several configurations. You should have a "ping" command in your codeset
 WikiDoc:End
 '''

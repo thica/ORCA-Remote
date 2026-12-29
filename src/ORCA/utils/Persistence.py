@@ -1,23 +1,7 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from xml.etree.ElementTree  import Element
 from xml.etree.ElementTree  import SubElement
@@ -27,10 +11,8 @@ import ORCA.vars.Globals
 from ORCA.Globals import Globals
 
 from ORCA.utils.LogError                import LogError
-from ORCA.utils.TypeConvert             import EscapeUnicode
 from ORCA.utils.XML                     import LoadXMLFile
 from ORCA.utils.XML                     import XMLPrettify
-from ORCA.vars.Replace                  import ReplaceVars
 from ORCA.vars.Access                   import GetVar
 from ORCA.vars.Access                   import SetVar
 
@@ -40,7 +22,6 @@ class cPersistence:
         self.uCurrentPage:str = ''
 
     def Register(self):
-        return
         if Globals.bPersistence_OnSleep:
             Globals.oNotifications.RegisterNotification(uNotification='on_pause',  fNotifyFunction=self.Write, uDescription='Write Persistence File (Sleep)')
         if Globals.bPersistence_OnPageStart:
@@ -49,7 +30,9 @@ class cPersistence:
         Globals.oNotifications.RegisterNotification(uNotification='on_resume', fNotifyFunction=self.Kill, uDescription='Delete Persistence File')
 
     def Write(self,**kwargs) -> None:
+
         return
+
         try:
 
             oVal: Element
@@ -77,12 +60,14 @@ class cPersistence:
 
         except Exception as e:
             LogError(uMsg="Failed to write persistence data",oException=e)
+            print (uContent)
 
-    def Kill(self,**kwargs) -> None:
+    @staticmethod
+    def Kill(**kwargs) -> None:
         Globals.oFnPersistence.Delete()
 
-    def Read(self) -> None:
-        return
+    @staticmethod
+    def Read() -> None:
         try:
             Logger.debug('Read Persistence data [vars]')
             oXMLRoot: Element = LoadXMLFile(oFile=Globals.oFnPersistence)
@@ -90,7 +75,8 @@ class cPersistence:
             SetVar(uVarName='PERSISTENCESTARTPAGE',oVarValue=GetVar(uVarName='CURRENTPAGE'))
         except Exception as e:
             LogError(uMsg="Failed to read persistence data",oException=e)
+        cPersistence.Kill()
 
-    def HasOldSession(self) -> bool:
-        return False
+    @staticmethod
+    def HasOldSession() -> bool:
         return Globals.oFnPersistence.Exists()

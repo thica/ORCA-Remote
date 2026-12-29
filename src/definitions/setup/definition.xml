@@ -6,7 +6,7 @@
     <defaultfont>Sans</defaultfont>
     <fontsize_button>%h30</fontsize_button>
     <fontsize_text>%h30</fontsize_text>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
     <installationhint>$lvar(setup_10000)</installationhint>
     <orientations>landscape</orientations>
   </def_parameter>
@@ -20,8 +20,8 @@
       <description language='English'>First definition to show, if no default definition has been chosen</description>
       <description language='German'>Erste Definition bei Programmstart, falls keine andere Definition gewählt wurde</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/setup</local>
@@ -36,6 +36,8 @@
         </dependency>
       </dependencies>
       <skipfiles>
+        <file>$var(APPLICATIONPATH)/definitions/setup/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/setup/scriptsettings*</file>
         <file>$var(APPLICATIONPATH)/definitions/setup/atlas*</file>
       </skipfiles>
     </entry>

@@ -3,7 +3,7 @@
 <strings>
     <!--Custom Strings -->
     <string id="gardena_10001">Verbinde ...</string>
-    <string id="gardena_10002">Hole Daten ...</string>
+    <string id="gardena_10002">Gardena: Hole Daten ...</string>
     <string id="gardena_10003">Daten aktualisieren</string>
     <string id="gardena_10010">Aktionen</string>
     <string id="gardena_10011">Aussen Temperatur</string>

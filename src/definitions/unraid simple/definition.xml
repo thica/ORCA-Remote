@@ -8,9 +8,9 @@
     <fontsize_button>%h30</fontsize_button>
     <fontsize_text>%h30</fontsize_text>
     <author>Carsten Thielepape</author>
-    <version>6.0.0</version>
+    <version>7.0.0</version>
     <orientations>portrait,landscape</orientations>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
     <definitionvars>{"definition_alias_unraid":"UNRAID"}</definitionvars>
   </def_parameter>
 
@@ -49,7 +49,6 @@
         <setting name="TerminalType" parameter="linux"/>
         <setting name="FNCodeset" parameter="CODESET_telnet2_UNRAID.xml"/>
         <setting name="DisableInterFaceOnError" parameter="0"/>
-        <setting name="DisconnectInterFaceOnSleep" parameter="0"/>
       </configuration>
      </interface>
     <interface name="wake_on_lan">
@@ -69,8 +68,8 @@
       <description language='English'>Simple UNRAID remote to power on / off</description>
       <description language='German'>Einfache Unraid Fernbedienung, zum ein/ausschalten</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/unraid simple</local>
@@ -90,6 +89,7 @@
       </dependencies>
       <skipfiles>
         <file>$var(APPLICATIONPATH)/definitions/unraid simple/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/unraid simple/scriptsettings*</file>
         <file>$var(APPLICATIONPATH)/definitions/unraid simple/atlas*</file>
       </skipfiles>
     </entry>

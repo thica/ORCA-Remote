@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 
@@ -33,10 +33,10 @@ from ORCA.utils.Path                        import cPath
 from ORCA.interfaces.BaseInterface          import cBaseInterFace
 from ORCA.interfaces.BaseInterfaceSettings  import cBaseInterFaceSettings
 from ORCA.vars.Replace                      import ReplaceVars
-from ORCA.utils.TypeConvert                 import ToUnicode
+from ORCA.utils.typeconvert                 import ToUnicode
 from ORCA.vars.Access                       import SetVar
 from ORCA.utils.FileName                    import cFileName
-from ORCA.utils.TypeConvert                 import ToDic
+from ORCA.utils.typeconvert                 import ToDic
 from ORCA.action.Action import cAction
 from ORCA.actions.ReturnCode                import eReturnCode
 from ORCA.Globals import Globals
@@ -56,9 +56,13 @@ else:
       <description language='English'>Interface control Velux KIX300</description>
       <description language='German'>Interface um das Velux KIX300 zu steuern</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
+        <source>
+          <sourcefile>thica/veluxtinyapi:Repository_v1.0.0/veluxtinyapi.zip</sourcefile>
+          <targetpath>interfaces/velux_kix300</targetpath>
+        </source>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/velux_kix300</local>
           <sourcefile>$var(REPOSITORYWWWPATH)/interfaces/velux_kix300.zip</sourcefile>
@@ -68,6 +72,7 @@ else:
       <dependencies>
       </dependencies>
       <skipfiles>
+        <file>*/veluxtinyapi/*.py</file>
       </skipfiles>
     </entry>
   </repositorymanager>
@@ -149,8 +154,8 @@ class cInterface(cBaseInterFace):
         self.oObjectConfig.dDefaultSettings['TimeToClose']['active']                 = 'disabled'
         self.oObjectConfig.dDefaultSettings['RetryCount']['active']                  = 'enabled'
         self.oObjectConfig.dDefaultSettings['DisableInterFaceOnError']['active']     = 'enabled'
-        self.oObjectConfig.dDefaultSettings['DisconnectInterFaceOnSleep']['active']  = 'enabled'
         self.oObjectConfig.dDefaultSettings['DiscoverSettingButton']['active']       = 'disabled'
+        self.oObjectConfig.dDefaultSettings['RetryCount']['active']                  = 'enabled'
 
     def DeInit(self,**kwargs) -> None:
         super().DeInit(**kwargs)
@@ -182,6 +187,9 @@ class cInterface(cBaseInterFace):
 
         while iTryCount<oSetting.aIniSettings.iRetryCount:
             iTryCount+=1
+            if iTryCount>1:
+                oSetting.Disconnect()
+
             oSetting.Connect()
             if oSetting.bIsConnected:
                 try:
@@ -230,12 +238,15 @@ class cInterface(cBaseInterFace):
                             uModuleName:str=dParams.get('device', '')
                             uPosition: str = dParams.get('position', '')
                             oResult=oSetting.oDevice.SetState(uHomeName=uHomeName, uRoomName=uRoomName, uModuleName=uModuleName, uState=uPosition)
+                            if not oResult:
+                                self.ShowError(uMsg=f'can\'t set status for {uHomeName} / {uRoomName} / {uModuleName}: {oSetting.oDevice.uErrText}', uParConfigName=oSetting.uConfigName)
+                                eRet: eReturnCode = eReturnCode.Error
                         except Exception as e:
                             self.ShowError(uMsg=f'can\'t set status for {uHomeName} / {uRoomName} / {uModuleName}', uParConfigName=oSetting.uConfigName,oException=e)
                             eRet: eReturnCode = eReturnCode.Error
 
                     else:
-                        self.ShowError(uMsg=f'Unknown Command {uCmd}', uParConfigName=oSetting.uConfigName, oException=e)
+                        self.ShowError(uMsg=f'Unknown Command {uCmd}', uParConfigName=oSetting.uConfigName)
                         oResult = []
                         eRet: eReturnCode = eReturnCode.Error
                         break

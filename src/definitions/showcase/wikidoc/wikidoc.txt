@@ -37,7 +37,7 @@ This definition has the following settings:
 ! align="left" | Description
 |-
 |colorpickercolor
-|The initial color for the [[Widgets-COLORPICKER:colorpicker]] widget
+|The initial color for the [[Widgets-COLORPICKER|colorpicker]] widget
 |}</div>
 WikiDoc:End
 '''

@@ -1,23 +1,7 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing import List
 from typing import Optional
@@ -31,6 +15,7 @@ import math
 from kivy.app                              import App
 from kivy.clock                            import Clock
 from kivy.config                           import Config as kivyConfig
+from kivy.config                           import ConfigParser as OrcaConfigParser
 
 # noinspection PyProtectedMember
 from kivy.logger                           import FileHandler
@@ -38,20 +23,27 @@ from kivy.logger                           import Logger
 from kivy.metrics                          import Metrics
 from kivy.uix.settings                     import SettingsWithSpinner
 from kivy.uix.widget                       import Widget
+
+import ORCA.utils.wait.Globals
+# from mwclient                               import NoWriteApi
 # from kivy.core.window                      import Window
-from kivy.config                           import ConfigParser as OrcaConfigParser
 
 from ORCA.action.Actions                   import cActions
 from ORCA.Globals                          import Globals
-from ORCA.Globals_Init                     import Globals_Init
-from ORCA.action.Queue import ClearQueue
+from ORCA.Globals_Init                     import Globals_InitObjects
+from ORCA.Globals_Init                     import Globals_InitRootDirs
+from ORCA.action.Queue                     import ClearQueue
 from ORCA.definition.DefinitionContext     import SetDefinitionPathes
 from ORCA.definition.DefinitionPathes      import cDefinitionPathes
 from ORCA.definition.Definitions           import GetDefinitionFileNameByName
 from ORCA.download.InstalledReps           import cInstalledReps
+from ORCA.download.DownLoadSettings        import GetCoreSource
+from ORCA.download.DownLoadSettings        import IsSourceLoaded
 from ORCA.screen.Screen_Init               import cTheScreenWithInit
 from ORCA.settings.AppSettings             import Build_Settings
 from ORCA.ui.ShowErrorPopUp                import ShowErrorPopUp
+from ORCA.ui.BasePopup                     import IsPopupActive
+from ORCA.ui.BasePopup                     import CloseActivePopup
 from ORCA.utils.Atlas                      import ClearAtlas
 from ORCA.utils.Atlas                      import CreateAtlas
 from ORCA.utils.ConfigHelpers              import Config_GetDefault_Bool
@@ -62,25 +54,20 @@ from ORCA.utils.ConfigHelpers              import Config_GetDefault_Str
 from ORCA.utils.FileName                   import cFileName
 from ORCA.utils.LogError                   import LogError
 from ORCA.utils.Path                       import cPath
-from ORCA.utils.Platform                   import OS_GetDefaultNetworkCheckMode
-from ORCA.utils.Platform                   import OS_GetDefaultStretchMode
-from ORCA.utils.Platform                   import OS_GetGatewayV4
-from ORCA.utils.Platform                   import OS_GetGatewayV6
-from ORCA.utils.Platform                   import OS_GetIPAddressV4
-from ORCA.utils.Platform                   import OS_GetIPAddressV6
-from ORCA.utils.Platform                   import OS_GetInstallationDataPath
-from ORCA.utils.Platform                   import OS_GetInterfaceName
-from ORCA.utils.Platform                   import OS_GetLocale
-from ORCA.utils.Platform                   import OS_GetMACAddress
-from ORCA.utils.Platform                   import OS_GetSubnetV4
-from ORCA.utils.Platform                   import OS_GetSubnetV6
-from ORCA.utils.Platform                   import OS_GetUserDataPath
-from ORCA.utils.Platform                   import OS_GetUserDownloadsDataPath
-from ORCA.utils.Platform                   import OS_GetWindowSize
+from ORCA.utils.platform                   import OS_GetDefaultNetworkCheckMode
+from ORCA.utils.platform                   import OS_GetDefaultStretchMode
+from ORCA.utils.platform                   import OS_GetInstallationDataPath
+from ORCA.utils.platform                   import OS_GetLocale
+from ORCA.utils.platform                   import OS_GetUserDataPath
+from ORCA.utils.platform                   import OS_GetUserDownloadsDataPath
+from ORCA.utils.platform                   import OS_GetUserDocumentsDataPath
+from ORCA.utils.platform                   import OS_GetWindowSize
+from ORCA.utils.platform                   import OS_RegisterStackDump
 from ORCA.utils.Sleep                      import fSleep
-from ORCA.utils.TypeConvert                import ToFloat
-from ORCA.utils.TypeConvert                import ToUnicode
-from ORCA.utils.TypeConvert                import ToIntVersion
+from ORCA.utils.typeconvert                import ToFloat
+from ORCA.utils.typeconvert                import ToUnicode
+from ORCA.utils.typeconvert                import ToIntVersion
+from ORCA.utils.typeconvert                import ToStringVersion
 from ORCA.utils.wait.StartWait             import StartWait
 from ORCA.utils.wait.StopWait              import StopWait
 from ORCA.vars.Access                      import SetVar
@@ -100,33 +87,28 @@ class ORCA_App(App):
         App.__init__(self)
 
         # Don't Move or change
-        self.sVersion="6.0.0"
-        self.sBranch="Florence"
+        self.sVersion="7.0.0"
+        self.sBranch="Geneva"
 
-        Globals_Init(oApp=self)
+        Globals_InitObjects(oApp=self)
 
         #todo: Remove in release
-        #Logger.setLevel(logging.DEBUG)
+        Logger.setLevel(logging.DEBUG)
+        # Logger.disabled=True
 
-        SetVar(uVarName = 'REPVERSION', oVarValue = ToUnicode(Globals.iVersion))
-
-        self.bClearCaches                                    = False                    # If we install a new app version, all Caches (Atlas/Definition) are cleared
-        self.bDeInitDone                                     = False                    # Flag, if de-initialisation already done
-        self.bOnError                                        = False                    # Flag, if we got an error on app initialisation, Mainly used, if we can't find the ORCA definition files to give the user a chance to adjust the path
-        self.bOnWait                                         = False                    # Flag, which shows, that a user has opened a questions No further actions behind this by now
-        self.oDiscoverList                                   = None                     # Objects which represents the result of all discover scripts
-        self.oInput                                          = None
-        self.oWaitMessage                                    = None
-        self.settings_cls                                    = SettingsWithSpinner
-        self.title                                           = 'ORCA - Open Remote Control Application'
-        self.oFnConfig                                       = None
-        self.uDefinitionToDelete                             = ''
-        self.oPathSkinRoot                                   = None
-        self.uSoundsName                                     = ''
-        self.tOldSize                                        = (0,0)
-
-        SetVar(uVarName = 'WAITFORROTATION', oVarValue = '0')
-        OS_GetWindowSize()
+        self.bClearCaches:bool      = False                    # If we install a new app version, all Caches (Atlas/Definition) are cleared
+        self.bDeInitDone:bool       = False                    # Flag, if de-initialisation already done
+        self.bOnError:bool          = False                    # Flag, if we got an error on app initialisation, Mainly used, if we can't find the ORCA definition files to give the user a chance to adjust the path
+        self.bOnWait:bool           = False                    # Flag, which shows, that a user has opened a questions No further actions behind this by now
+        self.oDiscoverList          = None                     # Objects which represents the result of all discover scripts
+        self.oInput                 = None
+        self.oWaitMessage           = None
+        self.oFnConfig              = None
+        self.uDefinitionToDelete    = ''
+        self.uSoundsName:str        = ''
+        self.tOldSize:tuple         = (0,0)
+        self.settings_cls           = SettingsWithSpinner
+        self.title                  = 'ORCA - Open Remote Control Application'
         Logger.info(f'Init: ORCA Remote Application started: Version {Globals.uVersion} ({Globals.uPlatform}):')
 
     def build(self) -> Optional[Widget]:
@@ -137,12 +119,14 @@ class ORCA_App(App):
         and after that the schedule all init functions
         Init is scheduled to update the splash screen for progress
         """
-
         try:
             # Window.borderless = True
-            Globals.oCheckPermissions.Wait()
+            # Globals.oCheckPermissions.Wait()
+            OS_RegisterStackDump()
             kivyConfig.set('graphics', 'kivy_clock', 'interrupt')
-            kivyConfig.set('kivy','log_maxfiles','3')
+            if Globals.uPlatform=='android':
+                kivyConfig.set('graphics', 'borderless', '1')
+            kivyConfig.set('kivy',     'log_maxfiles','3')
             Globals.oTheScreen = cTheScreenWithInit()               # Create the Screen Object
             Clock.schedule_once(self.Init_ReadConfig, 0)    # Trigger the scheduled init functions
             return Globals.oTheScreen.oRootSM                       # And return the root object (black background at first instance)
@@ -152,14 +136,23 @@ class ORCA_App(App):
     # noinspection PyUnusedLocal
     def On_Size(self, win, size) ->None:
         """ Function called by the Framework, when the size or rotation has changed """
+        Logger.debug(f'Resize/rotation detected {size[0]:d} {size[1]:d}')
+        Clock.schedule_once(self.On_Size_Scheduled,0.1)
+
+
+    def On_Size_Scheduled(self,*largs):
+
+        #just to bypass a further bug, as size is not valid in the original call, just after nexte frame
+
+        size = OS_GetWindowSize()
+
+        from kivy.core.window import Window
+        size = Window.system_size
 
         if self.tOldSize==size:
-            return None
+            return False
 
-        Logger.debug(f'Resize/rotation detected {size[0]:d} {size[1]:d}')
-        # todo: remove after Kivy Bug has been removed
-        size = (Globals.iAppWidth, Globals.iAppHeight)
-
+        Logger.debug(f'Resize/rotation detected (2) {size[0]:d} {size[1]:d}')
         self.tOldSize = size
         Globals.iAppWidth, Globals.iAppHeight = size
 
@@ -177,15 +170,13 @@ class ORCA_App(App):
         Globals.oTheScreen.AdjustRatiosAfterResize()
         return None
 
+
     # noinspection PyUnusedLocal
     def Init_ReadConfig(self, *largs) ->bool:
         """
         Called by the timer to continue initialisation after appstart
         More or less all actions after here will be executed by the scheduler/queue
         """
-
-        #from ORCA.utils.ParseResult_Test import ResultParser_Test
-        # ResultParser_Test()
 
         aActions:List[cActions]
 
@@ -197,7 +188,9 @@ class ORCA_App(App):
 
         Globals.oTheScreen.Init()           # Add Global Vars first
         Globals.oInterFaces.Init()          # Create the Interfaces:
+        Globals.oScripts.Init()             # Create the Scripts:
 
+        # If we had an unepected stop of the App, try to resume to last session
         if Globals.bIsPersistenceMode:
             Globals.oPersistence.Read()  # we read the persistence data
             SetVar(uVarName="PERSISTENCESTART", oVarValue="TRUE")
@@ -225,16 +218,13 @@ class ORCA_App(App):
         Or it will get called at the first time installation after we downloaded the setup definition
         in Both cases we restart ORCA to make changes effective
         """
-        Globals.iLastInstalledVersion = Globals.iVersion
-        Globals.oOrcaConfigParser.set('ORCA', 'lastinstalledversion', str(Globals.iLastInstalledVersion))
-        Globals.oOrcaConfigParser.write()
+        uTmp:str
+        uRepType:str
+        uRepName:str
 
-        # if we get called after a repository update caused by  new version install (but not on the first install)
-        # we restart to make the changes effective
-        # todo: check if we just need to skip restart as we might have updated several definitions
-        if Globals.iVersion != Globals.iLastInstalledVersion and Globals.iLastInstalledVersion!=0:
-            # self.ReStart()
-            return True
+        Globals.iLastInstalledVersion = Globals.iVersion
+        Globals.oOrcaConfigParser.set('ORCA', 'lastinstalledversion', ToStringVersion(Globals.iLastInstalledVersion))
+        Globals.oOrcaConfigParser.write()
 
         uTmp, uRepType, uRepName = Globals.oDownLoadSettings.uLast.split(':')
 
@@ -254,9 +244,9 @@ class ORCA_App(App):
         """
         Restarts ORCA, after a definition has been updated
         """
-        Globals.oOrcaConfigParser.set('ORCA', 'lastinstalledversion', str(Globals.iVersion))
+        Globals.iLastInstalledVersion = Globals.iVersion
+        Globals.oOrcaConfigParser.set('ORCA', 'lastinstalledversion', ToStringVersion(Globals.iLastInstalledVersion))
         Globals.oOrcaConfigParser.write()
-        # Globals.iLastInstalledVersion = Globals.iVersion
         StopWait()
         self.ReStart()
         return True
@@ -265,7 +255,7 @@ class ORCA_App(App):
         """
         Checks, if ORCA files are available somewhere
         """
-        oFnCheck = cFileName(Globals.oPathRoot + 'actions')+ 'actions.xml'
+        oFnCheck:cFileName = cFileName(Globals.oPathRoot + 'actions')+ 'actions.xml'
         Logger.debug('Looking for Orca files at ' + str(oFnCheck))
         # if we can't find orca files (tested on the actions xml file), we stop here
         if not oFnCheck.Exists():
@@ -293,28 +283,19 @@ class ORCA_App(App):
             oPathRoot:    This is the path, where to find the (downloaded) ORCA files. Can be changed in the settings
             '''
 
+            Globals.oNetworkDetails.Init()
+
             Globals.oPathAppReal    = OS_GetInstallationDataPath()
             Globals.oPathRoot       = OS_GetUserDataPath()
-            Globals.uIPAddressV4    = OS_GetIPAddressV4()
-            Globals.uIPSubNetV4     = OS_GetSubnetV4()
-            Globals.uIPGateWayV4    = OS_GetGatewayV4()
-
-            dInterfaceNames                 = OS_GetInterfaceName()
-            Globals.uIPInterfaceName_OS     = dInterfaceNames.uOSAdapterName
-            Globals.uIPInterfaceName_Phys   = dInterfaceNames.uPysicalAdapterName
-            Globals.uIPInterfaceName_Nice   = dInterfaceNames.uOSAdapterNiceName
-            Globals.uMACAddressColon, Globals.uMACAddressDash = OS_GetMACAddress()
-
-            # Has a dependency to the interfacename
-            Globals.uIPAddressV6Full= OS_GetIPAddressV6()
-            Globals.uIPAddressV6    = Globals.uIPAddressV6Full.split('%')[0]
-            Globals.uIPSubNetV6     = OS_GetSubnetV6()
-            Globals.uIPGateWayV6    = OS_GetGatewayV6()
             Globals.oPathApp        = cPath(os.getcwd())
-
+            # The protected file /flag indicates, that we are in the development environment, so we will not download anything from the repository
             if str(Globals.oParameter.oPathDebug):
-                Globals.oPathRoot     = Globals.oParameter.oPathDebug
+                # Globals.oPathRoot     = Globals.oParameter.oPathDebug
                 Globals.oPathAppReal  = Globals.oParameter.oPathDebug
+
+            Globals.bProtected = (Globals.oPathAppReal + 'protected').Exists()
+            if Globals.bProtected:
+                Globals.oPathRoot = Globals.oPathApp
 
             Logger.info(f'OrcaAppInit (Root/Real): Path: {Globals.oPathAppReal}')
             Logger.info(f'OrcaAppInit (Root)     : Path: {Globals.oPathRoot}' )
@@ -358,12 +339,8 @@ class ORCA_App(App):
         Reads the complete settings from the orca.ini file
         it will set setting defaults, if we do not have an ini file by now
         """
-        #todo: Temporary
-        if not str(Globals.oParameter.oPathLog):
-            Globals.oParameter.oPathLog=OS_GetUserDownloadsDataPath()
-
         try:
-            if str(Globals.oParameter.oPathLog):
+            if str(Globals.oParameter.oPathLog) and Globals.uPlatform!='android':
                 oPathLogfile = Globals.oParameter.oPathLog
                 oPathLogfile.Create()
                 kivyConfig.set('kivy', 'log_dir', str(oPathLogfile))
@@ -371,9 +348,13 @@ class ORCA_App(App):
                 # uOrgLogFn=Logger.manager.loggerDict['kivy'].handlers[1].filename
                 Logger.debug('Init: Replacing Logfile Location to :'+str(Globals.oParameter.oPathLog))
 
+            if Globals.uDefinitionName == 'setup':
+                Logger.setLevel(logging.DEBUG)
+
+            Globals.oCheckPermissions.Wait()
+
             Globals.fDoubleTapTime  = ToFloat(kivyConfig.getint('postproc', 'double_tap_time')) / 1000.0
             self.oFnConfig          = cFileName(Globals.oPathRoot) + 'orca.ini'
-
             oConfig                 = Globals.oOrcaConfigParser
             oConfig.filename        = str(self.oFnConfig)
             if self.oFnConfig.Exists():
@@ -386,10 +367,7 @@ class ORCA_App(App):
             if '[' in Globals.uDefinitionName:
                 Globals.uDefinitionName = Globals.uDefinitionName[Globals.uDefinitionName.find('[')+1 : Globals.uDefinitionName.find(']')]
 
-            if Globals.uDefinitionName == 'setup':
-                Logger.setLevel(logging.DEBUG)
-
-            oRootPath = Config_GetDefault_Path(oConfig=oConfig, uSection='ORCA', uOption='rootpath', uDefaultValue=str(Globals.oPathRoot))
+            oRootPath = Config_GetDefault_Path(oConfig=oConfig, uSection='ORCA', uOption='rootpath_'+Globals.uPlatform, uDefaultValue=str(Globals.oPathRoot))
             if str(oRootPath):
                 Globals.oPathRoot = oRootPath
             oFnCheck = cFileName(Globals.oPathRoot + 'actions') +'actionsfallback.xml'
@@ -398,11 +376,14 @@ class ORCA_App(App):
 
             Logger.debug(f'Init: Override Path:{Globals.oPathRoot}')
 
-            self.InitRootDirs()
-            Globals.iLastInstalledVersion = Config_GetDefault_Int(oConfig=oConfig, uSection=u'ORCA', uOption='lastinstalledversion', uDefaultValue=Globals.uVersion)
+            Globals_InitRootDirs()
+            # Globals.oCheckPermissions.Wait()
+            try:
+                Globals.iLastInstalledVersion = ToIntVersion(Config_GetDefault_Str(oConfig=oConfig, uSection=u'ORCA', uOption='lastinstalledversion', vDefaultValue=Globals.uVersion))
+            except ValueError as e:
+                LogError(uMsg='App Init: Invalid lastinstalledversion in config, using current version:', oException=e)
+                Globals.iLastInstalledVersion = Globals.iVersion
 
-            # The protected file /flag indicates, that we are in the development environment, so we will not download anything from the repository
-            Globals.bProtected = (Globals.oPathRoot + 'protected').Exists()
             if Globals.bProtected:
                 SetVar(uVarName = 'PROTECTED', oVarValue = '1')
             else:
@@ -418,6 +399,8 @@ class ORCA_App(App):
                 oInstalledRep.uName = Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption=uKey, vDefaultValue='')
                 uKey = f'installedrep{i:d}_version'
                 oInstalledRep.iVersion = Config_GetDefault_Int(oConfig=oConfig, uSection='ORCA', uOption=uKey, uDefaultValue='0')
+                uKey = f'installedrep{i:d}_source'
+                oInstalledRep.uSource = Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption=uKey, vDefaultValue='')
 
                 if not oInstalledRep.uName == '':
                     uKey = f'{oInstalledRep.uType}:{oInstalledRep.uName}'
@@ -428,14 +411,16 @@ class ORCA_App(App):
 
             del Globals.aRepositories[:]
 
-            # get the configured repos
+            # get the configured repos, we have changed to Github, so lets replace old values
             for i in range(Globals.iCntRepositories):
                 if i == 0:
-                    uDefault = 'https://www.orca-remote.org/repositories/ORCA_$var(REPVERSION)/repositories'
+                    uDefault = 'thica/ORCA-Remote:Repository_ORCA_$var(REPVERSION)'
                 else:
                     uDefault = ''
                 uKey = 'repository' + str(i)
                 uRep = ReplaceVars(Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption=uKey, vDefaultValue=uDefault))
+                if i==0:
+                    uRep = ReplaceVars(uDefault)
                 Globals.aRepositories.append(uRep)
 
                 # we add some values for state, which helps for the Download Settings
@@ -443,13 +428,16 @@ class ORCA_App(App):
                 Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption=uKey, vDefaultValue='1')
 
             # Getting the lists for skins, definitions and languages
-            Globals.aSkinList                   = self.oPathSkinRoot.GetFolderList()
+            Globals.aSkinList                   = Globals.oPathSkinRoot.GetFolderList()
             Globals.aLanguageList               = Globals.oPathLanguageRoot.GetFolderList()
             Globals.aDefinitionList             = Globals.oPathDefinitionRoot.GetFolderList()
             Globals.uSkinName                   = Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption='skin', vDefaultValue='ORCA_silver_hires')
             self.uSoundsName                    = Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption='sounds', vDefaultValue='ORCA_default')
             Globals.uLanguage                   = Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption='language', vDefaultValue=OS_GetLocale())
             Globals.bShowBorders                = Config_GetDefault_Bool(oConfig=oConfig, uSection='ORCA', uOption='showborders', uDefaultValue='0')
+            # to bypass kivy bug
+            SetVar(uVarName="SETTING_SLEEPTIME",oVarValue=Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption='sleeptime', vDefaultValue='2') )
+            SetVar(uVarName="SETTING_SHOWDETAILSRESUME", oVarValue=Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption='showdetailsresume', vDefaultValue='1') )
             Globals.uDefinitionContext          = Globals.uDefinitionName
 
             # this is temporary as some screen animation do not work in the final WINDOwS package (pyinstaller package)
@@ -459,9 +447,6 @@ class ORCA_App(App):
 
             Globals.uDefaultTransitionType      = Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption='defaulttransitiontype', vDefaultValue=uDefaultType)
             Globals.uDefaultTransitionDirection = Config_GetDefault_Str(oConfig=oConfig, uSection='ORCA', uOption='defaulttransitiondirection', vDefaultValue='left')
-
-            if Globals.uDefinitionName == 'setup':
-                Logger.setLevel(logging.DEBUG)
 
             if not Globals.uLanguage in Globals.aLanguageList:
                 if len(Globals.aLanguageList) > 0:
@@ -503,7 +488,9 @@ class ORCA_App(App):
             Globals.bIgnoreAtlas               = Config_GetDefault_Bool(oConfig=oConfig, uSection='ORCA', uOption='ignoreatlas', uDefaultValue='0')
             Globals.fScreenSize                = Config_GetDefault_Float(oConfig=oConfig, uSection='ORCA', uOption='screensize', uDefaultValue='0')
             Globals.bPersistence_OnPageStart   = Config_GetDefault_Bool(oConfig=oConfig, uSection='ORCA', uOption='persistence_pagestart', uDefaultValue='0')
-            Globals.bPersistence_OnSleep       = Config_GetDefault_Bool(oConfig=oConfig, uSection='ORCA', uOption='persistence_sleep', uDefaultValue='1')
+            Globals.bPersistence_OnSleep       = Config_GetDefault_Bool(oConfig=oConfig, uSection='ORCA', uOption='persistence_sleep', uDefaultValue='0')
+            Globals.bManage_OnPause            = Config_GetDefault_Bool(oConfig=oConfig, uSection='ORCA', uOption='manage_onpause', uDefaultValue='1')
+
 
             if Globals.fScreenSize == 0:
                 Globals.fScreenSize = math.sqrt(Globals.iAppWidth ** 2 + Globals.iAppHeight ** 2) / Metrics.dpi
@@ -519,9 +506,8 @@ class ORCA_App(App):
             if self.bClearCaches:
                 ClearAtlas()
 
-            # Create and read the definition ini file
+            # Create and read the definition ini file (new parser: on restart the old content must not survive)
             Globals.oDefinitionConfigParser = OrcaConfigParser()
-
             Globals.oDefinitionConfigParser.filename = str(Globals.oDefinitionPathes.oFnDefinitionIni)
             if Globals.oDefinitionPathes.oFnDefinitionIni.Exists():
                 Globals.oDefinitionConfigParser.read(str(Globals.oDefinitionPathes.oFnDefinitionIni))
@@ -566,64 +552,26 @@ class ORCA_App(App):
 
         if not Globals.bProtected:
             Logger.info('New ORCA version detected, updating all repositories')
+            # the ORCA repository (core) is mandatory, other sources are optional
+            if not IsSourceLoaded(uSource=GetCoreSource()):
+                Logger.error('Repository update: The ORCA repository could not be loaded')
+                SetVar(uVarName='REPOSITORYUPDATEERROR', oVarValue='1')
+                return False
             self.InitPathes()
-            Globals.oTheScreen.LoadLanguage()
             StartWait()
-            Globals.oDownLoadSettings.UpdateAllInstalledRepositories(bForce = False)
+            # the repositories belong to the ORCA version, so we load all items, regardless of their version
+            Globals.oDownLoadSettings.UpdateAllInstalledRepositories(bForce = True, bOrcaUpdate = True)
             self.bClearCaches = True
-            # self.RestartAfterRepositoryUpdate()
             return True
         return False
 
-    def InitRootDirs(self)->None:
-        """
-        inits and creates the core pathes
-        """
-
-        Globals.oPathResources              = Globals.oPathRoot + 'resources'
-        Globals.oPathInterface              = Globals.oPathRoot + 'interfaces'
-        Globals.oPathAction                 = Globals.oPathRoot + 'actions'
-        Globals.oPathCodesets               = Globals.oPathRoot + 'codesets'
-        Globals.oPathSoundsRoot             = Globals.oPathRoot + 'sounds'
-        if str(Globals.oParameter.oPathTmp):
-            Globals.oPathTmp = Globals.oParameter.oPathTmp
-        else:
-            Globals.oPathTmp = Globals.oPathRoot + 'tmp'
-
-        Globals.oPathDefinitionRoot        = Globals.oPathRoot + 'definitions'
-        Globals.oPathSharedDocuments       = Globals.oPathDefinitionRoot  + 'shared_documents'
-        self.oPathSkinRoot                 = Globals.oPathRoot + 'skins'
-        Globals.oPathScripts               = Globals.oPathRoot + 'scripts'
-        Globals.oPathLanguageRoot          = Globals.oPathRoot + 'languages'
-        oPathGlobalSettings                = Globals.oPathRoot + 'globalsettings'
-        Globals.oPathGlobalSettingsScripts = oPathGlobalSettings + 'scripts'
-        Globals.oPathGlobalSettingsInterfaces = oPathGlobalSettings + 'interfaces'
-        Globals.oPathTVLogos               = Globals.oPathResources + 'tvlogos'
-        Globals.oPathWizardTemplates       = Globals.oPathRoot + 'wizard templates'
-        Globals.oPathTmp.Create()
-        Globals.oPathInterface.Create()
-        Globals.oPathResources.Create()
-        Globals.oPathCodesets.Create()
-        Globals.oPathSoundsRoot.Create()
-        Globals.oPathAction.Create()
-        self.oPathSkinRoot.Create()
-        Globals.oPathScripts.Create()
-        Globals.oPathDefinitionRoot.Create()
-        Globals.oPathSharedDocuments.Create()
-        Globals.oPathLanguageRoot.Create()
-        Globals.oPathWizardTemplates.Create()
-        oPathGlobalSettings.Create()
-        Globals.oPathGlobalSettingsScripts.Create()
-        Globals.oPathGlobalSettingsInterfaces.Create()
-
-        (Globals.oPathSharedDocuments + 'actions').Create()
 
     def InitPathes(self)->None:
         """
         init all used pathes by the app (root pathes needs to be initialized)
         """
 
-        Globals.oPathSkin                       = self.oPathSkinRoot                            + Globals.uSkinName
+        Globals.oPathSkin                       = Globals.oPathSkinRoot                            + Globals.uSkinName
 
         oPathCheck = Globals.oPathSharedDocuments + 'elements'+('skin_' + Globals.uSkinName)
         if oPathCheck.Exists():
@@ -631,6 +579,9 @@ class ORCA_App(App):
         else:
             Globals.oPathStandardPages          = (Globals.oPathSharedDocuments + 'elements') +'skin_default'
         Globals.oPathUserDownload               = OS_GetUserDownloadsDataPath()
+        Globals.oPathUserDocuments              = OS_GetUserDocumentsDataPath()
+        Globals.oPathTmp.Create()
+
         Globals.oPathStandardElements           = Globals.oPathStandardPages
         Globals.oPathStandardPages              = Globals.oPathStandardPages + 'pages'
         Globals.oFnElementIncludeWrapper        = cFileName(Globals.oPathStandardElements) + 'block_elementincludewrapper.xml'
@@ -716,8 +667,9 @@ class ORCA_App(App):
         Globals.oEvents.oAllTimer.DeleteAllTimer()
         # Cancel Queue Events
         ClearQueue()
-        # stop interfaces
-        Globals.oInterFaces.DeInit()
+        # stop and remove all interfaces and scripts: they are newly created, when loaded again (including their actions)
+        Globals.oInterFaces.Clear()
+        Globals.oScripts.Clear()
 
         # Reset all the screen vars
         Globals.oTheScreen.InitVars()
@@ -732,7 +684,8 @@ class ORCA_App(App):
         """
         Call to stop Interfaces, Queues, Timer, Scripts
         """
-        Globals.oNotifications.SendNotification(uNotification='on_stopapp')
+        # Globals.oNotifications.SendNotification(uNotification='on_stopapp')
+        pass
 
     def StopApp(self):
         """
@@ -741,26 +694,31 @@ class ORCA_App(App):
         Logger.debug('Quit App on request')
         # self.DeInit()
         Globals.oSound.PlaySound(SoundName=Globals.oSound.eSounds.shutdown)
-        fSleep(fSeconds=0.5)
 
         if Globals.oPathUserDownload:
             Globals.oFnLog.Copy(oNewFile=cFileName(Globals.oPathUserDownload) + 'orca.log')
             # Globals.oFnLog.Delete()
+        # Globals.oNotifications.SendNotification(uNotification='on_stopapp_early')
+        # fSleep(fSeconds=0.5)
         self.stop()
-        sys.exit(0)
+
 
     def on_pause(self):
         """
         Called by the system, if the app goes on sleep
         Pauses Interfaces, Scripts, Timers
         """
+
+        if not Globals.bManage_OnPause:
+            return True
+
         if not Globals.bOnSleep:
             Logger.debug('System is going to pause')
             # We prevent any on_pause activities as long we didn't finish starting actions
             if Globals.oTheScreen.uCurrentPageName=='':
                 return True
             Globals.oNotifications.SendNotification(uNotification='on_pause')
-            # Globals.bOnSleep = True #todo: check is this helps sometimes having black screen on resume
+            Globals.bOnSleep = True
         else:
             Logger.warning('Duplicate on_pause, this should not happen')
             # Globals.bOnSleep = False
@@ -768,8 +726,14 @@ class ORCA_App(App):
 
     def on_resume(self):
         """ this is the normal entry point, if android would work """
+
+        Logger.debug('System is awaking from pause')
+        if not Globals.bManage_OnPause:
+            return True
+        # from kivy.base import EventLoop
+        # EventLoop.window.canvas.ask_update()
+        Globals.bOnSleep=False
         Globals.oNotifications.SendNotification(uNotification='on_resume')
-        Globals.bOnSleep = False
         return True
 
     def open_settings(self, *largs):
@@ -785,7 +749,7 @@ class ORCA_App(App):
     def close_settings(self, *largs):
         """
         close the settings pages and shows the first page
-        (if we did not start the definition, just continue with ini)
+        (if we did not start the definition, just continue with ini)a
         """
 
         # If initialisation failed, maybe the user entered a different location for ORCA Files, so lets restart
@@ -818,11 +782,15 @@ class ORCA_App(App):
 
         Globals.oNotifications.SendNotification(uNotification='on_key_'+key)
 
-        if not Globals.oTheScreen.oCurrentPage is None:
-            return Globals.oTheScreen.oCurrentPage.OnKey(window, 'key_' +key)
+        if IsPopupActive() and key == 'ESC':
+            CloseActivePopup(bTriggeredByESCKey=False)
+            return True
         else:
-            if key == '27':
-                self.StopApp()
+            if not Globals.oTheScreen.oCurrentPage is None:
+                return Globals.oTheScreen.oCurrentPage.OnKey(window, 'key_' +key)
+            else:
+                if key == 'ESC':
+                    self.StopApp()
         return False
 
     # noinspection PyUnusedLocal
@@ -850,3 +818,7 @@ class ORCA_App(App):
             self.DeInit()
         return True
 
+    @property
+    def name(self):
+        """ Application name used by Kivy, e.g. for the user data directory """
+        return 'ORCA'

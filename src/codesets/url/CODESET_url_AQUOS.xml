@@ -9,8 +9,8 @@
       <description language='English'>LAN Control for Sharp Aquos TVs (european models)</description>
       <description language='German'>LAN Steuerung für Sharp Aquos TVs (europäische Modelle)</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/codesets/url/CODESET_url_AQUOS.xml</local>
@@ -35,21 +35,21 @@
   <action string="codeset" name='getdeviceinfo'    type="string" waitforresponse='1' requesttype='GET'  cmd='' headers='{"Connection":"Keep-Alive","Accept-Encoding":"gzip"}' parseoption='xml' ldestvar='"MANUFACTURER","MODELNAME"' getvar='"manufacturer","modelName"' parseflags='UL' />
 
   <action name='logon' >
-      <action string="if $cvar(firstcall)==1" varcontext="codeset"/>
-          <action string="modifyvar" varname="loeweheader_injectkey"            operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/headers_injectkey.txt"           />
-          <action string="modifyvar" varname="loeweheader_requestaccess"        operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/headers_requestaccess.txt"       />
-          <action string="modifyvar" varname="loeweheader_getvolume"            operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/headers_getvolume.txt"           />
-          <action string="modifyvar" varname="loeweheader_setvolume"            operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/headers_setvolume.txt"           />
-          <action string="modifyvar" varname="loeweheader_getchannellist"       operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/headers_getchannellist.txt"      />
-          <action string="modifyvar" varname="loeweparams_requestaccess"        operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_requestaccess.txt"        />
-          <action string="modifyvar" varname="loeweparams_getchannellist"       operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_getchannellist.txt"       />
-          <action string="modifyvar" varname="loeweparams_getvolume"            operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_getvolume.txt"            />
-          <action string="modifyvar" varname="loeweparams_setvolume"            operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_setvolume.txt"            />
-          <action string="modifyvar" varname="loeweparams_injectkey_l2700"      operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_injectkey_l2700.txt"      />
-          <action string="modifyvar" varname="loeweparams_injectkey_l2700-hdr"  operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_injectkey_l2700-hdr.txt"  />
-          <action string="modifyvar" varname="loeweparams_injectkey_sharp-le65" operator="loadfile" parameter1="$var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_injectkey_sharp-le65.txt" />
+      <action string="if $cvar(firstcall)==1" />
+          <action string="modifyvar loeweheader_injectkey loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/headers_injectkey.txt" />
+          <action string="modifyvar loeweheader_requestaccess loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/headers_requestaccess.txt" />
+          <action string="modifyvar loeweheader_getvolume loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/headers_getvolume.txt" />
+          <action string="modifyvar loeweheader_setvolume loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/headers_setvolume.txt" />
+          <action string="modifyvar loeweheader_getchannellist loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/headers_getchannellist.txt" />
+          <action string="modifyvar loeweparams_requestaccess loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_requestaccess.txt" />
+          <action string="modifyvar loeweparams_getchannellist loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_getchannellist.txt" />
+          <action string="modifyvar loeweparams_getvolume loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_getvolume.txt" />
+          <action string="modifyvar loeweparams_setvolume loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_setvolume.txt" />
+          <action string="modifyvar loeweparams_injectkey_l270 loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_injectkey_l2700.txt" />
+          <action string="modifyvar loeweparams_injectkey_l2700-hdr loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_injectkey_l2700-hdr.txt" />
+          <action string="modifyvar loeweparams_injectkey_sharp-le65 loadfile $var(CODESETPATH)/url/INCLUDES_url_AQUOS/params_injectkey_sharp-le65.txt" />
           <action string="setvar loewe_URL=/loewe_tablet_0001"/>
-          <action string="setvar firstcall=0" varcontext="codeset"/>
+          <action string="setvar firstcall=0" target="local"/>
       <action string="endif"/>
       <action string="codeset" name='logon'            type="soap" waitforresponse='1' requesttype='POST' cmd='$var(loewe_URL)' headers='$var(loeweheader_requestaccess)' params='$var(loeweparams_requestaccess)' parseoption='xml' ldestvar='"FCID","CLIENTID"' gdestvar='"dummy","dummy"' getvar='"fcid","ClientId"' parseflags='UL' />
   </action >
@@ -192,13 +192,13 @@
       <action name="mv left 5"      type="alias" cmd="left"  />
       <action name="mv left 6"      type="alias" cmd="left"  />
       <action name="mv left 7"      type="alias" cmd="left"  />
-      <action string="wait"         time="1000" />
+      <action string="wait"         time="2000" />
   </action>
 
   <action name="3doff">
       <action string="call"   actionname="3dmenueleft"/>
       <action type="alias"    cmd="right"    />
-      <action string="wait"   time="1000"    />
+      <action string="wait"   time="2000"    />
       <action type="alias"    cmd="end"      />
       <action type="alias"    cmd="end"      />
   </action>
@@ -206,9 +206,9 @@
   <action name="3dauto">
     <action string="call"     actionname="3dmenueleft"/>
     <action type="alias"      cmd="right" />
-    <action string="wait"     time="1000" />
+    <action string="wait"     time="2000" />
     <action type="alias"      cmd="right" />
-    <action string="wait"     time="1000" />
+    <action string="wait"     time="2000" />
     <action type="alias"      cmd="end"   />
     <action type="alias"      cmd="end"   />
   </action>
@@ -216,11 +216,11 @@
   <action name="3dsbs">
       <action string="call"     actionname="3dmenueleft"/>
       <action type="alias"      cmd="right"             />
-      <action string="wait"     time="1000"             />
+      <action string="wait"     time="2000"             />
       <action type="alias"      cmd="right"             />
-      <action string="wait"     time="1000"             />
+      <action string="wait"     time="2000"             />
       <action type="alias"      cmd="right"             />
-      <action string="wait"     time="1000"             />
+      <action string="wait"     time="2000"             />
       <action type="alias"      cmd="end"               />
       <action type="alias"      cmd="end"               />
   </action>
@@ -228,13 +228,13 @@
   <action name="3dou">
       <action string="call"   actionname="3dmenueleft"/>
       <action type="alias"    cmd="right"             />
-      <action string="wait"   time="1000"             />
+      <action string="wait"   time="2000"             />
       <action type="alias"    cmd="right"             />
-      <action string="wait"   time="1000"             />
+      <action string="wait"   time="2000"             />
       <action type="alias"    cmd="right"             />
-      <action string="wait"   time="1000"             />
+      <action string="wait"   time="2000"             />
       <action type="alias"    cmd="right"             />
-      <action string="wait"   time="1000"             />
+      <action string="wait"   time="2000"             />
       <action type="alias"    cmd="end"               />
       <action type="alias"    cmd="end"               />
   </action>
@@ -250,7 +250,7 @@
     <action type="alias" cmd="left"   />
     <action type="alias" cmd="left"   />
     <action type="alias" cmd="left"   />
-    <action string="wait"   time="1000"             />
+    <action string="wait"   time="2000"             />
   </action>
 
   <action string="codeset" name="1source hdmi 1"         type="alias" cmd="ok"     preaction="source menueleft" />

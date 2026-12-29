@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__             import annotations
 from typing                 import List
@@ -36,10 +21,11 @@ from os.path                import join
 from os.path                import exists
 from shutil                 import rmtree
 from copy import copy
-from ORCA.utils.TypeConvert import ToUnicode
+from ORCA.utils.typeconvert import ToUnicode
 from ORCA.utils.Filesystem  import AdjustPathToOs
 from ORCA.utils.LogError    import LogError
 from ORCA.vars.Replace      import ReplaceVars
+from ORCA.utils.Wildcard    import MatchWildCard
 
 uSeparator = os.sep
 
@@ -71,13 +57,13 @@ class cPath:
         """
         :param unicode|cPath vPath:
         """
-        self.uRaw:str
+        self.uRaw:str = ''
         if isinstance(vPath, str):
             self.uRaw        = vPath
         elif isinstance(vPath, cPath):
             self.uRaw = vPath.uRaw
-        self.uFinal:str      = ''
-        self.bDirty:bool     = True
+        # self.uFinal:str      = ''
+        # self.bDirty:bool     = True
 
         if Logger.level==logging.DEBUG:
             if '.' in self.uRaw[-4:]:
@@ -85,12 +71,15 @@ class cPath:
 
         self.Normalize()
 
-    def __add__(self, uPath:str) -> cPath:
+    def __add__(self, uPath:Union[str, cPath]) -> cPath:
         oRet:cPath = copy(self)
         if isinstance(uPath, str):
             oRet.uRaw       += uPath
         elif isinstance(uPath, cPath):
             oRet.uRaw += uPath.uRaw
+        else:
+            oRet.uRaw += str(uPath)
+
         oRet.Normalize()
         return oRet
 
@@ -101,8 +90,8 @@ class cPath:
             LogError(uMsg=f'You can only add strings to a path: {str(uOther)}' ,bTrackStack=True)
             return uOther
 
-    def Normalize(self):
-        if self.uRaw:
+    def Normalize(self)->None:
+        if self.uRaw and not self.uRaw.endswith('/'):
             # self.uRaw+=uSeparator
             self.uRaw += '/'
 
@@ -125,85 +114,90 @@ class cPath:
 
     def Create(self) -> bool:
         """
-        Creates a folder
+        Creates a folder (including missing parent folders)
 
-        :return: True, if successful
+        :return: True, if the folder exists afterwards (regardless of whether it existed before)
         """
 
-        uPath:str = str(self)
+        uPath: str = str(self)
+        uReason: str = 'unknown reason'
 
         try:
-            makedirs(uPath)
-            Logger.debug('Created folder:' + uPath)
-            if not self.Exists():
-                Logger.error(f'Could not create folder: {uPath} unknown reason')
-                return False
-            return True
-        except Exception as e:
-            # noinspection PyUnresolvedReferences
-            if not e.errno == 17:
-                Logger.warning(f'Could not create folder: {uPath}  reason: {str(e)}')
-            return False
+            makedirs(uPath, exist_ok=True)
+        except OSError as e:
+            uReason = str(e)
 
-    def GetFolderList(self,*,bFullPath:bool=False) -> List:
+        if self.Exists():
+            Logger.debug(f'Created folder "{uPath}"')
+            return True
+
+        Logger.warning(f'Could not create folder: {uPath}  reason: {uReason}')
+        return False
+
+    def _MakeEntry(self, *, uRootDir: str, uItem: str, bFullPath: bool, uFilter: str) -> Union[str, None]:
+        """
+        Applies the filter to a single entry and returns the entry in the requested form,
+        or None if the entry does not match the filter
+        """
+        if uFilter and not MatchWildCard(uValue=uItem, uMatchWithWildCard=uFilter):
+            return None
+        if bFullPath:
+            return AdjustPathToOs(uPath=f'{uRootDir}/{uItem}')
+        return uItem
+
+    def GetFolderList(self, *, bFullPath: bool = False, uFilter: str = '') -> List[str]:
         """
         Returns a list of all folders in a path
 
-        :param bool bFullPath: If True, the folder entries include the full folder struture, otherwise on the foldername is returned
-        :return: A list of all folder in a folder
+        :param bool bFullPath: If True, the folder entries include the full folder structure, otherwise only the folder name is returned
+        :param str uFilter: If given, return only folders where the filter matches the folder name. Can contain wildcards
+        :return: A list of all folders in a folder
         """
 
-        oDirList:List = []
-        uRootDir:str = ''
-        uItem:str
+        aFolders: List[str] = []
+        uRootDir: str = ''
         try:
-
-            # stdout_encoding = sys.getfilesystemencoding()
-            # print 'stdout_encoding:', stdout_encoding
             uRootDir = CleanUp(uFinal=str(self))
             for uItem in listdir(uRootDir):
                 if isdir(join(uRootDir, uItem)):
-                    if not bFullPath:
-                        oDirList.append(uItem)
-                    else:
-                        oDirList.append(AdjustPathToOs(uPath=uRootDir + '/' + uItem))
+                    uEntry: Union[str, None] = self._MakeEntry(uRootDir=uRootDir, uItem=uItem, bFullPath=bFullPath, uFilter=uFilter)
+                    if uEntry is not None:
+                        aFolders.append(uEntry)
         except Exception as e:
-            Logger.warning('can\'t get Dirlist ' + ToUnicode(e) + ' ' + uRootDir)
-        return oDirList
+            Logger.warning(f'can\'t get Dirlist {ToUnicode(e)} {uRootDir}')
+        return aFolders
 
-    def GetFileList(self,*,bSubDirs:bool=False, bFullPath:bool=False) -> List:
+    def GetFileList(self, *, bSubDirs: bool = False, bFullPath: bool = False, uFilter: str = '') -> List[str]:
         """
-        Returns a dict of all files in a folder
+        Returns a list of all files in a folder
 
-        :param bool bSubDirs: If true, includes files in folders
-        :param bool bFullPath: If True, the file entries include the full folder struture, otherwise on the filename is returned
+        :param bool bSubDirs: If True, includes files in sub folders
+        :param bool bFullPath: If True, the file entries include the full folder structure, otherwise only the file name is returned
+        :param str uFilter: If given, return only files where the filter matches the file name. Can contain wildcards
         :return: A list of all files
         """
 
-        oDirList:List = []
-        uRootDir:str  = str(self)
-        uItem:str
+        aFiles: List[str] = []
+        uRootDir: str = str(self)
         try:
             for uItem in listdir(uRootDir):
-                if not isdir(join(uRootDir, uItem)):
-                    if not bFullPath:
-                        oDirList.append(uItem)
-                    else:
-                        oDirList.append(AdjustPathToOs(uPath=uRootDir + '/' + uItem))
-                else:
+                if isdir(join(uRootDir, uItem)):
                     if bSubDirs:
-                        oDirList.extend((cPath(uRootDir) + uItem).GetFileList(bSubDirs= bSubDirs,bFullPath=bFullPath))
+                        aFiles.extend((cPath(uRootDir) + uItem).GetFileList(bSubDirs=bSubDirs, bFullPath=bFullPath, uFilter=uFilter))
+                else:
+                    uEntry: Union[str, None] = self._MakeEntry(uRootDir=uRootDir, uItem=uItem, bFullPath=bFullPath, uFilter=uFilter)
+                    if uEntry is not None:
+                        aFiles.append(uEntry)
         except Exception as e:
-            Logger.debug('can\'t get File list:' + ToUnicode(str(e)) + ' :' + uRootDir)
-
-        return oDirList
+            Logger.debug(f'can\'t get File list: {ToUnicode(str(e))} : {uRootDir}')
+        return aFiles
 
     def Exists(self) -> bool:
         """
         Checks if a Path / Directory exists
         Not complete clean, but sufficient for purpose
 
-        :return: Returns True if the the given path name exists
+        :return: Returns True if the given path name exists
         """
         return exists(str(self))
 
@@ -264,7 +258,7 @@ class cPath:
             oDest.Create()
             for uFolder in aFolders:
                 oFolder=cPath(oDest)+uFolder
-                (self+uFolder).Copy(oDest=oFolder)
+                (self+uFolder).Copy(oDest=oFolder,fIgnoreFiles=fIgnoreFiles)
 
             for uFile in aFiles:
                 if not uFile in aIgnored:
@@ -291,12 +285,12 @@ class cPath:
         return uRet
 
 
-    def GetParentFolder(self,*, bFullPath:bool=True) -> str:
+    def GetParentFolder(self,*, bFullPath:bool=True) -> cPath:
         """
         Returns the parent folder name,
 
         :param bool bFullPath: True/False to return the full path or just the folder name
-        :return: the base folder name (eg: GetParentFolder('c:/foo/bar',True) returns c:/foo)
+        :return: the parent folder name (eg: GetParentFolder('c:/foo/bar',True) returns c:/foo as a cPath object)
         """
 
         uTmp:str            = str(self)
@@ -304,7 +298,7 @@ class cPath:
         uParentFolder:str   = uTmp[0:-len(uBaseFolder)-1]
 
         if bFullPath:
-            return uParentFolder
+            return cPath(uParentFolder)
         else:
             return cPath(uParentFolder).GetBaseFolder()
 
@@ -356,28 +350,34 @@ class cPath:
     def IsWriteable(self) -> bool:
         """
         Checks, if we have write access to a folder
-
+        Writes, reads and removes a uniquely named temporary file, nothing is left behind
+        A missing folder is created first
         :return: True, if the directory has write access
         """
-        uTestFile:str = 'orcatestfile'
-        oTestDir:cPath = cPath(str(self)) +'orcatestdir'
-
+        import tempfile
+        iHandle:int   = -1
+        uTestFile:str = ''
         try:
-            oTestDir.Delete(bSilent=True)
-            if oTestDir.Create():
-                if oTestDir.Exists():
-                    uTestFile = str(oTestDir)+uSeparator+uTestFile
-                    oFile=open(uTestFile,'w+')
-                    oFile.write("ORCA")
-                    oFile.close()
-                    oFile=open(uTestFile,'r+')
-                    oFile.read(1)
-                    oFile.close()
-                    if oTestDir.Delete():
-                        return True
-            return False
+            if not self.Exists():
+                self.Create()
+            iHandle, uTestFile = tempfile.mkstemp(prefix='.orcatest_', dir=str(self))
+            os.write(iHandle, b'ORCA')
+            os.lseek(iHandle, 0, os.SEEK_SET)
+            return os.read(iHandle, 4) == b'ORCA'
         except Exception as e:
+            Logger.debug(f'IsWriteable: No write access to {self}: {e}')
             return False
+        finally:
+            if iHandle != -1:
+                try:
+                    os.close(iHandle)
+                except OSError:
+                    pass
+            if uTestFile:
+                try:
+                    os.remove(uTestFile)
+                except OSError as e:
+                    Logger.warning(f'IsWriteable: Can\'t remove test file {uTestFile}: {e}')
 
     def Rename(self,*,oNewPath:cPath) -> bool:
         """
@@ -389,7 +389,7 @@ class cPath:
 
         try:
             if self.Exists():
-                if oNewPath.Exists():
+                if not oNewPath.Exists():
                     rename(str(self),str(oNewPath))
                     return True
             return False

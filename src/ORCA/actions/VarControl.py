@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from kivy.logger                import Logger
 from typing                     import List
@@ -27,8 +12,8 @@ from ORCA.utils.Cookies import Var_Load
 from ORCA.utils.Cookies import Var_Save
 from ORCA.actions.Base          import cEventActionBase
 from ORCA.utils.LogError        import LogError
-from ORCA.utils.TypeConvert     import ToFloat2
-from ORCA.utils.TypeConvert     import ToInt
+from ORCA.utils.typeconvert     import ToFloat2
+from ORCA.utils.typeconvert     import ToInt
 from ORCA.vars.Access           import DelVar
 from ORCA.vars.Access           import GetVar
 from ORCA.vars.Access           import SetVar
@@ -62,12 +47,14 @@ from ORCA.vars.Actions          import Var_UpperCase
 from ORCA.vars.Helpers          import Find_nth_Character
 from ORCA.vars.Links            import DelVarLink
 from ORCA.vars.Links            import SetVarLink
-from ORCA.vars.Links            import VarHasLinks
 from ORCA.vars.Replace          import ReplaceVars
-from ORCA.action.Action import cAction
+from ORCA.action.Action         import cAction
 from ORCA.definition.Definition import cDefinition
 from ORCA.actions.ReturnCode    import eReturnCode
-from ORCA.action.Queue import GetActiveQueue
+from ORCA.action.Queue          import GetActiveQueue
+from ORCA.utils.typeconvert     import ToInt
+from ORCA.utils.typeconvert     import ToBool
+from ORCA.utils.typeconvert     import ToFloat
 
 from ORCA.Globals import Globals
 
@@ -101,7 +88,10 @@ class cEventActionsVarControl(cEventActionBase):
         |Value to set
         |-
         |varcontext
-        |Optinal:Context of the variable. Makes a variable local to the context
+        |Optional:Context of the variable. Makes a variable local to the context
+        |-
+        |target
+        |Optional: must be "global" (default if no context is given) or "local" if you want to set the var within the context.
         |}</div>
 
         You can use the short form as well:
@@ -116,12 +106,122 @@ class cEventActionsVarControl(cEventActionBase):
         """
 
         self.oEventDispatcher.LogAction(uTxt='SetVar',oAction=oAction)
+
         uVarName:str    = ReplaceVars(oAction.dActionPars.get('varname',''))
         uVarValue:str   = ReplaceVars(oAction.dActionPars.get('varvalue',''))
         uVarContext:str = ReplaceVars(oAction.dActionPars.get('varcontext',''))
-        SetVar(uVarName = uVarName, oVarValue = uVarValue, uContext = uVarContext)
-        self.oEventDispatcher.bDoNext = not VarHasLinks(uVarName=uVarName)
+        uVarTarget:str  = ReplaceVars(oAction.dActionPars.get('target',''))
+
+        if uVarContext:
+            if '$cvar(' in uVarValue:
+                uVarValue = ReplaceVars(uVarValue, uVarContext)
+
+            match uVarTarget:
+                case 'local':
+                    SetVar(uVarName=uVarName, oVarValue=uVarValue, uContext=uVarContext)
+                case 'global' | '':
+                    SetVar(uVarName=uVarName, oVarValue=uVarValue)
+                case _:
+                    SetVar(uVarName=uVarName, oVarValue=uVarValue, uContext=uVarContext)
+        else:
+            SetVar(uVarName=uVarName, oVarValue=uVarValue)
+
         return eReturnCode.Nothing
+
+    def ExecuteActionSetCVar(self,oAction:cAction) -> eReturnCode:
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-SetCVar
+        WikiDoc:TOCTitle:setcvar
+        = setvar =
+        Simple: sets a context variable name to a given value. The value can be either a constant or value of another variable. This is just a shortage, as it add the parameter "local" and then calls setvsar
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |string
+        |setcvar
+        |-
+        |varname
+        |Variable name to change its value
+        |-
+        |varvalue
+        |Value to set
+        |-
+        |varcontext
+        |Optinal:Context of the variable. Makes a variable local to the context
+        |}</div>
+
+        You can use the short form as well:
+        "setcvar varname=varvalue"
+
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="setvar" varname="POWERSTATUS_kodi" varvalue="OFF" />
+        <action name="" string="setvar POWERSTATUS_kodi=OFF" />
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-SetVar
+        WikiDoc:TOCTitle:setvar
+        = setvar =
+        Simple: sets a variable name to a given value. The value can be either a constant or value of another variable
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |string
+        |setcvar
+        |-
+        |varname
+        |Variable name to change its value
+        |-
+        |varvalue
+        |Value to set
+        |-
+        |varcontext
+        |Optional:Context of the variable. Makes a variable local to the context
+        |-
+        |target
+        |Optional: must be "global" (default if no context is given) or "local" if you want to set the var within the context.
+        |}</div>
+
+        You can use the short form as well:
+        "setvar varname=varvalue"
+
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="setvar" varname="POWERSTATUS_kodi" varvalue="OFF" />
+        <action name="" string="setvar POWERSTATUS_kodi=OFF" />
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        self.oEventDispatcher.LogAction(uTxt='SetCVar',oAction=oAction)
+
+        uVarName:str    = ReplaceVars(oAction.dActionPars.get('varname',''))
+        uVarValue:str   = ReplaceVars(oAction.dActionPars.get('varvalue',''))
+        uVarContext:str = ReplaceVars(oAction.dActionPars.get('varcontext',''))
+
+        if uVarContext:
+            if '$cvar(' in uVarValue:
+                uVarValue = ReplaceVars(uVarValue, uVarContext)
+
+        SetVar(uVarName=uVarName, oVarValue=uVarValue, uContext=uVarContext)
+        return eReturnCode.Nothing
+
+
+
 
     def ExecuteActionSetDefinitionVar(self,oAction:cAction) -> eReturnCode:
 
@@ -220,7 +320,7 @@ class cEventActionsVarControl(cEventActionBase):
         * "addtoarray"
         * "removefromarray"
         * "converttoarray"
-        * "regex"
+        * "regex_sub"
         * "exists"
         |}</div>
 
@@ -275,6 +375,8 @@ class cEventActionsVarControl(cEventActionBase):
         |format
         |The format string, following the python string.format syntax
         e.g.: "(int)FFFF00{0:0>2x}"
+        Prefix (hms): the value is in seconds, the format gets {0} total hours, {1} minutes, {2} seconds, {3} days, {4} hours of the day (0-23)
+        e.g.: "(hms){0}:{1:02}:{2:02}" formats 75 as 0:01:15, "(hms){3}d {4:02}:{1:02}:{2:02}" formats 93785 as 1d 02:03:05
         |
         |totime
         |The format string for the python datetime.datetime.strptime function
@@ -333,6 +435,8 @@ class cEventActionsVarControl(cEventActionBase):
         uParameter1:str    = oAction.dActionPars.get('parameter1','')
         uParameter2:str    = oAction.dActionPars.get('parameter2','')
         uOperator:str      = ReplaceVars(oAction.dActionPars.get('operator',''))
+        uContext:str       = oAction.dActionPars.get('varcontext','')
+        uTarget:str        = oAction.dActionPars.get('target','')
         bNoVarDetails:bool = False
         iLevel:int
         aVars:List[str]
@@ -344,6 +448,11 @@ class cEventActionsVarControl(cEventActionBase):
         uValue:str
         uNewVarName:str
         uTmp:str
+        iPos:int
+
+        if uContext:
+            if uTarget=='local':
+                uVarName=uContext+uVarName
 
         match uOperator:
             case 'increase':    Var_Increase(uVarName = uVarName,uStep = ReplaceVars(uParameter1), uMax = ReplaceVars(uParameter2))
@@ -395,7 +504,10 @@ class cEventActionsVarControl(cEventActionBase):
                 if len(aVars):
                     uLast = aVars[-1]
                     uMax  = uLast[uLast.rfind('[')+1:][:-1]
-                    if ToFloat2(uMax):
+                    fMax:float
+                    bIsNumber:bool
+                    fMax, bIsNumber = ToFloat2(uMax)
+                    if bIsNumber:
                         uMax=str(ToInt(uMax)+1)
                     else:
                         Logger.warning('addtoarray:'+uVarName+' Array contains non numeric indices')
@@ -580,8 +692,8 @@ class cEventActionsVarControl(cEventActionBase):
 
         WikiDoc:End
         """
-        self.oEventDispatcher.LogAction(uTxt='ForIn',oAction=oAction)
 
+        self.oEventDispatcher.LogAction(uTxt='ForIn',oAction=oAction)
         uVarName:str            = ReplaceVars(oAction.dActionPars.get('varname',''))
         iLevel:int              = ToInt(oAction.dActionPars.get('level','1'))
         uActionName:str         = ReplaceVars(oAction.dActionPars.get('actionname',''))
@@ -589,7 +701,11 @@ class cEventActionsVarControl(cEventActionBase):
         aActions:List[cAction]  = []
         aVars:List[str]         = Var_GetArray(uVarName = uVarName,iLevel = iLevel,bSort=True)
 
-        SetVar(uVarName = uBreakVar, oVarValue = '0')
+        if len(aVars)==0:
+            Logger.warning(f"ForIn loop on empty Array! : {uVarName}")
+
+        if uBreakVar:
+            SetVar(uVarName = uBreakVar, oVarValue = '0')
 
         uVar:str
         uVarCore:str
@@ -624,6 +740,36 @@ class cEventActionsVarControl(cEventActionBase):
                                                                        'forin_index':uVarIndex,
                                                                        'condition':'$var('+uBreakVar+')==0'}])
 
-
         self.oEventDispatcher.ExecuteActionsNewQueue(aActions=aActions,oParentWidget=None,uQueueName=f'{GetActiveQueue().uName}_ForIn')
+        return eReturnCode.Nothing
+
+
+
+    #experimental
+    def ExecuteActionSetGlobalVar(self,oAction:cAction) -> eReturnCode:
+
+        """
+        setglobalvar:
+            sets a internal Globar Var with a value
+            Parameter:
+            varname:  variable to use
+            varvalue: value to set
+        """
+
+        uVarName:str       = ReplaceVars(oAction.dActionPars.get('varname',''))
+        uValue:str         = ReplaceVars(oAction.dActionPars.get('varvalue',''))
+
+        try:
+            if Globals.__getattribute__(uVarName) is not None:
+                vTmp=Globals.__getattribute__(uVarName)
+                if type(vTmp) is str:
+                    Globals.__setattr__(uVarName, uValue)
+                if type(vTmp) is int:
+                    Globals.__setattr__(uVarName, ToInt(uValue))
+                if type(vTmp) is float:
+                    Globals.__setattr__(uVarName, ToFloat(uValue))
+                if type(vTmp) is bool:
+                    Globals.__setattr__(uVarName, ToBool(uValue))
+        except Exception as e:
+            LogError(uMsg=f'Action: SetGlobalVar: Can\'t find global var: {uVarName}')
         return eReturnCode.Nothing

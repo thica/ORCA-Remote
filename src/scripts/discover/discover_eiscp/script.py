@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from __future__ import annotations
@@ -35,9 +35,9 @@ from kivy.uix.button                        import Button
 from ORCA.scripttemplates.Template_Discover_Broadcast import cDiscoverScriptTemplate_Broadcast
 from ORCA.scripttemplates.Template_Discover_Broadcast import cThread_DiscoverTemplate_Broadcast
 from ORCA.ui.ShowErrorPopUp                 import ShowMessagePopUp
-from ORCA.utils.TypeConvert                 import ToBytes
-from ORCA.utils.TypeConvert                 import ToList
-from ORCA.utils.TypeConvert                 import ToUnicode
+from ORCA.utils.typeconvert                 import ToBytes
+from ORCA.utils.typeconvert                 import ToList
+from ORCA.utils.typeconvert                 import ToUnicode
 from ORCA.utils.Wildcard                    import MatchWildCard
 from ORCA.vars.QueryDict                    import TypedQueryDict
 
@@ -51,8 +51,8 @@ from ORCA.Globals import Globals
       <description language='English'>Discover EISCP/Onkyo devices</description>
       <description language='German'>Erkennt sucht EISCP/Onkyo Geräte über upnp</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/scripts/discover/discover_eiscp</local>

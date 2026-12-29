@@ -1,57 +1,40 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+from __future__                             import annotations
+from typing                                 import TYPE_CHECKING
+from typing                                 import Dict
+from typing                                 import List
+from typing                                 import Union
+from typing                                 import Any
+from typing                                 import Optional
+from xml.etree.ElementTree                  import Element
+from kivy.logger                            import Logger
+from ORCA.utils.LogError                    import LogError
+from ORCA.utils.typeconvert                 import ToIntVersion
+from ORCA.utils.typeconvert                 import ToUnicode
+from ORCA.utils.typeconvert                 import ToInt
+from ORCA.utils.FileName                    import cFileName
+from ORCA.utils.Path                        import cPath
+from ORCA.vars.Access                       import SetVar
+from ORCA.download.RepManagerEntry          import cRepManagerEntry
+from ORCA.vars.Replace                      import ReplaceVars
+from ORCA.utils.XML                         import Orca_FromString
+from ORCA.utils.CachedFile                  import CachedFile
+from ORCA.Globals                           import Globals
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+__all__ = ['cBaseObject','cBaseObjects']
+
+if TYPE_CHECKING:
+    from ORCA.settings.BaseSettings import cBaseSettings
+    from ORCA.settings.BaseConfig import cBaseConfig
 
 """
 Base Module for Scripts and Interfaces
 """
 
-from typing import Dict
-from typing import List
-from typing import Union
-from typing import Any
-from typing import Optional
-
-from kivy.logger                             import Logger
-from ORCA.utils.LogError                     import LogError
-from ORCA.utils.TypeConvert                  import ToIntVersion
-from ORCA.utils.TypeConvert                  import ToUnicode
-from ORCA.utils.TypeConvert                  import ToInt
-from ORCA.utils.FileName                     import cFileName
-from ORCA.utils.Path                         import cPath
-from ORCA.vars.Access                        import SetVar
-
-from ORCA.download.RepManagerEntry import cRepManagerEntry
-from ORCA.vars.Replace                       import ReplaceVars
-
-from ORCA.Globals import Globals
-
-__all__ = ['cBaseObject','cBaseObjects']
-
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from ORCA.settings.BaseSettings import cBaseSettings
-    from ORCA.settings.BaseConfig import cBaseConfig
-else:
-    from typing import TypeVar
-    cBaseSettings = TypeVar('cBaseSettings')
-    cBaseConfig   = TypeVar('cBaseConfig')
 
 class cBaseObject:
     """
@@ -72,6 +55,8 @@ class cBaseObject:
         self.uIniFileLocation:str               = 'local'
         self.uObjectName:str                    = ''
         self.uObjectType:str                    = ''
+        self.oFnAction:Optional[cFileName]      = None
+        self.bActionsLoaded:bool                = False
 
     def Init(self,uObjectName:str,oFnObject:Optional[cFileName]=None) -> None:
         """ Initializes the object """
@@ -97,28 +82,24 @@ class cBaseObject:
                 self.oPathMyData.Create()
 
         self.oFnObject            = cFileName(oFnObject)
+        self.oFnAction            = cFileName(self.oPathMyCode+'actions')+'customactions.xml'
 
         Globals.oLanguage.LoadXmlFile(self.uObjectType.upper(), self.uObjectName)
         oRepManagerEntry:cRepManagerEntry = cRepManagerEntry(oFileName=oFnObject)
         if oRepManagerEntry.ParseFromSourceFile():
             self.iMyVersion     = oRepManagerEntry.oRepEntry.iVersion
             self.iOrcaVersion   = oRepManagerEntry.oRepEntry.iMinOrcaVersion
-        Globals.oNotifications.RegisterNotification(uNotification='on_stopapp',fNotifyFunction=self.DeInit,  uDescription=self.uObjectType.capitalize()+':'+self.uObjectName)
-        Globals.oNotifications.RegisterNotification(uNotification='on_pause',  fNotifyFunction=self.OnPause, uDescription=self.uObjectType.capitalize()+':'+self.uObjectName)
-        Globals.oNotifications.RegisterNotification(uNotification='on_resume', fNotifyFunction=self.OnResume,uDescription=self.uObjectType.capitalize()+':'+self.uObjectName)
-        self.ShowDebug(uMsg='Init')
+        self.LoadActions()
 
     def DeInit(self, **kwargs) -> None:
-        """ De-Initializes the object """
-        self.ShowDebug(uMsg='DeInit')
+        pass
 
     def OnPause(self,**kwargs) -> None:
         """ called by system, if the device goes on pause """
-        self.ShowInfo(uMsg='OnPause')
+        pass
     def OnResume(self,**kwargs) -> None:
         """ called by system, if the device resumes """
-        self.ShowInfo(uMsg='OnResume')
-
+        pass
     def _FormatShowMessage(self,*,uMsg:str,uParConfigName:str='',uParAdd:str='') -> str:
         """
         Creates a debug line for the object
@@ -133,7 +114,7 @@ class cBaseObject:
         if uParAdd!='':
             uConfigName = uConfigName+'/' + uConfigName
 
-        return '%s %s%s: %s' % (self.uObjectType.capitalize(),self.uObjectName , uConfigName , uMsg)
+        return f'{self.uObjectType.capitalize()} {self.uObjectName}-{uConfigName}: {uMsg}'
 
     def ShowWarning(self,*,uMsg:str,uParConfigName:str='') -> str:
         """
@@ -235,8 +216,22 @@ class cBaseObject:
         """ Dummy """
         pass
 
+    def LoadActions(self) -> None:
+        """ parses the script / interface specific actions """
+        Logger.info (f'Loading Actions for {self.uObjectType}: {self.uObjectName}')
+        if self.oFnAction.Exists():
+            if not self.bActionsLoaded:
+                uET_Data = CachedFile(oFileName=self.oFnAction)
+                oET_Root:Element = Orca_FromString(uET_Data=uET_Data, oDef=None, uFileName=str(self.oFnAction))
+                Globals.oActions.LoadActionsSub(oET_Root=oET_Root,uSegmentTag='actions',uListTag='action',dTargetDic=Globals.oActions.dActionsCommands,uFileName=str(self.oFnAction))
+                self.bActionsLoaded = True
+        else:
+            Logger.debug (f'No Actions for {self.uObjectName}')
+
+
 class cBaseObjects:
     """ A base class for interface and script container classes """
+
     def __init__(self,*,uType:str,uPrefix:str):
         self.aObjectNameList:List[str]                              = []        # list of all names of all scripts
         self.dObjects:Dict[str,cBaseObject]                         = {}
@@ -275,27 +270,33 @@ class cBaseObjects:
         SetVar(uVarName=self.uPrefix+'_'+'SETTINGSECTIONLIST', oVarValue=uRetJson)
         return uRetJson
 
-    def OnPause(self) -> None:
-        """ Entry for on Pause """
-        for oObject in self.dObjects.values():
-            oObject.OnPause()
-
-    def OnResume(self) -> None:
-        """ Entry for on resume """
-        for oObject in self.dObjects.values():
-            oObject.OnResume()
-
-    def DeInit(self) -> None:
-        """ deinits the  object """
-        for oObject in self.dObjects.values():
-            oObject.DeInit()
-
-    def Init(self) -> None:
-        """ dummy """
+    def OnPause(self, **kwargs) -> None:
         pass
 
+    def OnResume(self, **kwargs) -> None:
+        pass
+
+    def DeInit(self, **kwargs) -> None:
+        pass
+
+
+    def Init(self) -> None:
+        return
+
     def Clear(self) -> None:
-        """ clears the list of Objects """
+        """
+        Removes all loaded objects (eg on restart). The list of available objects (aObjectNameList) is kept.
+        Each object is de-initialized and its notifications are removed.
+        When loaded again, the objects are newly created (including their actions, language files and settings)
+        """
+        uObjectName:str
+        oObject:cBaseObject
+        for uObjectName, oObject in list(self.dObjects.items()):
+            try:
+                oObject.DeInit()
+            except Exception as e:
+                LogError(uMsg=f'Error on DeInit of {uObjectName}',oException=e)
+            Globals.oNotifications.UnRegisterNotifications_ByOwner(oOwner=oObject)
         self.DeInit()
-        del self.aObjectNameList[:]
         self.dObjects.clear()
+        self.dModules.clear()

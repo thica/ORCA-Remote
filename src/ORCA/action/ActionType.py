@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 from typing     import Dict
@@ -43,6 +28,7 @@ class cActionType:
     CreatePages:int
     DownLoadDefinition:int
     ExecuteFTPCommand:int
+    ExecuteGithubCommand:int
     GetUsedDefinitions:int
     InitInterfaceSettings:int
     LoadDefinition:int
@@ -63,12 +49,8 @@ class cActionType:
     RepositoryUpdate:int
     RestartAfterDefinitionDownload:int
     RestartAfterRepositoryUpdate:int
-    ResumeInterfaces:int
     ResumeOnSleep:int
-    ResumeScripts:int
     ShowSplashText:int
-    SleepInterfaces:int
-    SleepScripts:int
     SetPageEffect:int
     ShowPage:int
     AddVarLink:int
@@ -111,6 +93,11 @@ class cActionType:
     RegisterNotification:int
     RegisterNotification_sub:int
     SendNotification:int
+    RaiseTrigger:int
+    ParseResult:int
+    SetGlobalVar:int
+    CreateActionsList:int
+
 
     def __init__(self)->None:
         self.iValue:int                 = 0

@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 from typing                                 import Union
 from typing                                 import List
@@ -48,6 +48,7 @@ from ORCA.utils.RemoveNoClassArgs           import RemoveNoClassArgs
 from ORCA.utils.XML                         import LoadXMLFile
 from ORCA.utils.XML                         import WriteXMLFile
 from ORCA.utils.FileName                    import cFileName
+from ORCA.utils.typeconvert                 import ToHex
 from ORCA.scripttemplates.Template_System   import cSystemTemplate
 from ORCA.widgets.base.Base                 import cWidgetBase
 from ORCA.screen.ScreenPage import cScreenPage
@@ -62,8 +63,8 @@ from ORCA.Globals import Globals
       <description language='English'>Additional Widget to convert IR Files from iTach format to Kira Keene format</description>
       <description language='German'>Zusätzliches Widgets um IR Dateien vom iTach Format zum Kira Keene Format zu konvertieren</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>
@@ -78,12 +79,6 @@ from ORCA.Globals import Globals
   </repositorymanager>
 </root>
 '''
-
-def ToHex(iNumber) -> str:
-    sTmp:str='0000'+hex(iNumber)
-    sTmp=sTmp.replace('x', '0')
-    sTmp=sTmp[-4:]
-    return sTmp
 
 def GlobalCacheToCCF(uGCString:str) -> Tuple[str,int]:
 
@@ -128,10 +123,10 @@ def GlobalCacheToCCF(uGCString:str) -> Tuple[str,int]:
 
     iFreq = int(41450 / (iFreqNum / 100))
 
-    uTmpString  = ToHex(iFreq)
+    uTmpString  = ToHex(iFreq, 4)
     iTransCount = int((len(aArray) - 6) / 2)
 
-    uTransCount = ToHex(iTransCount)
+    uTransCount = ToHex(iTransCount, 4)
 
     uFinalString = uFinalString + uTmpString + " " + uRepeatCount + " " + uTransCount
 
@@ -142,7 +137,7 @@ def GlobalCacheToCCF(uGCString:str) -> Tuple[str,int]:
             return '',0
             #return ("Error: Error parsing data. Please try again.");
         iPairData = int(aArray[i])
-        uTmpString = ToHex(iPairData)
+        uTmpString = ToHex(iPairData, 4)
         uFinalString = uFinalString + " " + uTmpString
         i += 1
     return uFinalString,iRepeatCount
@@ -218,7 +213,7 @@ def CCfToKeene(uCCFString:str,iRepeatCount:int):
         iX              = 0
         iEnd            = (iPair_Count * 2) + 3
         while iX<iEnd:
-            uData = uData + ToHex(aMyInt[iX]) + ' '
+            uData = uData + ToHex(aMyInt[iX], 4) + ' '
             iX += 1
         bError = False
     except Exception as e:
@@ -499,6 +494,7 @@ class cScript(cSystemTemplate):
 
 
     def RunScript(self, *args, **kwargs) -> None:
+        super().RunScript(*args, **kwargs)
         Globals.oNotifications.RegisterNotification(uNotification='UNKNOWNWIDGET',fNotifyFunction=self.AddWidgetFromXmlNode,uDescription='Script Widget iTach2Keene')
 
     # noinspection PyMethodMayBeStatic,PyUnusedLocal

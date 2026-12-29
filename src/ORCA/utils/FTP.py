@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing import List
 from typing import Union
@@ -29,6 +14,7 @@ from ORCA.ui.ShowErrorPopUp import ShowErrorPopUp
 from ORCA.utils.LogError    import LogError
 from ORCA.utils.FileName    import cFileName
 from ORCA.utils.Path        import cPath
+from ORCA.utils.Wildcard    import MatchWildCard
 
 
 __all__ = ['cFTP']
@@ -136,9 +122,27 @@ class cFTP:
         ShowErrorPopUp(uMessage=uMsg)
         return False
 
+    def DirList(self,oRemotePath:cPath)-> List[cFileName]:
+        """
+        Get a Directory List from a ftp server
+
+        :param cPath oRemotePath
+        :return:
+        """
+        aRet:List[cFileName]=[]
+        Logger.debug(f'Getting Filelist via FTP from {oRemotePath.unixstring}')
+        try:
+            aTmp=self.oFTP.nlst(oRemotePath.unixstring)
+            for uSingleFileName in aTmp:
+                aRet.append(cFileName(uSingleFileName))
+        except Exception as e:
+            LogError(uMsg=f'FTP: can\'t get directory lsisting ({oRemotePath.unixstring}), general failure', oException=e)
+        return aRet
+
+
     def _UploadFile(self,*,oFile:cFileName,oRemoteSubPath:cPath) ->bool:
         """
-        uploads a file to an ftp server
+        uploads a file to a ftp server
 
         :param cFileName oFile:
         :param cPath oRemoteSubPath:
@@ -241,3 +245,49 @@ class cFTP:
         except Exception as e:
             LogError(uMsg='Fatal FTP error',oException=e)
             return False
+
+
+    def _DeleteFile(self,*,oFile:cFileName,oRemotePath:cPath) ->bool:
+        """
+        delete a file from a ftp server
+
+        :param cFileName oFile:
+        :param cPath oRemotePath:
+        :return:
+        """
+        uFileName:str        = oFile.basename
+        uDisplayFilename:str = uFileName
+
+        # Logger.debug(f'Delete {uDisplayFilename} via FTP from {oRemotePath.unixstring}')
+        uDeleteFileName:str = f'{oRemotePath.unixstring}/{uFileName}'
+
+        try:
+            self.oFTP.delete(uDeleteFileName)
+            Logger.debug(f'FTP: Delete of {uDeleteFileName} done!')
+            return True
+        except Exception as e:
+            LogError(uMsg=f'FTP: can\'t delete file ({uDeleteFileName}), general failure', oException=e)
+        return False
+
+    def DeleteRemoteFile(self,*,oFile:cFileName, oRemotePath:cPath) ->bool:
+        """
+        Subfunction to delete a file from a FTP Server
+
+        :param cFileName oFile: FileName to delete
+        :param cPath oRemotePath: Remote FTP Path
+        :return:
+        """
+        try:
+            bRet:bool             = False
+
+            aFiles: List[cFileName] = self.DirList(oRemotePath)
+
+            if self.ChangeDir(oPath=oRemotePath):
+                for oRemoteFile in aFiles:
+                    if MatchWildCard(uValue=oRemoteFile.basename,uMatchWithWildCard=oFile.basename):
+                        bRet=self._DeleteFile(oFile=oRemoteFile,oRemotePath=oRemotePath)
+            return bRet
+        except Exception as e:
+            LogError(uMsg='Fatal FTP error on delete file',oException=e)
+            return False
+

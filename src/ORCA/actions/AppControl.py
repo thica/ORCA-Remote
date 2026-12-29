@@ -1,22 +1,8 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
 from typing                 import List
 from typing                 import cast
 
@@ -30,10 +16,10 @@ from ORCA.ui.ShowErrorPopUp import ShowErrorPopUp
 from ORCA.utils.FileName    import cFileName
 from ORCA.utils.LogError    import LogError
 from ORCA.utils.Path        import cPath
-from ORCA.utils.TypeConvert import ToBool
-from ORCA.utils.TypeConvert import ToFloat
-from ORCA.utils.TypeConvert import ToInt
-from ORCA.utils.TypeConvert import ToList
+from ORCA.utils.typeconvert import ToBool
+from ORCA.utils.typeconvert import ToFloat
+from ORCA.utils.typeconvert import ToInt
+from ORCA.utils.typeconvert import ToList
 from ORCA.utils.Zip         import cZipFile
 from ORCA.utils.Zip         import cZipPath
 from ORCA.vars.Access       import SetVar
@@ -216,7 +202,7 @@ class cEventActionsAppControl(cEventActionBase):
         WikiDoc:Page:Actions-WaitForConnectivity
         WikiDoc:TOCTitle:waitforconnectivity
         = waitforconnectivity =
-        Shows an dialog to wait, until network connectivity  is established. This will be called on android as part of the standard actions, on resume
+        Shows a dialog to wait, until network connectivity  is established. This will be called on android as part of the standard actions, on pause
         This action will not modify the error code
 
         <div style="overflow:auto; ">
@@ -224,12 +210,16 @@ class cEventActionsAppControl(cEventActionBase):
         ! align="left" | string
         |-
         |waitforconnectivity
+        |-
+        |nogui
+        |if 1, no gui window will appear (feault (0)
         |}</div>
         WikiDoc:End
         """
         self.oEventDispatcher.LogAction(uTxt='WaitForConnectivity',oAction=oAction)
+        bNoGui   = ToBool(ReplaceVars(oAction.dActionPars.get('nogui','0')))
         if not Globals.oWaitForConnectivity.bIsWaiting:
-            Globals.oWaitForConnectivity.Wait()
+            Globals.oWaitForConnectivity.Wait(bNoGui=bNoGui)
         return eReturnCode.Nothing
 
     def ExecuteActionDefineTimer(self,oAction:cAction) -> eReturnCode:
@@ -562,3 +552,69 @@ class cEventActionsAppControl(cEventActionBase):
         else:
             LogError(uMsg='Action: ModifyFile: Wrong modifier:'+uOperator )
             return eReturnCode.Error
+
+    def ExecuteActionCreateActionList(self,oAction:cAction) -> eReturnCode:
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-CreateActionList
+        WikiDoc:TOCTitle:CreateActionList
+
+                    Creates lists to loop though
+
+        = CreateActionList =
+        Creates lists to loop though, the lists itself needs to be compiled by the object
+        This action will not modify the error code
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |string
+        |createactionlist
+        |-
+        |type
+        |The type of actionlist to create, could be one of the following values
+        * interfaces
+        * scripts
+        |-
+        |filter
+        |An optional filter to pass the createlist function
+        * for interfaces:
+        ** "needspause": all interfaces which needs a pause
+        ** "needsresume": all interfaces which needs a resume
+        ** "needsrestore": all interfaces which needs a restore (pause and resume)
+        ** "needsdeinit": all interfaces which needs deinitialisation
+        ** "all": all interfaces
+        * for scripts:
+        ** "needspause": all scripts which needs a pause
+        ** "needsresume": all scripts which needs a resume
+        ** "needsrestore": all scripts which needs a restore (pause and resume)
+        ** "needsdeinit": all scripts which needs deinitialisation
+        ** "all": all scripts
+        |-
+        |functionname
+        |The function to be called for each list entry
+        |}</div>
+
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="createactionlist" type="interfaces" filter="all" functionname="myfunctionforeachinterface"/>
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        uType:str = oAction.dActionPars.get('type','')
+        uFilter:str = oAction.dActionPars.get('filter','all')
+        uFunctionName:str = oAction.dActionPars.get('functionname','LoopThroughScriptsAndSettingsAll')
+        self.oEventDispatcher.LogAction(uTxt='CreateActionList',oAction=oAction)
+
+        match uType:
+            case 'interfaces':
+                return Globals.oInterFaces.CreateActionsForInterfaces(uFilter=uFilter, uFunctionName=uFunctionName)
+            case 'scripts':
+                return Globals.oScripts.CreateActionsForScripts(uFilter=uFilter, uFunctionName=uFunctionName)
+            case _:
+                return eReturnCode.Error

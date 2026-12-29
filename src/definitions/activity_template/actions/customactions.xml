@@ -2,6 +2,7 @@
 <includes  xmlns:xi="http://www.w3.org/2001/XInclude">
 
     <action name="FKT SwitchOn Activity">
+        <action1 name='dump' string="dump" type="vars" filter1="_trigger"/>
         <action name="Pull Function Vars"                                        string="setvar ACTIVITY_GROUP=$par(ACTIVITYGROUP)" />
         <action name="Pull Function Vars"                                        string="setvar ACTIVITY_NUMBER=$par(ACTIVITYNUMBER)" />
         <action name="Create Name for PowerStatus part 1"                        string="setvar TMP_POWERSTATUS=ACTIVITY_POWERSTATUS[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)]" />
@@ -10,7 +11,9 @@
         <action name="Create Name for Start Page part 2"                         string="modifyvar" varname="ACTIVITY_STARTPAGE" operator="fromvar"  />
         <action name="Show Main Activity Page"                                   string="showpage $var(ACTIVITY_STARTPAGE)" />
         <action name="if not allready on"                                        string="if $var(TMP_POWERSTATUS)!=ON"/>
-            <action name="Dim Screen"                                            string="loadelement" filename="$var(STANDARDELEMENTSPATH)/block_dimmer.xml" pagename="$var(ACTIVITY_STARTPAGE)" />
+            <action name="save current page name"                                string="setvar TMPPAGENAME=$var(CURRENTPAGE)" effect="no" />
+            <action name="show hourglass"                                        string="showpage Page_Wait" effect="no" />
+            <action1 name="Dim Screen"                                            string="loadelement" filename="$var(STANDARDELEMENTSPATH)/block_dimmer.xml" pagename="$var(ACTIVITY_STARTPAGE)" />
             <action name="Switch off all unused devices"                         string="call FKT SwitchOffUnusedActivityGroupDevices" />
             <action name="Pull Function name #1"                                 string="setvar FKT_ACTIVITY_PREPOWERONACTION=ACTIVITY_PREPOWERONACTION[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)]" />
             <action name="Create tmpar part  #2"                                 string="modifyvar" varname="FKT_ACTIVITY_PREPOWERONACTION" operator="fromvar"  />
@@ -22,8 +25,10 @@
             <action name="Call PostPower Action"                                 string="call $var(FKT_ACTIVITY_POSTPOWERONACTION)" condition="$var(FKT_ACTIVITY_POSTPOWERONACTION)!=NoAction" />
             <action name="Loop through all Activities to set Powerstatus to off" string="forin" varname="ACTIVITY_POWERSTATUS[$var(ACTIVITY_GROUP)][]"  level="2" actionname="FKT SwitchAllOffActivityGroup_SetActivityStatusOff"/>
             <action name="Set Powerstatus Activity to on"                        string="setvar ACTIVITY_POWERSTATUS[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)]=ON" />
-            <action name="Undim screen"                                          string="setwidgetattribute" widgetname="Dimmer Element@$var(ACTIVITY_STARTPAGE)" attributename="remove" />
+            <action1 name="Undim screen"                                          string="setwidgetattribute" widgetname="Dimmer Element@$var(ACTIVITY_STARTPAGE)" attributename="remove" />
+            <action name="Undim Screen"                                          string="showpage $var(TMPPAGENAME)" />
         <action name=""                                                          string="endif" />
+
     </action>
 
     <action name="FKT SwitchOn Activity_Device">
@@ -31,10 +36,12 @@
         <action name="Create tmpar part 1"                                         string="setvar tmp=ACTIVITYDEVICE_PREPOWERONWAITTIME[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)][$par(forin_index)]" />
         <action name="Create tmpar part 2"                                         string="modifyvar" varname="tmp" operator="fromvar"  />
         <action name="wait"                                                        string="wait" time="$var(tmp)" condition="$var(tmp)>0" />
+        <action name="set pretty name"                                             string="setvar DEVICEPRETTYNAME=$par(forin_value)" />
+        <action name="Set String for Wait Popup"                                   string="setvar WAITMESSAGE=$lvar(5051): $var(DEVICEPRETTYNAME)" />
         <!-- we disable the wait for device in case we want a parallel switch on-->
         <action name="if parallel"                                                 string="if $var(ACTIVITY_POWERONOPTION[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)])==parallel"/>
             <action name="Create tmpar part 1"                                     string="setvar tmp_waitfordevice=$par(forin_value)_WAITFORDEVICE" />
-            <action1 name="Create tmpar part 2"                                     string="modifyvar" varname="tmp_waitfordevice" operator="fromvar"  />
+            <action1 name="Create tmpar part 2"                                    string="modifyvar" varname="tmp_waitfordevice" operator="fromvar"  />
             <action name="Set to nowait       "                                    string="setvar $par(forin_value)_WAITFORDEVICE=0" />
         <action name="endif"                                                       string="endif" />
         <action name="Create Name for PowerStatus part 1"                          string="setvar TMP_POWERSTATUS=POWERSTATUS_$par(forin_value)" />
@@ -47,6 +54,7 @@
         <action name="Create tmpar part 1"                                         string="setvar tmp=ACTIVITYDEVICE_POSTPOWERONWAITTIME[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)][$par(forin_index)]" />
         <action name="Create tmpar part 2"                                         string="modifyvar" varname="tmp" operator="fromvar"  />
         <action name="wait"                                                        string="wait" time="$var(tmp)" condition="$var(tmp)>0" />
+        <action name="Set String for Wait Popup"                                   string="setvar WAITMESSAGE=$lvar(5014)" />
     </action>
 
     <action name="FKT WaitFor Activity_Device">
@@ -86,9 +94,13 @@
 
         <!-- Init Volume, if given-->
         <action name="Init Volume, if given"                                                                                       string="if $var(volumetoset)!=-1" />
+           <action name="save old messsagetext"                                                                                    string="setvar TMP_MESSAGETEXT=$var(DEVICEPRETTYNAME)" />
+           <action name="set pretty name"                                                                                          string="setvar DEVICEPRETTYNAME=$par(forin_value)" />
+           <action name="Set String for Wait Popup"                                                                                string="setvar WAITMESSAGE=$lvar(5031): $var(DEVICEPRETTYNAME)" />
            <action name="Set the volume var"                                                                                       string="setvar volumetoset=$var(volumetoset)" />
            <action name="Set the volume"                                                                                           string="Send Set Volume" interface="$var(DEVICEVOLUMEINTERFACE)" configname="$var(DEVICEVOLUMECONFIGNAME)" condition="$var(PERSISTENCESTART)!=TRUE" />
-           <action name="Update Volume text (FKT WaitFor Activity_Device)"                                                         string="updatewidget Main Volume Textvalue@$var(CURRENTPAGE)" />
+           <action name="Update Volume text (FKT WaitFor Activity_Device)"                                                         string="updatewidget Main Volume Textvalue@$var(ACTIVITY_STARTPAGE)" />
+           <action name="Restore old messagetext"                                                                                  string="setvar WAITMESSAGE=$var(TMP_MESSAGETEXT)" />
         <action name="endif"                                                                                                       string="endif"/>
     </action>
 
@@ -115,15 +127,18 @@
         <action name="Create Name for PowerStatus part 1"   string="setvar TMP_POWERSTATUS=ACTIVITY_POWERSTATUS[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)]" />
         <action name="Create Name for PowerStatus part 2"   string="modifyvar" varname="TMP_POWERSTATUS" operator="fromvar"  />
         <action name="if not allready off"                  string="if $var(TMP_POWERSTATUS)!=OFF"/>
+            <action name="save current page name"           string="setvar TMPPAGENAME=$var(CURRENTPAGE)" effect="no" />
+            <action name="show hourglass"                   string="showpage Page_Wait" effect="no" />
             <action name="Pull Function name #1"            string="setvar ACTIVITY_PREPOWEROFFACTION=ACTIVITY_PREPOWEROFFACTION[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)]" />
             <action name="Create tmpar part  #2"            string="modifyvar" varname="ACTIVITY_PREPOWEROFFACTION" operator="fromvar"  />
             <action name="Call PrePowerOff Action"          string="call $var(ACTIVITY_PREPOWEROFFACTION)" condition="$var(ACTIVITY_PREPOWEROFFACTION)!=NoAction" />
-            <!-- not 100% correct:we switch of all activygroupdevices instead of devices of a activity.should result in the same-->
+            <!-- not 100% correct:we switch of all activygroupdevices instead of devices of an activity.should result in the same-->
             <action name="Switch off Devices"               string="call FKT SwitchOffUsedActivityGroupDevices" />
             <action name="Set Powerstatus Activity to off"  string="setvar ACTIVITY_POWERSTATUS[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)]=OFF" />
             <action name="Pull Function name #1"            string="setvar ACTIVITY_POSTPOWEROFFACTION=ACTIVITY_POSTPOWEROFFACTION[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)]" />
             <action name="Create tmpar part  #2"            string="modifyvar" varname="ACTIVITY_POSTPOWEROFFACTION" operator="fromvar"  />
             <action name="Call PostPowerOff Action"         string="call $var(ACTIVITY_POSTPOWEROFFACTION)" condition="$var(ACTIVITY_POSTPOWEROFFACTION)!=NoAction" />
+            <action name="Undim Screen"                     string="showpage $var(TMPPAGENAME)" />
         <action name="endif" string="endif"/>
     </action>
 
@@ -134,6 +149,7 @@
         <action name="Save Var"  string="setvar GROUPDEVICEtmp=$par(forin_value)" />
         <action name="Save Var"  string="setvar GROUPDEVICE_value=$par(forin_value)" />
         <action name="Save Var"  string="setvar GROUPDEVICE_index=$par(forin_index)" />
+        <action name="Save Var"  string="setvar GROUPDEVICE=$par(forin_value)" />
         <action name="Set Power Off Volume"  string="call FKT SwitchOffActivityGroupDevice_SetPowerOffVolume"/>
 
         <action name="Save Var"  string="setvar GROUPDEVICE=$var(GROUPDEVICEtmp)" />
@@ -141,6 +157,9 @@
         <action name="Save Var"  string="setvar GROUPDEVICE_index=$par(forin_index)" />
         <action name="Create Name for PowerStatus part 1"     string="setvar TMP_POWERSTATUS=POWERSTATUS_$var(GROUPDEVICE)" />
         <action name="Create Name for PowerStatus part 2"     string="modifyvar" varname="TMP_POWERSTATUS" operator="fromvar"  />
+        <action name="set pretty name"                   string="setvar DEVICEPRETTYNAME=$par(forin_value)" />
+        <action name="Set String for Wait Popup"          string="setvar WAITMESSAGE=$lvar(5052): $var(DEVICEPRETTYNAME)" />
+
         <action name="Switch off Device"     string="call FKT SwitchOff $var(GROUPDEVICE)" condition="$var(TMP_POWERSTATUS)==ON"/>
     </action>
 
@@ -164,7 +183,7 @@
 
     <action name="FKT SwitchAllOffActivityGroup_SwitchOffSingleActivity">
         <action name="Pull Function Vars"  string="setvar ACTIVITY_NUMBER=$par(forin_index)" />
-        <action name="Switch Of Activity" string="call FKT SwitchOff Activity"  />
+        <action name="Switch Off Activity" string="call FKT SwitchOff Activity"  />
     </action>
 
     <action name="FKT SwitchAllOffActivityGroup_SetActivityStatusOff">
@@ -225,6 +244,8 @@
         <action name="Create Name for PowerStatus part 1"       string="setvar TMP_POWERSTATUS=POWERSTATUS_$var(GROUPDEVICE)" />
         <action name="Create Name for PowerStatus part 2"       string="modifyvar" varname="TMP_POWERSTATUS" operator="fromvar"  />
         <action name="If On"                                    string="if $var(TMP_POWERSTATUS)==ON"/>
+            <action name="save old messsagetext"                string="setvar TMP_MESSAGETEXT=$var(DEVICEPRETTYNAME)" />
+            <action name="Set String for Wait Popup"            string="setvar WAITMESSAGE=$lvar(5053): $var(DEVICEPRETTYNAME)" />
             <action name="Create Volume part 1"                 string="setvar volumetoset=ACTIVITYDEVICE_DEINITVOLUME[$var(ACTIVITY_GROUP)][$var(ACTIVITY_NUMBER)][$var(GROUPDEVICE_index)]" />
             <action name="Create Volume part 2"                 string="modifyvar" varname="volumetoset" operator="fromvar"  />
             <action name="Set Volume, if given"                 string="if $var(volumetoset)!=-1" />
@@ -235,12 +256,15 @@
                 <action name="Set the volume var"               string="setvar volumetoset=$var(volumetoset)" />
                 <action name="Set the volume"                   string="Send Set Volume" interface="$var(DEVICEVOLUMEINTERFACE)" configname="$var(DEVICEVOLUMECONFIGNAME)"  />
             <action name="endif"                                string="endif"/>
+            <action name="Restore old messagetext"              string="setvar WAITMESSAGE=$var(TMP_MESSAGETEXT)" />
         <action name="endif"                                    string="endif"/>
     </action>
 
     <action name="FKT SwitchOffUnusedActivityGroupDevices_SwitchOffDevice">
+        <action name="set pretty name"                   string="setvar DEVICEPRETTYNAME=$par(forin_value)" />
         <action name="Create Name for PowerStatus part 1" string="setvar TMP_POWERSTATUS=POWERSTATUS_$par(forin_value)" />
         <action name="Create Name for PowerStatus part 2" string="modifyvar" varname="TMP_POWERSTATUS" operator="fromvar"  />
+        <action name="Set String for Wait Popup"          string="setvar WAITMESSAGE=$lvar(5052): $var(DEVICEPRETTYNAME)" />
         <action name="Switch off Device"                  string="call FKT SwitchOff $par(forin_value)" condition="$var(TMP_POWERSTATUS)==ON"/>
     </action>
 

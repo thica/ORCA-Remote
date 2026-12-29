@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem *)",
+      "PowerShell(Select-Object *)",
+      "PowerShell(Select-String *)",
+      "PowerShell(Get-Content *)",
+      "PowerShell(Sort-Object *)",
+      "PowerShell(Out-String)",
+      "PowerShell(Out-String *)",
+      "PowerShell(Out-Null)",
+      "PowerShell(Format-Table *)",
+      "PowerShell(Get-Item *)",
+      "PowerShell(Get-Date)",
+      "PowerShell(Get-Date *)",
+      "PowerShell(Measure-Object *)",
+      "PowerShell(Test-Path *)",
+      "PowerShell(Group-Object *)",
+      "PowerShell(adb devices)"
+    ],
+    "ask": [
+      "Edit",
+      "Write"
+    ]
+  }
+}

@@ -2,5 +2,7 @@
 <!--$Revision$ -->
 <strings>
   <string id="IFACE_WEBSOCKET_2">Vollständige Service Adresse, $cvar(HOST) und $cvar(PORT) kann verwendet werden </string>
-  <!--Custom Strings -->
+  <string id="IFACE_WEBSOCKET_3">Entferne Headers</string>
+  <string id="IFACE_WEBSOCKET_4">Headers die entfernt werden sollen (Kleinschreibung, getrennt durch ,))</string>
+
 </strings>

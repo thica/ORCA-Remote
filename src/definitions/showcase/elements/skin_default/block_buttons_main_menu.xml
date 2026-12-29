@@ -8,6 +8,8 @@
       <element name="Button Anchors And Includes"       type="BUTTON" posx="left"   posy="of:bottom:last"   width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_Anchors"}'          caption="$lvar(showcase_10102)" />
       <element name="Button Textfields and Text input"  type="BUTTON" posx="right"  posy="of:top:last"      width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_TextFields"}'       caption="$lvar(showcase_10103)" />
       <element name="Button Buttons"                    type="BUTTON" posx="left"   posy="of:bottom:last"   width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_Buttons"}'          caption="$lvar(showcase_10104)" />
+      <element name="Button Buttons2"                   type="BUTTON" posx="right"  posy="of:top:last"      width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_Buttons2"}'         caption="$lvar(showcase_10104)" />
+      <element name="Button Tabs"                       type="BUTTON" posx="left"   posy="of:bottom:last"   width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_Tabs"}'             caption="Tabs" />
       <element name="Button Knobs"                      type="BUTTON" posx="right"  posy="of:top:last"      width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_Knobs"}'            caption="$lvar(showcase_10105)" />
       <element name="Button Pictures"                   type="BUTTON" posx="left"   posy="of:bottom:last"   width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_Pictures"}'         caption="$lvar(showcase_10106)" />
       <element name="Button Gestures"                   type="BUTTON" posx="right"  posy="of:top:last"      width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_Gestures"}'         caption="$lvar(showcase_10107)" />
@@ -19,7 +21,6 @@
       <element name="Button International"              type="BUTTON" posx="right"  posy="of:top:last"      width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_International"}'    caption="International" />
       <element name="Button ScrollList"                 type="BUTTON" posx="left"   posy="of:bottom:last"   width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_ScrollList"}'       caption="Scroll List" />
       <element name="Button ScrollContainer"            type="BUTTON" posx="right"  posy="of:top:last"      width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_ScrollContainer"}'  caption="Scroll Container" />
-      <element name="Button Tabs"                       type="BUTTON" posx="left"   posy="of:bottom:last"   width="%50" height="of:height:last" picturenormal="button square*" action='Show Page' actionpars='{"pagename":"Page_Tabs"}'             caption="Tabs" />
 
     </elements>
   </element>

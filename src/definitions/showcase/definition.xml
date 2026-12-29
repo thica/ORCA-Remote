@@ -9,7 +9,7 @@
     <fontsize_text>%h30</fontsize_text>
     <orientations>landscape</orientations>
     <installationhint>$lvar(showcase_10000)</installationhint>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
   </def_parameter>
   <pages xmlns:xi="http://www.w3.org/2001/XInclude">
     <xi:include href="$var(DEFINITIONPATHSKINELEMENTS)/pages/page_*" parse="xml"></xi:include>
@@ -20,20 +20,15 @@
         <interface name="orca_video">
             <configuration name ="STREAM_Bunny">
                 <setting name="widgetname" parameter="VIDEO 1"/>
-                <setting name="streamyt" parameter="rtsp://r5---sn-4g57kued.c.youtube.com/CiILENy73wIaGQm-z8Iok64r_hMYDSANFEgGUgZ2aWRlb3MM/0/0/0/video.3gp"/>
-                <setting name="stream2" parameter="rtsp://184.72.239.149/vod/mp4:BigBuckBunny_175k.mov"/>
-                <setting name="stream1" parameter="https://pdlvimeocdn-a.akamaihd.net/83267/098/358148511.mp4?token2=1441642950_f6b3697799c889e5ba9ff72d516ffee9&amp;aksessionid=4baeebc43e7f5b60"/>
-                <setting name="stream" parameter="rtsp://wowzaec2demo.streamlock.net/vod/mp4:BigBuckBunny_115k.mov" />
+                <setting name="stream" parameter="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4" />
                 <setting name="FNCodeset" parameter="CODESET_orca_video_default.xml"/>
                 <setting name="DisableInterFaceOnError" parameter="0"/>
-                <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
             </configuration>
             <configuration name ="STREAM_RED">
                 <setting name="widgetname" parameter="VIDEO 2"/>
-                <setting name="stream" parameter="rtsp://freja.hiof.no:1935/rtplive/definst/hessdalen03.stream"/>
+                <setting name="stream" parameter="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"/>
                 <setting name="FNCodeset" parameter="CODESET_orca_video_default.xml"/>
                 <setting name="DisableInterFaceOnError" parameter="0"/>
-                <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
             </configuration>
         </interface>
     </interface_setup>
@@ -48,8 +43,8 @@
       <description language='English'>Showcase definition to provide an overview of available screen elements</description>
       <description language='German'>Showcase Definition, um einen Überblick über die verfügbaren Bildschirmelemente zu geben</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/showcase</local>
@@ -69,6 +64,8 @@
 
       </dependencies>
       <skipfiles>
+        <file>$var(APPLICATIONPATH)/definitions/showcase/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/showcase/scriptsettings*</file>
         <file>$var(APPLICATIONPATH)/definitions/showcase/atlas*</file>
       </skipfiles>
 

@@ -7,8 +7,8 @@
       <description language='English'>DVBViewer control using the DVBViewer Webserver</description>
       <description language='German'>DVBViewer Konrolle über den DVBViewer Webserver</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/codesets/url/CODESET_url_DVBVIEWER.xml</local>
@@ -99,7 +99,7 @@
 
   <action name="power_on">
       <action string="call"   actionname="power_on_real"/>
-      <action string="wait"   time="1000"    />
+      <action string="wait"   time="2000"    />
       <action string="codeset" name="power_on_step1" type="encode" waitforresponse='1' requesttype='GET' cmd='/fb.html?command=5' headers='{"Content-type":"text/xml;charset=utf-8","Connection":"Keep-Alive","Accept-Encoding":"gzip"}'  />
       <action string="codeset" name="power_on"       type="encode" waitforresponse='0' requesttype='GET' cmd='/fb.html?command=41' headers='{"Content-type":"text/xml;charset=utf-8","Connection":"Keep-Alive","Accept-Encoding":"gzip"}' />
   </action>

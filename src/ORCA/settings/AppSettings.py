@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing                                     import List
 from typing                                     import Dict
@@ -32,8 +17,8 @@ from ORCA.settings.BuildSettingOptionList       import BuildSettingOptionListDic
 from ORCA.settings.BuildSettingOptionList       import BuildSettingOptionListVar
 from ORCA.settings.setttingtypes.Public         import RegisterSettingTypes
 from ORCA.utils.FileName                        import cFileName
-from ORCA.utils.TypeConvert                     import ToStringVersion
-from ORCA.vars.Access                           import GetVar
+from ORCA.utils.typeconvert                     import ToStringVersion
+from ORCA.vars.Access import GetVar, SetVar
 from ORCA.vars.Helpers                          import GetVarList
 from ORCA.vars.Replace                          import ReplaceVars
 
@@ -155,6 +140,8 @@ def BuildSettingsString() -> str:
     BuildSettingOptionListVar(Globals.aTransitionTypes,                     'SETTINGS_TRANSITIONTYPES')
     BuildSettingOptionListVar(Globals.aTransitionDirections,                'SETTINGS_TRANSITIONDIRECTIONS')
     BuildSettingOptionListDictVar(dDefinitionReps,                          'SETTINGS_DEFINITIONLIST')
+
+
     return GetJsonFromSettingFileName('setting_orca.txt')
 
 def BuildSettingsStringDefinitionList() -> str:

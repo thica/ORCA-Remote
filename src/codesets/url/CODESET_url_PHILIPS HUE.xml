@@ -6,8 +6,8 @@
       <description language='English'>Philips HUE control by Webserver/URL (API 1.0)</description>
       <description language='German'>Philips HUE Kontrolle über Webserver/URL (API 1.0)</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/codesets/url/CODESET_url_PHILIPS HUE.xml</local>

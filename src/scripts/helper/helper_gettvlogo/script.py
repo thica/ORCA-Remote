@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,25 +17,25 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-
-import os
 from typing                                 import Dict
 from typing                                 import List
 from typing                                 import Union
 from typing                                 import Optional
+from itertools                              import product
 
+import json
+from os.path                                import getmtime
 from kivy                                   import Logger
 
 from ORCA.scripts.BaseScript                import cBaseScript
 from ORCA.vars.Replace                      import ReplaceVars
 from ORCA.utils.FileName                    import cFileName
 from ORCA.utils.Path                        import cPath
-from ORCA.utils.TypeConvert                 import ToBool
-
-from ORCA.Globals import Globals
+from ORCA.utils.typeconvert                 import ToBool
+from ORCA.Globals                           import Globals
 
 
 '''
@@ -46,8 +46,8 @@ from ORCA.Globals import Globals
       <description language='English'>Helper Scripts to find TV Logos</description>
       <description language='German'>Hilfs Skript um TV-Logos zu finden</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>
@@ -125,6 +125,9 @@ class cScript(cBaseScript):
         self.uIniFileLocation:str       = 'none'
         self.dLogoPackFolder:Dict[str,cLogosForFolder] =  {}
         self.dReferences:typeReferences = {}
+        self.dReferencesEx: Dict = {}
+        # modification time of the loaded srp.orca per logo pack
+        self.dReferencesModified: Dict[str,float] = {}
 
     def Init(self, uObjectName: str, oFnObject: Union[cFileName, None] = None) -> None:
         """ Main Init, loads the Enigma Script"""
@@ -132,6 +135,7 @@ class cScript(cBaseScript):
 
     def RunScript(self, *args, **kwargs) -> Union[Dict,None]:
         """ Main Entry point, parses the cmd_type and calls the relevant functions """
+        super().RunScript(*args, **kwargs)
         uCmdType:str
         try:
             if 'cmd_type' in kwargs:
@@ -141,7 +145,7 @@ class cScript(cBaseScript):
                 elif uCmdType == 'normalize_reference':
                     return self.NormalizeReference(**kwargs)
                 elif uCmdType == 'normalize_channelname':
-                    return self.GetTVLogoFile(**kwargs)
+                    return self.NormalizeChannelName(**kwargs)
             return None
         except Exception as e:
             self.ShowError(uMsg='Can\'t run Get TV-Logos Helper script, invalid parameter',uParConfigName=self.uConfigName,oException=e)
@@ -158,110 +162,59 @@ class cScript(cBaseScript):
             uReference:str                  = ReplaceVars(kwargs['reference'])
             uChannelName:str                = ReplaceVars(kwargs['channelname'])
             uFnChannel:str
-
-            self.CollectAllChannelLogos(uLogoPackFolderName=uLogoPackFolderName)
             uFnChannel=self.FindChannelLogo(uLogoPackFolderName=uLogoPackFolderName,uChannelName=uChannelName,uReference=uReference)
-
             return {'ret':0,'filename':uFnChannel}
-
         except Exception as e:
             self.ShowError(uMsg='Can\'t find TV Logos', uParConfigName='',oException=e)
             return {'ret':1,'filename':''}
 
     def FindChannelLogo(self,*,uChannelName:str, uReference:str, uLogoPackFolderName:str) -> str:
         """
-        Finds a channel Logo in the list of all logo files
+        Finds a channel Logo in the list of all Picon files
 
         :param str uChannelName: The name of the channel to look for
         :param str uReference: The SAT Reference
         :param str uLogoPackFolderName: the name of the folder (only the folder name, not the fullpath) in "recources" , below "tvlogos"
-        :return: The logo file name (full path), or "text:Channelname" if logo file can't be found
+        :return: The picon file name (full path), or "text:Channelname" if picon file can't be found
         """
-        iPos = uChannelName.find('/')
-        if iPos>0:
-            uChannelName=uChannelName[:iPos]
 
-        uFnLogo = self.FindChannelLogo_sub(uChannelName=uChannelName,uReference=uReference,uLogoPackFolderName=uLogoPackFolderName)
-        if uFnLogo == '' or uFnLogo is None:
-            uFnLogo = 'text:'+uChannelName
-            Logger.warning('Can\'t find logo [%s] [%s] in [%s]:' % ( uChannelName,uReference,uLogoPackFolderName))
-        return uFnLogo
+
+        try:
+            iPos = uChannelName.find('/')
+            if iPos>0:
+                uChannelName=uChannelName[:iPos]
+            uFnLogo = self.FindChannelLogo_sub(uChannelName=uChannelName,uReference=uReference,uLogoPackFolderName=uLogoPackFolderName)
+            if uFnLogo == '' or uFnLogo is None:
+                uFnLogo = 'text:'+uChannelName
+                Logger.warning(f'Can\'t find logo {uChannelName} {uReference} in {uLogoPackFolderName}:')
+            return uFnLogo
+        except Exception as e:
+            Logger.error (f'Error occured finding logo (FindChannelLogo) {uChannelName} {uReference} in {uLogoPackFolderName}: {e}')
+            return ''
+
 
     def FindChannelLogo_sub(self,*,uChannelName:str, uReference:str, uLogoPackFolderName:str) -> str:
         """
-        Helper function to just find a channel logo file, or none if not found
+        Helper function to just find a channel picon file, or none if not found
 
         :param str uChannelName: The name of the channel to look for
         :param str uReference: The SAT Reference
         :param str uLogoPackFolderName: the name of the folder (only the folder name, not the fullpath) in "recources" , below "tvlogos"
-        :return: The logo file name (full path), or "" if logo file can't be found
+        :return: The logo file name (full path), or "" if picon file can't be found
         """
 
-        uFnLogo:str
-
-        if uReference:
-            uFnLogo = self.FindLogoByReference(uLogoPackFolderName=uLogoPackFolderName,uReference=uReference)
-            if uFnLogo:
-                return uFnLogo
-
-        return self.FindLogoByChannelName(uLogoPackFolderName=uLogoPackFolderName,uChannelName=uChannelName)
-
-    def CollectAllChannelLogos(self,*,uLogoPackFolderName:str) -> None:
-        """
-        Collect all channel logos in a dict (if not already done)
-        """
-        if not uLogoPackFolderName in self.dLogoPackFolder:
-            self.dLogoPackFolder[uLogoPackFolderName] = cLogosForFolder()
-            self.CollectAllChannelLogos_sub(oPath=Globals.oPathTVLogos,uLogoPackFolderName=uLogoPackFolderName, bFirst=True)
-
-    def CollectAllChannelLogos_sub(self,*,oPath,uLogoPackFolderName:str,bFirst=True) -> None:
-        """
-        Helper function to recursive get all files in a folder tree
-        :param cPath oPath: The start folder in the folder tree
-        :param bool bFirst: Flag, is this been called first time on recursion
-        :param str uLogoPackFolderName: the name of the folder (only the folder name, not the full path) in "resources" , below "tvlogos"
-        """
-
-        oFinalPath:cPath
-        aFolders:List[str]
-        uFolder:str
-
-        if bFirst:
-            oFinalPath = oPath+uLogoPackFolderName
-            self.LoadReferences(oPath=oFinalPath,uLogoPackFolderName=uLogoPackFolderName)
-        else:
-            oFinalPath = oPath
-
-        self.GetFolderFiles(oPath=oFinalPath,uLogoPackFolderName=uLogoPackFolderName)
-
-        aFolder = oFinalPath.GetFolderList(bFullPath=True)
-        for uFolder in aFolder:
-            self.CollectAllChannelLogos_sub(oPath=cPath(uFolder),uLogoPackFolderName=uLogoPackFolderName,bFirst=False)
-
-
-    def GetFolderFiles(self,*,oPath:cPath,uLogoPackFolderName:str) -> None:
-        """
-        Helper function to get all files in a folder (not folder)
-
-        :param cPath oPath: The folder to collect the files
-        :param str uLogoPackFolderName: The TV Logo Pack Folder name
-        """
-        aFileList:List[str]             = oPath.GetFileList(bFullPath=True,bSubDirs=False)
-        dLogosForFolder:cLogosForFolder = cLogosForFolder()
-        uBaseName:str
-        uFnLogo:str
-
-        for uFnLogo in aFileList:
-            uBaseName                               = os.path.basename(uFnLogo)
-            uFileBaseNameStandard                   = NormalizeName(uName=uBaseName)
-            oLogoItem = cLogoItem(uLogoKey=uFileBaseNameStandard,uFnLogo=uFnLogo)
-            dLogosForFolder[oLogoItem.uLogoKey]    = oLogoItem
-            # if the filename is a reference, normalize it and add it
-            if uBaseName.count('_')>3:
-                oLogoItem = cLogoItem(uLogoKey=NormalizeReference(uReference=uFileBaseNameStandard),uFnLogo=uFnLogo)
-                dLogosForFolder[oLogoItem.uLogoKey]    = oLogoItem
-
-        self.dLogoPackFolder[uLogoPackFolderName].update(dLogosForFolder)
+        try:
+            uFnLogo:str
+            # the references are needed for both searches (by reference and by name)
+            self.LoadReferences(oPath=Globals.oPathTVLogos+uLogoPackFolderName,uLogoPackFolderName=uLogoPackFolderName)
+            if uReference:
+                uFnLogo = self.FindLogoByReference(uLogoPackFolderName=uLogoPackFolderName,uReference=uReference)
+                if uFnLogo:
+                    return uFnLogo
+            return self.FindLogoByChannelName(uLogoPackFolderName=uLogoPackFolderName,uChannelName=uChannelName)
+        except Exception as e:
+            Logger.error (f'Error occured finding logo (FindChannelLogo_sub) {uChannelName} {uReference} in {uLogoPackFolderName}: {e}')
+            return ''
 
 
     def FindLogoByReference(self,*,uLogoPackFolderName:str, uReference:str) -> str:
@@ -271,21 +224,14 @@ class cScript(cBaseScript):
         :param uReference: The reference string
         :return: A filename for the channel reference
         """
-
-        uFnLogo:Optional[str]
-        oLogoItem:Optional[cLogoItem]
-        dReferences:Dict[str,str] = self.dReferences.get(uLogoPackFolderName)
-        if dReferences is not None:
-            uFnLogo = dReferences.get(NormalizeReference(uReference=uReference))
-            if uFnLogo is not None:
-                uFnReference:str = NormalizeName(uName=uFnLogo.replace('\n',''))+'.png'
-                oLogosForFolder:Optional[cLogosForFolder] = self.dLogoPackFolder.get(uLogoPackFolderName)
-                if oLogosForFolder is not None:
-                    oLogoItem = oLogosForFolder.get(uFnReference)
-                    if oLogoItem is None:
-                        oLogoItem = oLogosForFolder.get(NormalizeReference(uReference=uReference))
-                    if oLogoItem is not None:
-                        return oLogoItem.uFnLogo.replace(str(Globals.oPathResources), '$var(RESOURCEPATH)')
+        try:
+            dLogo:Optional[Dict]
+            dReferencesEx: Dict[str, Union[Dict,str]] = self.dReferencesEx.get(uLogoPackFolderName,{})
+            dLogo = dReferencesEx.get(NormalizeReference(uReference=uReference))
+            if dLogo is not None:
+                return dLogo['filename']
+        except Exception as e:
+            Logger.error (f'Error occured finding logo by Reference (FindLogoByReference) {uReference} in {uLogoPackFolderName}: {e}')
         return ""
 
     def FindLogoByChannelName(self,*,uLogoPackFolderName:str, uChannelName:str) -> str:
@@ -293,52 +239,40 @@ class cScript(cBaseScript):
         Finds a logo by channel name
         :param uLogoPackFolderName: the logo pack name to use
         :param uChannelName: The name of the channel to check for
-        :return: the logo file name of the channel logo
+        :return: the picon file name of the channel logo
         """
-        oLogoItem:Optional[cLogoItem] = None
-        oLogosForFolder:Optional[cLogosForFolder] = self.dLogoPackFolder.get(uLogoPackFolderName)
 
-        uName= uName=uChannelName+".png"
+        #todo: https://pypi.org/project/Unidecode/
+        # Applyunidecode
 
-        if oLogosForFolder is not None:
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=False, bRemoveBlanks=False,bAddHD=False,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=False, bRemoveBlanks=False,bAddHD=False,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=True, bRemoveBlanks=False,bAddHD=False,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=True, bRemoveBlanks=False,bAddHD=False,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=False, bRemoveBlanks=True,bAddHD=False,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=False, bRemoveBlanks=True,bAddHD=False,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=True, bRemoveBlanks=True,bAddHD=False,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=True, bRemoveBlanks=True,bAddHD=False,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=False, bRemoveBlanks=False,bAddHD=True,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=False, bRemoveBlanks=False,bAddHD=True,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=True, bRemoveBlanks=False,bAddHD=True,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=True, bRemoveBlanks=False,bAddHD=True,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=False, bRemoveBlanks=True,bAddHD=True,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=False, bRemoveBlanks=True,bAddHD=True,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=True, bRemoveBlanks=True,bAddHD=True,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=True, bRemoveBlanks=True,bAddHD=True,bRemoveNumbers=False))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=False, bRemoveBlanks=False,bAddHD=False,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=False, bRemoveBlanks=False,bAddHD=False,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=True, bRemoveBlanks=False,bAddHD=False,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=True, bRemoveBlanks=False,bAddHD=False,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=False, bRemoveBlanks=True,bAddHD=False,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=False, bRemoveBlanks=True,bAddHD=False,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=True, bRemoveBlanks=True,bAddHD=False,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=True, bRemoveBlanks=True,bAddHD=False,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=False, bRemoveBlanks=False,bAddHD=True,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=False, bRemoveBlanks=False,bAddHD=True,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=True, bRemoveBlanks=False,bAddHD=True,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=True, bRemoveBlanks=False,bAddHD=True,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=False, bRemoveBlanks=True,bAddHD=True,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=False, bRemoveBlanks=True,bAddHD=True,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=False,bStripPre=True, bRemoveBlanks=True,bAddHD=True,bRemoveNumbers=True))
-            if oLogoItem is None: oLogoItem = oLogosForFolder.get(NormalizeName(uName=uName,bRemoveHD=True,bStripPre=True, bRemoveBlanks=True,bAddHD=True,bRemoveNumbers=True))
+        oLogoItem:Optional[cLogoItem]
+        uNorm:str
+        aSeen:List=[]
+        uReference:str
+        uFile:str=''
 
-        if oLogoItem:
-            return oLogoItem.uFnLogo.replace(str(Globals.oPathResources), '$var(RESOURCEPATH)')
-        else:
-            self.ShowDebug(uMsg= f'Channellogo not found: "{uChannelName}"')
+        try:
 
+            self.LoadReferences(oPath=Globals.oPathTVLogos+uLogoPackFolderName,uLogoPackFolderName=uLogoPackFolderName)
+            dReferences:Dict=self.dReferencesEx[uLogoPackFolderName]
+
+            uName=uChannelName
+            for bSimpleUmlaut, bRemoveNumbers, bAddHD,  bStripPre, bRemoveHD, bRemoveTrailer in product((False, True), repeat=6):
+                uNorm = NormalizeName(uName=uName, bRemoveHD=bRemoveHD, bStripPre=bStripPre, bAddHD=bAddHD, bRemoveNumbers=bRemoveNumbers, bRemoveTrailer=bRemoveTrailer, bSimpleUmlaut=bSimpleUmlaut)
+                if uNorm in aSeen:
+                    continue
+                aSeen.append(uNorm)
+                # oLogoItem = oLogosForFolder.get(uNorm)
+                uReference=dReferences.get(uNorm,'')
+                if uReference:
+                    uFile=dReferences[uReference]['filename']
+                    break
+            if uFile:
+                return uFile
+            else:
+                self.ShowDebug(uMsg= f'Channellogo not found: "{uChannelName}"')
+        except Exception as e:
+            Logger.error (f'Error occured finding logo by Name (FindLogoByChannelName) {uChannelName} in {uLogoPackFolderName}: {e}')
         return ""
 
     def NormalizeChannelName(self, **kwargs) -> Dict:
@@ -370,30 +304,33 @@ class cScript(cBaseScript):
 
     def LoadReferences(self,*,oPath:cPath,uLogoPackFolderName:str) -> None:
         """
-        Loads References from a file. A reference file matches a logo file name to a SAT/DVB:C service id, the file name is fixed "srp.index.txt"
+        Loads References from a file. A reference file matches a picon file name to a SAT/DVB:C service id, the file name is fixed "srp.index.txt"
         :param oPath: the path to the icon root folder
         :param uLogoPackFolderName: the logo pack folder name
         :return:
         """
         aLines:List[str]
+        dLines:Dict
         uLine:str
         uReference:str
         uFileName:str
 
-        if uLogoPackFolderName in self.dReferences:
+        oFnReferences = cFileName(oPath) + 'srp.orca'
+        fModified:float = 0.0
+        if oFnReferences.Exists():
+            fModified = getmtime(str(oFnReferences))
+
+        # reload, if the logo pack has been refreshed (tool_createtvlogos) since the last load
+        if uLogoPackFolderName in self.dReferencesEx and self.dReferencesModified.get(uLogoPackFolderName) == fModified:
             return
 
-        self.dReferences[uLogoPackFolderName] = {}
+        self.dReferencesEx[uLogoPackFolderName]={}
+        self.dReferencesModified[uLogoPackFolderName] = fModified
 
-        oFnReferences = cFileName(oPath) + 'srp.index.txt'
         if oFnReferences.Exists():
-            oFile = open(str(oFnReferences),'r')
-            aLines = oFile.readlines()
-            oFile.close()
-            for uLine in aLines:
-                uReference,uFileName=uLine.split('=')
-                uReference= NormalizeReference(uReference=uReference)
-                self.dReferences[uLogoPackFolderName][uReference] = uFileName.split('-')[0]
+            with open(str(oFnReferences), "r", encoding="utf-8") as oFile:
+                self.dReferencesEx[uLogoPackFolderName]=json.load(oFile)
+
 
 def NormalizeReference(*,uReference:str) -> str:
     """
@@ -403,40 +340,44 @@ def NormalizeReference(*,uReference:str) -> str:
     :return: normalized reference
     """
 
-    if ':' in uReference:
-        aParts = uReference.split(':')
-        uReference = aParts[3]+aParts[4]+aParts[5]+aParts[6]
-    uReference=uReference.replace('_','')
-    # uReference = uReference.replace('0', '')
-
+    aParts=uReference.replace('_',':').split(':')
+    if len(aParts)>=6:
+        uReference = f'{aParts[3]}:{aParts[4]}:{aParts[5]}'
     return uReference
 
-def NormalizeName(*,uName:str, bRemoveHD:bool = False,bStripPre:bool=False,bRemoveBlanks:bool=False,bAddHD:bool=False,bRemoveNumbers:bool=False) -> str:
+def NormalizeName(*,uName:str, bRemoveHD:bool = False,bStripPre:bool=False,bAddHD:bool=False,bRemoveNumbers:bool=False, bRemoveTrailer:bool=False, bSimpleUmlaut:bool=False) -> str:
     """
     Helper function to increase the match rate of icon names to channel names by removing blanks and special characters
 
     :param str uName: the name to normalize
     :param bool bRemoveHD: Remove the 'HD', 'UHD' tags as well
+    :param bool bStripPre: Strips everything beore the LAST :
+    :param bool bAddHD: Add the " HD" term to the name
+    :param bool bRemoveNumbers: Removes all numbers
+    :param bool bSimpleUmlaut: Replaces umlauts by the plain letter (ü->u), otherwise by the letter+e convention (ü->ue). The picons use both
     :return: normalized file name
     """
 
+    # the HD tag is removed as last word, before the blanks are removed: otherwise 'zdfhd' would end with 'fhd'
+    if bRemoveHD:
+        aWords:List[str] = uName.split()
+        if len(aWords) > 1 and aWords[-1].lower() in ('uhd','fhd','sd','hd'):
+            uName = ' '.join(aWords[:-1])
 
-    uName = uName.lower().replace('/','').replace('\\','').replace('+','plus').replace('-','').replace('_','')
+    if bRemoveTrailer:
+        if ' ' in uName:
+            uName = uName.rsplit(' ',1)[0]
+
+    removals = str.maketrans("", "", "/\\-_ .")  # Löscht diese Zeichen
+    replacements = str.maketrans({"+": "plus"})  # Ersetzt + durch plus
+    uName = uName.lower().translate(removals).translate(replacements)
 
     if bAddHD:
-        iPos:int=uName.find('.')
-        if iPos!=-1:
-            uName=uName[:iPos]+" hd"+uName[iPos:]
+        uName = uName + "hd"
 
-    if bRemoveBlanks:
-        uName = uName.replace(' ','')
-
-    # special handling for naming convention, if channelname starts with eg. '|US| CNN'
+    # special handling for naming convention, if channelname starts with e.g. '|US| CNN'
     if uName.startswith('|') and uName.count('|')==2:
         uName=uName[uName.find('|',2)+1:].strip()
-
-    if bRemoveHD:
-        uName = uName.replace('uhd.','.').replace('fhd.','.').replace('sd.','.').replace('hd.','.')
 
     if bStripPre:
         iPos:int=uName.find(':')
@@ -446,27 +387,22 @@ def NormalizeName(*,uName:str, bRemoveHD:bool = False,bStripPre:bool=False,bRemo
     if bRemoveNumbers:
         uName = uName.translate(uName.maketrans('', '', '1234567890'))
 
-    #  if "warner" in uName:
-    #    print(f"Name: {uName}")
-
-    return remove_umlaut(string=uName)
+    return remove_umlaut(string=uName, bSimple=bSimpleUmlaut)
 
 
-def remove_umlaut(*,string:str) -> str:
+def remove_umlaut(*,string:str, bSimple:bool=False) -> str:
     """
-    Removes umlauts from strings and replaces them with the letter+e convention
+    Removes umlauts from strings and replaces them with the letter+e convention, or with the plain letter
     :param string: string to remove umlauts from
+    :param bSimple: replace by the plain letter (ü->u) instead of the letter+e convention (ü->ue)
     :return: unumlauted string
     """
-    string = string.replace('ü', 'ue')
-    string = string.replace('Ü', 'Ue')
-    string = string.replace('ä', 'ae')
-    string = string.replace('Ä', 'Ae')
-    string = string.replace('ö', 'oe')
-    string = string.replace('Ö', 'Oe')
-    string = string.replace('ß', 'ss')
+    if bSimple:
+        oUmlaute = str.maketrans({'ä': 'a', 'ö': 'o', 'ü': 'u', 'Ä': 'a', 'Ö': 'o', 'Ü': 'u', 'ß': 'ss'})
+    else:
+        oUmlaute = str.maketrans({'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'Ä': 'ae', 'Ö': 'oe', 'Ü': 'ue', 'ß': 'ss'})
+    return string.translate(oUmlaute)
 
-    return string
 
 '''
 <e2movie>

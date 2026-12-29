@@ -7,7 +7,7 @@
     <defaultfont></defaultfont>
     <fontsize_button>%h30</fontsize_button>
     <fontsize_text>%h30</fontsize_text>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
     <definitionvars>{"definition_alias_onkyoavr":"Onkyo AVR Receiver",
                      "definition_alias_appfavorites_template":"App Favorites",
                      "definition_alias_cmdfavorites_template":"Cmd Favorites",
@@ -45,7 +45,6 @@
         <setting name="FNCodeset" parameter="CODESET_eiscp_ONKYO_AVR.xml"/>
         <setting name="unittype" parameter="1"/>
         <setting name="DisableInterFaceOnError" parameter="0"/>
-        <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
         <setting name="SaveDiscoveredIP" parameter="1"/>
         <setting name="OldDiscoveredIP" parameter=""/>
       </configuration>
@@ -59,7 +58,6 @@
         <setting name="Module" parameter="1"/>
         <setting name="TimeToClose" parameter="10"/>
         <setting name="DisableInterFaceOnError" parameter="0"/>
-        <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
       </configuration>
     </interface>
   </interface_setup>
@@ -98,8 +96,8 @@
       <description language='English'>LAN Remote Control for ONKYO Receiver</description>
       <description language='German'>LAN Fernbedienung für ONKYO Receiver</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/onkyo AVR</local>
@@ -127,6 +125,7 @@
       </dependencies>
       <skipfiles>
         <file>$var(APPLICATIONPATH)/definitions/onkyo AVR/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/onkyo AVR/scriptsettings*</file>
         <file>$var(APPLICATIONPATH)/definitions/onkyo AVR/atlas*</file>
       </skipfiles>
     </entry>

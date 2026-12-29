@@ -6,7 +6,7 @@
     <defaultfont></defaultfont>
     <fontsize_button>%h30</fontsize_button>
     <fontsize_text>%h30</fontsize_text>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
     <installationhint></installationhint>
     <orientations>landscape,portrait</orientations>
     <definitionvars>{"definition_alias_elv_max":"ELV_MAX"}</definitionvars>
@@ -54,8 +54,8 @@
       <description language='English'>ELV MAX heating control</description>
       <description language='German'>ELV MAX Heizungs Steuerung</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/elv max</local>
@@ -71,6 +71,7 @@
       </dependencies>
       <skipfiles>
         <file>$var(APPLICATIONPATH)/definitions/elv max/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/elv max/scriptsettings*</file>
         <file>$var(APPLICATIONPATH)/definitions/elv max/atlas*</file>
       </skipfiles>
     </entry>

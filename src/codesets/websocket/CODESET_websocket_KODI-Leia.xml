@@ -8,8 +8,8 @@
       <description language='English'>KODI command set using JSON (Leia)</description>
       <description language='German'>KODI Befehlssatz über JSON (Leia) </description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>
@@ -28,13 +28,12 @@
   </repositorymanager>
 
   <action name='logon' >
-      <action string="if $cvar(firstcall)==1" varcontext="codeset"/>
-          <action string="setvar firstcall=0" varcontext="codeset"/>
+      <action string="if $cvar(firstcall)==1" />
+          <action string="setvar firstcall=0" target="local"/>
           <action name="check if var exists"  string="modifyvar" varname="KODI_ID" operator="exists"  parameter1="TMPVAREXISTS" />
           <action string="setvar TMPKODI_ID=$var(KODI_ID)"     condition="$var(TMPVAREXISTS)==1"/>
           <action string="setvar TMPKODI_ID=5"                 condition="$var(TMPVAREXISTS)==0"/>
-          <action string="setvar KODI_ID=$var(TMPKODI_ID)"     varcontext="codeset" />
-
+          <action string="setvar KODI_ID=$var(TMPKODI_ID)"     target="local" />
       <action string="endif"/>
   </action >
 
@@ -182,7 +181,7 @@
   </action>
   <action name="search" >
       <action type="alias"          cmd="showsearch" />
-      <action string="wait"         time="1500" />
+      <action string="wait"         time="3000" />
       <action string="codeset"      name='dosearch' waitforresponse='0' cmd='{"jsonrpc":"2.0","method":"Input.SendText", "params": { "text": "$cvar(SEARCHTEXT)" },"id":"$cvar(KODI_ID)"}' />
   </action>
 

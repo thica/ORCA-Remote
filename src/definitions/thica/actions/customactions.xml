@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes  xmlns:xi="http://www.w3.org/2001/XInclude">
 
-    <action name="Show Page TV Popup Panasonic 4K" string="showpage Page_Device_$dvar(definition_alias_mediaplayer_panasonic_4k)_Popup"  />
+    <action name="Show Page TV Popup Panasonic 4K" string="showpage Page_Device_$dvar(definition_alias_mediaplayer_tvlg_4k)_Popup"  />
     <action name="Show Page TV Popup Panasonic" string="showpage Page_Device_$dvar(definition_alias_mediaplayer_panasonictvnet)_Popup"  />
 
     <action name="Send Restart KODI1"  >
@@ -13,7 +13,7 @@
     </action>
 
     <action name="Send Restart APIV"  >
-        <action name="Restart Amazon Instant Video in Living Room" string="call Stop Start APP By Name $dvar(definition_alias_appfavorites_android)" appname="Amazon Prime" APPINTERFACE="$var($dvar(definition_alias_mediaplayer_shield)_INTERFACE_MAIN)" APPCONFIGNAME="$var($dvar(definition_alias_mediaplayer_shield)_CONFIGNAME_MAIN)"/>
+        <action name="Restart Amazon Video in Living Room" string="call Stop Start APP By Name $dvar(definition_alias_appfavorites_android)" appname="Amazon Video" APPINTERFACE="$var($dvar(definition_alias_mediaplayer_shield)_INTERFACE_MAIN)" APPCONFIGNAME="$var($dvar(definition_alias_mediaplayer_shield)_CONFIGNAME_MAIN)"/>
     </action>
 
     <action name="Send Reboot HTPC1"  string="Send Reboot" interface="$var($dvar(definition_alias_mediaplayer_shield)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_mediaplayer_shield)_CONFIGNAME_MAIN)" />
@@ -44,12 +44,22 @@
   <action replaceoption="appendtoexisting" name="Add NavigationBar $dvar(definition_activityalias_mediaplayer_games1)">
     <action name="adjust Activity games1 page Button all off" string="loadelement" filename="$var(DEFINITIONPATH)/block_button_alloff_activitygroup_1.xml" pagename="Page_Device_$dvar(definition_activityalias_mediaplayer_games1)"/>
   </action>
+ <action replaceoption="appendtoexisting" name="Set Trigger $dvar(definition_activityalias_mediaplayer_kodi1)">
+     <action1 name="Set Trigger to Onkyo" string="call Set Trigger $dvar(definition_alias_mediaplayer_onkyoavr)" />
+ </action>
 
+<action name="thica_uploadlogs">
+    <action name="Set String for Wait Popup"          string="setvar WAITMESSAGE=Saving Logfiles..." />
+    <action name="Login To FTP Server"                string="executeftpcommand" command="connect" host="192.168.1.154" user="root" password="root" ssl="0"/>
+    <action name="Delete all Old files"               string="executeftpcommand" command="deletefile" remotefile="kivy_*.txt" remotebasefolder="/home/root" />/>
+    <action name="loop through all log files to save" string="forin"             varname="LOGFILE_FULL_[]" level="1" actionname="thica_savelog_sub" />
+    <action name="Logout from FTP Server"             string="executeftpcommand" command="disconnect" />
+</action>
 
-    <action replaceoption="appendtoexisting" name="Set Trigger $dvar(definition_activityalias_mediaplayer_kodi1)">
-        <action1 name="Set Trigger to Onkyo" string="call Set Trigger $dvar(definition_alias_mediaplayer_onkyoavr)" />
-    </action>
-
+<action name="thica_savelog_sub" force="true">
+        <action name="Upload File to FTP Server"   string="executeftpcommand"     command="uploadfile" localfile="$par(forin_value)" localbasefolder="$var(LOGFILEPATH)" remotebasefolder="/home/root" />
+        <action name="Break loop on Error"         string="setvar TMPBREAKLOOP=1" condition="$var(LASTERRORCODE)!=$var(RETCODE_SUCCESS)" />
+</action>
 
     <!--- Lights  Commands -->
   <xi:include href="$var(DEFINITIONPATH)/actions/customactions_hue.xml" parse="xml" />

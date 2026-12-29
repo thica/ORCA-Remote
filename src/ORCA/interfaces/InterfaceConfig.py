@@ -1,41 +1,23 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+from __future__                                 import annotations
+from typing                                     import TYPE_CHECKING
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+from typing import                              List
+from typing import                              Dict
+from typing import                              Union
 
-from typing import List
-from typing import Dict
-from typing import Union
+from kivy.config                                import ConfigParser as KivyConfigParser
+from ORCA.settings.BaseConfig                   import cBaseConfig
+from ORCA.Globals                               import Globals
 
-from kivy.config                        import ConfigParser as KivyConfigParser
-from ORCA.settings.BaseConfig import cBaseConfig
-from ORCA.Globals import Globals
-
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.interfaces.BaseInterface import cBaseInterFace
     from ORCA.interfaces.BaseInterfaceSettings import cBaseInterFaceSettings
     from ORCA.scripts.BaseScript import cBaseScript
-else:
-    from typing import TypeVar
-    cBaseInterFace = TypeVar('cBaseInterFace')
-    cBaseInterFaceSettings = TypeVar('cBaseInterFaceSettings')
-    cBaseScript = TypeVar('cBaseScript')
 
 
 class cInterFaceConfig(cBaseConfig):
@@ -60,13 +42,18 @@ g
                                                'ParseResult':                {'active': 'disabled', 'order': 7,   'type': 'scrolloptions',  'title': '$lvar(6027)', 'desc': '$lvar(6028)', 'section': '$var(ObjectConfigSection)', 'key': 'ParseResult',                 'default': 'store',    'options': ['no','tokenize','store','json','dict','xml']},
                                                'TokenizeString':             {'active': 'disabled', 'order': 8,   'type': 'string',         'title': '$lvar(6029)', 'desc': '$lvar(6030)', 'section': '$var(ObjectConfigSection)', 'key': 'TokenizeString',              'default': ':'},
                                                'TimeOut':                    {'active': 'disabled', 'order': 9,   'type': 'numericfloat',   'title': '$lvar(6019)', 'desc': '$lvar(6020)', 'section': '$var(ObjectConfigSection)', 'key': 'TimeOut',                     'default': '1.0'},
-                                               'TimeToClose':                {'active': 'disabled', 'order': 10,   'type': 'numeric',        'title': '$lvar(6010)', 'desc': '$lvar(6011)', 'section': '$var(ObjectConfigSection)', 'key': 'TimeToClose',                 'default': '10'},
-                                               'RetryCount':                 {'active': 'disabled', 'order': 11,  'type': 'numeric',        'title': '$lvar(6041)', 'desc': '$lvar(6042)', 'section': '$var(ObjectConfigSection)', 'key': 'RetryCount',                  'default': '2'},
-                                               'DisableInterFaceOnError':    {'active': 'disabled', 'order': 12,  'type': 'bool',           'title': '$lvar(529)',  'desc': '$lvar(530)',  'section': '$var(ObjectConfigSection)', 'key': 'DisableInterFaceOnError',     'default': '0'},
-                                               'DisconnectInterFaceOnSleep': {'active': 'disabled', 'order': 13,  'type': 'bool',           'title': '$lvar(533)',  'desc': '$lvar(534)',  'section': '$var(ObjectConfigSection)', 'key': 'DisconnectInterFaceOnSleep',  'default': '1'},
-                                               'DiscoverSettingButton':      {'active': 'disabled', 'order': 14,  'type': 'buttons',        'title': '$lvar(6033)', 'desc': '$lvar(6034)', 'section': '$var(ObjectConfigSection)', 'key': 'DiscoverSettings',            'buttons': [{'title': 'Discover Settings', 'id': 'button_discover'}]},
+                                               'TimeOutReceive':             {'active': 'disabled', 'order': 10,  'type': 'numericfloat',   'title': '$lvar(6044)', 'desc': '$lvar(6045)', 'section': '$var(ObjectConfigSection)', 'key': 'TimeOutReceive',              'default': '1.0'},
+                                               'TimeToClose':                {'active': 'disabled', 'order': 11,  'type': 'numeric',        'title': '$lvar(6010)', 'desc': '$lvar(6011)', 'section': '$var(ObjectConfigSection)', 'key': 'TimeToClose',                 'default': '10'},
+                                               'RetryCount':                 {'active': 'disabled', 'order': 12,  'type': 'numeric',        'title': '$lvar(6041)', 'desc': '$lvar(6042)', 'section': '$var(ObjectConfigSection)', 'key': 'RetryCount',                  'default': '2'},
+                                               'NeedsPause':                 {'active': 'enabled',  'order': 13,  'type': 'bool',           'title': '$lvar(813)',  'desc': '$lvar(814)',  'section': '$var(ObjectConfigSection)', 'key': 'NeedsPause',                  'default': '0'},
+                                               'NeedsResume':                {'active': 'enabled',  'order': 14,  'type': 'bool',           'title': '$lvar(815)',  'desc': '$lvar(816)',  'section': '$var(ObjectConfigSection)', 'key': 'NeedsResume',                 'default': '0'},
+                                               'NeedsRestore':               {'active': 'enabled',  'order': 15,  'type': 'bool',           'title': '$lvar(817)',  'desc': '$lvar(818)',  'section': '$var(ObjectConfigSection)', 'key': 'NeedsRestore',                'default': '0'},
+                                               'NeedsDeInit':                {'active': 'enabled',  'order': 16,  'type': 'bool',           'title': '$lvar(821)',  'desc': '$lvar(822)',  'section': '$var(ObjectConfigSection)', 'key': 'NeedsDeInit',                 'default': '0'},
+                                               'DisableInterFaceOnError':    {'active': 'disabled', 'order': 17,  'type': 'bool',           'title': '$lvar(529)',  'desc': '$lvar(530)',  'section': '$var(ObjectConfigSection)', 'key': 'DisableInterFaceOnError',     'default': '0'},
+                                               'DiscoverSettingButton':      {'active': 'disabled', 'order': 18,  'type': 'buttons',        'title': '$lvar(6033)', 'desc': '$lvar(6034)', 'section': '$var(ObjectConfigSection)', 'key': 'DiscoverSettings',            'buttons': [{'title': 'Discover Settings', 'id': 'button_discover'}]},
                                                'ConfigChangeButtons':        {'active': 'enabled',  'order': 999, 'type': 'buttons',        'title': '$lvar(565)',  'desc': '$lvar(566)',  'section': '$var(ObjectConfigSection)', 'key': 'configchangebuttons',         'buttons': [{'title': '$lvar(569)', 'id': 'button_add'}, {'title': '$lvar(570)', 'id': 'button_delete'}, {'title': '$lvar(571)', 'id': 'button_rename'}]}
                                               }
+
 
 
         self.aDiscoverScriptList:Union[List[str],None]        = None

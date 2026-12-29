@@ -7,8 +7,8 @@
             <description language="English">Denon RC 1099 commandset using IR</description>
             <description language="German">Denon RC 1099 Befehlssatz über IR</description>
             <author>Carsten Thielepape</author>
-            <version>6.0.0</version>
-            <minorcaversion>6.0.0</minorcaversion>
+            <version>7.0.0</version>
+            <minorcaversion>7.0.0</minorcaversion>
             <sources>
                 <source>
                      <local>$var(APPLICATIONPATH)/codesets/infrared_ccf/CODESET_infrared_ccf_DENON RC 1099.xml</local>

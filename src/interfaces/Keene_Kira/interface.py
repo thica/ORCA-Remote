@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from __future__                 import annotations
@@ -29,10 +29,10 @@ from typing                     import List
 import socket
 
 from ORCA.utils.LogError        import LogError
-from ORCA.utils.TypeConvert     import ToHex
-from ORCA.utils.TypeConvert     import ToInt
-from ORCA.utils.TypeConvert     import ToBytes
-from ORCA.utils.TypeConvert     import ToUnicode
+from ORCA.utils.typeconvert     import ToHex
+from ORCA.utils.typeconvert     import ToInt
+from ORCA.utils.typeconvert     import ToBytes
+from ORCA.utils.typeconvert     import ToUnicode
 from ORCA.vars.Replace          import ReplaceVars
 from ORCA.utils.FileName        import cFileName
 from ORCA.action.Action import cAction
@@ -46,8 +46,8 @@ from ORCA.actions.ReturnCode    import eReturnCode
       <description language='English'>Sends commands to Keene Kira devices to submit IR comands</description>
       <description language='German'>Sendet Befehle zu Keene Kira Geräten um IR Befehle zu senden</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/Keene_Kira</local>
@@ -92,6 +92,8 @@ class cInterface(cBaseInterFaceInfrared):
             self.aIniSettings.uDiscoverScriptName   = 'discover_kira'
             self.aIniSettings.iTimeToClose          = 0
             self.aIniSettings.fTimeOut              = 2.0
+            self.aIniSettings.bNeedsPause           = True
+            self.aIniSettings.bNeedsRestore         = True
             self.bIsConnected                       = False
             self.bOnError                           = False
 
@@ -134,6 +136,11 @@ class cInterface(cBaseInterFaceInfrared):
                 self.ShowError(uMsg='Can\'t disconnect'+self.aIniSettings.uHost+':'+self.aIniSettings.uPort,oException=e)
                 return False
 
+        def OnRestore(self,  bForce:bool=False) -> None:
+            self.oSocket = None
+            self.bIsConnected=False
+
+
     def __init__(self):
         cInterFaceSettings = self.cInterFaceSettings
         super().__init__()
@@ -149,8 +156,11 @@ class cInterface(cBaseInterFaceInfrared):
         self.oObjectConfig.dDefaultSettings['TimeOut']['active']                     = 'enabled'
         self.oObjectConfig.dDefaultSettings['TimeToClose']['active']                 = 'enabled'
         self.oObjectConfig.dDefaultSettings['DisableInterFaceOnError']['active']     = 'enabled'
-        self.oObjectConfig.dDefaultSettings['DisconnectInterFaceOnSleep']['active']  = 'enabled'
         self.oObjectConfig.dDefaultSettings['DiscoverSettingButton']['active']       = 'enabled'
+        self.oObjectConfig.dDefaultSettings['NeedsPause']['active']                  = 'enabled'
+        self.oObjectConfig.dDefaultSettings['NeedsRestore']['active']                = 'enabled'
+        self.oObjectConfig.dDefaultSettings['NeedsResume']['active']                 = 'enabled'
+
 
     def DeInit(self, **kwargs) -> None:
         super().DeInit(**kwargs)
@@ -175,7 +185,7 @@ class cInterface(cBaseInterFaceInfrared):
         if oSetting.bIsConnected:
             uMsg=uCmd+'\r\n'
             try:
-                uMsg=ReplaceVars(uMsg,self.uObjectName+'/'+oSetting.uConfigName)
+                uMsg=oSetting.GetContextVarComplete(uVarName=uMsg)
                 oSetting.oSocket.sendto(ToBytes(uMsg), (oSetting.aIniSettings.uHost, int(oSetting.aIniSettings.uPort)))
                 byResponse, addr =  oSetting.oSocket.recvfrom(self.iBufferSize)
                 uResponse = ToUnicode(byResponse)
@@ -234,7 +244,7 @@ def CCfToKeene(uCCFString:str,iRepeatCount:int):
             iX += 1
 
         iMyInt[0]       = int(iFreq * 256 + iPair_Count)
-        iCycle_time     = 1000 / iFreq
+        iCycle_time     = int(1000 / iFreq)
         iLead_in        = aBurst_Time[4] * iCycle_time
         iMyInt[1]       = iLead_in
         iMyInt[2]       = aBurst_Time[5] * iCycle_time # lead space
@@ -253,7 +263,7 @@ def CCfToKeene(uCCFString:str,iRepeatCount:int):
         iX              = 0
         iEnd            = (iPair_Count * 2) + 3
         while iX<iEnd:
-            uData = uData + ToHex(iMyInt[iX]) + " "
+            uData = uData + ToHex(iMyInt[iX], 4) + " "
             iX += 1
         bError = False
     except Exception as e:

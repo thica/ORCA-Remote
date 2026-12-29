@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<strings>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_1">Erzeuge TV Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_2">Lädt TV-Picons vom Internet und konvertiert sie ORCA</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_3">Erzeuge</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_4">TV-Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_10">Picons Filter</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_11">Wähle die Quellen/Satelliten aus (oder All)</string>
+
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_101">Lade Picons herunter</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_102">Lade SAT Index Datei herunter</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_103">Lade GITHUB Inhalt</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_104">Lade die Picon Datei herunter</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_105">Extraiere Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_106">Sortiere Picons in das Ziel</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_107">Lösche alte Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_108">Zähle heruntergeladene Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_109">Lösche temporäre Picons</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_110">Lade satellites.xml</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_111">Fehler beim Herunterladen des SAT Index von Github</string>
+     <string id="SCRIPT_TOOLS_CREATETVLOGOS_112">Fehler beim Herunterladen der Picon Datei von Github</string>
+
+
+  </strings>
+

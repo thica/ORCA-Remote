@@ -38,7 +38,7 @@ The config.ini can look different for different interfaces. Refer to the documen
 You can find the config.ini file under [orca_root]\definitions\[your definition name]\interfacesettings\[interface_name]
 === Codesets ===
 
-Codesets are used by interfaces. A codeset file translates ORCA commands and actions to interface commands. EG: the ORCA 'stop' command will be translated to the specific Infra Red command which fits to your TV. Codesets are specific to an interface. An interface can use several codesets, and a codeset  can be used several times by the same interface. Codeset files should be xml files (but it is up to the interface developer, which format to use). Refer to the documentation for each interface, how the codeset file is stuctured. See below an (shortend) example for codeset file to control XBMC using json:
+Codesets are used by interfaces. A codeset file translates ORCA commands and actions to interface commands. EG: the ORCA 'stop' command will be translated to the specific Infra Red command which fits to your TV. Codesets are specific to an interface. An interface can use several codesets, and a codeset  can be used several times by the same interface. Codeset files should be xml files (but it is up to the interface developer, which format to use). Refer to the documentation for each interface, how the codeset file is stuctured. See below an (shortend) example for codeset file to control Kodi using json:
 
 <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
 <?xml version="1.0" encoding="UTF-8"?>
@@ -65,7 +65,7 @@ You can find the codeset files at  [orca_root]\codesets or at [orca_root]\defini
 
 At [orca_root]\codesets you find the standard codesets, while in your definition folder you should place your own customized codesets.
 
-There are codesets, that needs to be created or customized by you. As an example, you may have to create a codeset file for Infrared commands, which fits to your current infrared remote control. Codesets like the XBMC json file needs no customisation. Refer to the documentation of the interface for further details.
+There are codesets, that needs to be created or customized by you. As an example, you may have to create a codeset file for Infrared commands, which fits to your current infrared remote control. Codesets like the Kodi json file needs no customisation. Refer to the documentation of the interface for further details.
 
 == Actions / Commands / Functions / Macros ==
 

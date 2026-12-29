@@ -1,0 +1,123 @@
+'''
+WikiDoc:Doc
+WikiDoc:Context:Architecture
+WikiDoc:Page:Development Environment
+WikiDoc:TOCTitle:3=Development Environment
+If you want to run, adjust or compile ORCA from the sources, some environment variables needs to be set. They are read by ORCA itself, by the ORCA tools (repository manager, wiki creation, ...) and by the build scripts.
+
+The variables needs to be set before the IDE (e.g. PyCharm) is started, so that ORCA, the tools and the external tools of the IDE can see them. The most easy way is a small start file, which sets the variables and then starts PyCharm (see the examples below).
+
+Never put user names, passwords or tokens into the repository. Keep your start file outside of the ORCA sources.
+
+All variables are optional, unless you want to use the related function. If a variable is not set, the default is used.
+
+= ORCA =
+These variables can also be passed as command line parameter (given in brackets).
+{| class="wikitable"
+! Variable !! Purpose !! Default
+|-
+| ORCATMPPATH || Folder for temporary files, cookies and downloads (--tmppath) || The ORCA temp folder of the platform
+|-
+| ORCALOGPATH || Folder for the ORCA / Kivy log files (--logpath) || The ORCA log folder of the platform
+|-
+| DEBUGPATH || Folder for the ORCA files (--debugpath) || The ORCA data folder of the platform
+|-
+| ORCASMALL || If set, ORCA switches to small screen mode (--smallscreen) || not set
+|}
+
+= Repository manager =
+Needed only, if you want to create and upload the ORCA repository (tool_repositorymanager). The repository is published as GitHub release.
+{| class="wikitable"
+! Variable !! Purpose !! Example / Default
+|-
+| ORCAREPSOURCEPATH || Local root folder, where to find the repository files to upload || Default: the ORCA root folder
+|-
+| ORCAGITHUBSERVER || The GitHub repository (owner/repository) || thica/ORCA-Remote
+|-
+| ORCAGITHUBSERVERPATH || Path of the repository release, the version is inserted for $var(REPVERSION) || ORCA_$var(REPVERSION)
+|-
+| ORCAGITHUBTOKEN || GitHub access token with write rights for the releases || YOUR_GITHUB_TOKEN
+|-
+| ORCAWWWGITHUBSERVERPATH || Download path of the GitHub repository, used for the repository settings || optional
+|}
+
+Old variables for the FTP based repository (no longer used for the GitHub repository): ORCAFTPSERVER, ORCAFTPSERVERPATH, ORCAFTPUSER, ORCAFTPPW, ORCAFTPSSL, ORCAWWWSERVERPATH
+
+= Wiki creation =
+Needed only, if you want to create the wiki pages from the sources (tool_wikidocgit). The pages are written into a local clone of the GitHub wiki (https://github.com/thica/ORCA-Remote.wiki.git), which you commit and push yourself.
+{| class="wikitable"
+! Variable !! Purpose !! Example / Default
+|-
+| ORCAWIKIGITTARGETFOLDER || Folder of the local clone of the GitHub wiki || Default: the ORCA temp folder
+|-
+| ORCAWIKIGITSERVER || Base URL for links to files in the sources || https://github.com/thica/ORCA-Remote/blob/master
+|-
+| ORCAWIKIGITAPP || Target wiki format || GITWIKI
+|}
+
+Old variables for the MediaWiki upload (no longer used): ORCAWIKISERVER, ORCAWIKIPATH, ORCAWIKIUSER, ORCAWIKIPW, ORCAWIKIAPP, ORCAWIKITARGETFOLDER
+
+= iTach control tower =
+Needed only for tool_irdbitach.
+{| class="wikitable"
+! Variable !! Purpose !! Example
+|-
+| IRDBUSER || The control tower user || YOUR_IRDB_USER
+|-
+| IRDBPASSWORD || The control tower password || YOUR_IRDB_PASSWORD
+|}
+
+= Build scripts =
+The build scripts find the required folders by .nfo files, see [https://github.com/thica/ORCA-Remote/blob/master/custombuildscripts/HowToCompileOrca.md HowToCompileOrca.md]. The following variables are used in addition:
+{| class="wikitable"
+! Variable !! Purpose !! Default
+|-
+| ORCABUILDHOME || Windows build: folder for all build folders (copy of the sources, prepared sources, build, Python venv). Use a drive with enough space || %TEMP%\ORCA_BUILD
+|-
+| FORCE_COLOR || If set (e.g. 1), the Windows build scripts show colors also in the console of the IDE || not set
+|-
+| NO_COLOR || If set, the Windows build scripts show no colors || not set
+|-
+| ORCAGITHUBSERVER, ORCAGITHUBSERVERPATH, ORCAGITHUBTOKEN || Used by publish_github_release.ps1 to publish the binaries as GitHub release (same values as for the repository manager). The script stops with an error, if one is missing || required for publishing
+|}
+
+= External modules =
+The interface velux_kix300 uses the Python module veluxtinyapi, which is maintained in its own repository (https://github.com/thica/veluxtinyapi) and is not part of the ORCA sources. An ORCA installation loads it together with the interface. If you run ORCA from the sources, clone the repository and link its folder veluxtinyapi into the interface folder (run in the root folder of the ORCA sources, adjust the path of the clone):
+<pre>
+Windows: mklink /J src\interfaces\velux_kix300\veluxtinyapi c:\Development\Velux\veluxtinyapi
+Linux:   ln -s ~/Development/Velux/veluxtinyapi src/interfaces/velux_kix300/veluxtinyapi
+</pre>
+The link is excluded from git and from the ORCA repository. Do not install or update the interface with the ORCA download settings, while ORCA runs from the sources: this would overwrite the files of the clone. See [[Repository Manager Create a Repository]] for the steps to use a new version of the module.
+
+= Other settings =
+Some development settings are not environment variables, but ORCA settings. Example: the widget borders (all widgets and anchors are framed with a border) are switched on in the settings dialog or by the option showborders=1 in the section [ORCA] of the config.ini (see [[The setup dialog]]).
+
+= Example start file =
+Windows (e.g. startorcadev.bat, adjust the paths, the path to PyCharm and the placeholders):
+<pre>
+@echo off
+set ORCATMPPATH=c:\tmp\OrcaSrcTmp
+set ORCALOGPATH=c:\tmp\OrcaSrcLog
+set ORCAGITHUBSERVER=thica/ORCA-Remote
+set ORCAGITHUBSERVERPATH=ORCA_$var(REPVERSION)
+set ORCAGITHUBTOKEN=YOUR_GITHUB_TOKEN
+set ORCAWIKIGITTARGETFOLDER=c:\Development\ORCA-Remote.wiki
+set ORCABUILDHOME=d:\OrcaBuild
+set FORCE_COLOR=1
+start "" "C:\Program Files\JetBrains\PyCharm\bin\pycharm64.exe"
+</pre>
+
+Linux (e.g. startorcadev.sh):
+<pre>
+#!/bin/bash
+export ORCATMPPATH=/tmp/OrcaSrcTmp
+export ORCALOGPATH=/tmp/OrcaSrcLog
+export ORCAGITHUBSERVER=thica/ORCA-Remote
+export ORCAGITHUBSERVERPATH='ORCA_$var(REPVERSION)'
+export ORCAGITHUBTOKEN=YOUR_GITHUB_TOKEN
+export ORCAWIKIGITTARGETFOLDER=$HOME/Development/ORCA-Remote.wiki
+pycharm &
+</pre>
+
+WikiDoc:End
+'''

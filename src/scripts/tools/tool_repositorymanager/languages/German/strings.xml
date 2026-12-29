@@ -12,5 +12,9 @@
      <string id="SCRIPT_TOOLS_REPMANAGER_10">Quell Pfad für den Repository Manager</string>
      <string id="SCRIPT_TOOLS_REPMANAGER_11">WWW Pfad</string>
      <string id="SCRIPT_TOOLS_REPMANAGER_12">WWW Pfad welcher zum FTP Pfad passt</string>
+     <string id="SCRIPT_TOOLS_REPMANAGER_13">Picons aktualisieren</string>
+     <string id="SCRIPT_TOOLS_REPMANAGER_14">Lade Picons von Github und lade sie in das aktuelle Repository hoch</string>
+     <string id="SCRIPT_TOOLS_REPMANAGER_15">Aktualisieren</string>
+     <string id="SCRIPT_TOOLS_REPMANAGER_16">Repository aktualisiert!</string>
 
   </strings>

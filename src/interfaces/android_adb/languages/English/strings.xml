@@ -2,4 +2,8 @@
 <!--$Revision$ -->
 <strings>
   <!--Custom Strings -->
+  <string id="IFACE_ANDROID_ADB_1">Android device access</string>
+  <string id="IFACE_ANDROID_ADB_2">Confirm 'Allow debugging/Always allow from this computer?'</string>
+  <string id="IFACE_ANDROID_ADB_3">Pause after cancel</string>
+  <string id="IFACE_ANDROID_ADB_4">Time (in seconds), the interface sends no commands, if the access request on the device has been cancelled</string>
 </strings>

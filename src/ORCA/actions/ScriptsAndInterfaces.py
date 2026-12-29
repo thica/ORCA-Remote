@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing                         import Dict
 from typing                         import Union
@@ -26,16 +11,18 @@ from kivy.logger                    import Logger
 from ORCA.actions.Base              import cEventActionBase
 from ORCA.utils.EventResultParser   import cEventScriptResultParser
 from ORCA.utils.LogError            import LogError
-from ORCA.utils.TypeConvert         import DictToUnicode
-from ORCA.utils.TypeConvert         import ToBool
-from ORCA.utils.TypeConvert         import ToDic
-from ORCA.utils.TypeConvert         import ToUnicode
+from ORCA.utils.typeconvert         import DictToUnicode
+from ORCA.utils.typeconvert         import ToBool
+from ORCA.utils.typeconvert         import ToDic
+from ORCA.utils.typeconvert         import ToUnicode
 from ORCA.vars.Replace              import ReplaceVars
 from ORCA.vars.Access               import SetVar
 from ORCA.action.Action import cAction
 from ORCA.action.ActionType import eReplaceOption
 from ORCA.interfaces.BaseInterface  import cBaseInterFace
 from ORCA.interfaces.BaseInterfaceSettings import cBaseInterFaceSettings
+from ORCA.scripts.BaseScript import cBaseScript
+
 from ORCA.actions.ReturnCode        import eReturnCode
 
 from ORCA.Globals import Globals
@@ -200,6 +187,64 @@ class cEventActionsScriptsAndInterfaces(cEventActionBase):
         else:
             LogError(uMsg='Action: Addtrigger: Interface not found:'+uInterFace)
             return eReturnCode.Error
+
+    def ExecuteActionRaiseTrigger(self,oAction:cAction) -> eReturnCode:
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-RaiseTrigger
+        WikiDoc:TOCTitle:raisetrigger
+        = raisetrigger =
+        Raises a trigger action by the interface, in case the interface couldn't detect it.
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |string
+        |raisetrigger
+        |-
+        |triggername
+        |Name of the interfacetrigger to raise
+        |-
+        |result
+        |the result to be passed to the trigger
+        |}</div>
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="raisetrigger" triggername ="Application.OnVolumeChanged" result="12" interface="kodi" configname="main" />
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        uInterFace:str
+        uConfigName:str
+        uResult:str
+        uTrigger: str
+
+        uResult = oAction.dActionPars.get('result','')
+        uTrigger = oAction.dActionPars.get('triggername','')
+
+        if uResult and uTrigger:
+            uInterFace, uConfigName = self.oEventDispatcher.GetTargetInterfaceAndConfig(oAction=oAction)
+            oInterface:cBaseInterFace = Globals.oInterFaces.GetInterface(uInterFace)
+            if oInterface is not None:
+                if not oInterface.bIsInit:
+                    oInterface.Init(uInterFace)
+                oSetting:cBaseInterFaceSettings=oInterface.GetSettingObjectForConfigName(uConfigName=uConfigName)
+                if oSetting is not None :
+                    uResult=oSetting.GetContextVarComplete(uVarName=uResult)
+                    uTrigger = oSetting.GetContextVarComplete(uVarName=uTrigger)
+                    oSetting.RaiseTrigger(uTrigger=uTrigger,uResponse=uResult)
+                    return eReturnCode.Success
+                else:
+                    LogError(uMsg='Action: raisetrigger: Configuration not found:'+uConfigName)
+                    return eReturnCode.Error
+            else:
+                LogError(uMsg='Action: raisetrigger: Interface not found:'+uInterFace)
+                return eReturnCode.Error
+
 
     def ExecuteActionDeleteTrigger(self,oAction:cAction) -> eReturnCode:
         """
@@ -408,5 +453,396 @@ class cEventActionsScriptsAndInterfaces(cEventActionBase):
                 return eRet
         except Exception as e:
             SetVar(uVarName = 'INTERFACEERRORCODE_'+uInterFace+'_'+uConfigName, oVarValue = '1')
-            LogError(uMsg=f'Action: codeset failed #2: [{oAction.uActionName}] Interface: {uInterFace} Config: {uConfigName}', oException=e)
+            LogError(uMsg=f'Action: codeset failed #3: [{oAction.uActionName}] Interface: {uInterFace} Config: {uConfigName}', oException=e)
             return eReturnCode.Error
+
+    def ExecuteActionParseResult(self,oAction:cAction) -> eReturnCode:
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-ParseResult
+        WikiDoc:TOCTitle:parseresult
+        = ParseResult =
+
+        Parses a string into vars
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |string
+        |parseresult
+        |}</div>
+        WikiDoc:End
+        """
+
+        uInterFace:str
+        uConfigName:str
+
+        try:
+            uInterFace  = oAction.dActionPars.get('interface','')
+            uConfigName = oAction.dActionPars.get('configname','')
+            uResponse   = oAction.dActionPars.get('response','')
+
+            oInterface:cBaseInterFace = Globals.oInterFaces.GetInterface(uInterFace)
+            if oInterface:
+                Logger.debug (f'Action: parseresult: [{oAction.uActionName}] Interface: {uInterFace} Config: {uConfigName}')
+                oSetting:cBaseInterFaceSettings = oInterface.GetSettingObjectForConfigName(uConfigName=uConfigName)
+                uResponse =  oSetting.GetContextVarComplete(uVarName=uResponse)
+                oSetting.oInterFace.ParseResult(oAction, uResponse, oSetting)
+                return eReturnCode.Success
+        except Exception as e:
+            SetVar(uVarName = 'INTERFACEERRORCODE_'+uInterFace+'_'+uConfigName, oVarValue = '1')
+            LogError(uMsg=f'Action: parse result failed: [{uResponse}] Interface: {uInterFace} Config: {uConfigName}', oException=e)
+            return eReturnCode.Error
+
+        return eReturnCode.Nothing
+
+    def ExecuteActionPauseInterFace(self,oAction:cAction) -> eReturnCode:
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-PauseInterface
+        WikiDoc:TOCTitle:PauseInterface
+        = PauseInterFace =
+
+        Pauses / Sleeps an interface
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |interface
+        |Interface to use.
+        |-
+        |configname
+        |Configuration to use
+        |-
+        |force
+        |Forces a pause, even if the interface is not connected
+        |}</div>
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="pauseinterface" interface="kodi" configname="main" force="false"/>
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        return self.SUB_ActionSetStatusOfInterFace(oAction=oAction,uStatusAction="PAUSE")
+
+    def ExecuteActionResumeInterFace(self,oAction:cAction) -> eReturnCode:
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-ResumeInterface
+        WikiDoc:TOCTitle:ResumeInterface
+        = ResumeInterFace =
+
+        Resumes an interface
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |interface
+        |Interface to use.
+        |-
+        |configname
+        |Configuration to use
+        |-
+        |force
+        |Forces a Resume, even if the interface is connected
+        |}</div>
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="resumeinterface" interface="kodi" configname="main" />
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        return self.SUB_ActionSetStatusOfInterFace(oAction=oAction,uStatusAction="RESUME")
+
+    def ExecuteActionRestoreInterFace(self,oAction:cAction) -> eReturnCode:
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-RestoreInterface
+        WikiDoc:TOCTitle:RestoreInterface
+        = RestoreInterFace =
+
+        Restores an interface: Usual a combination of OnPause and OnResesume, but could be something more specific
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |interface
+        |Interface to use.
+        |-
+        |configname
+        |Configuration to use
+        |-
+        |force
+        |Forces a resume, even if the interface is not connected
+        |}</div>
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="restoreinterface" interface="kodi" configname="main" force="false"/>
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        return self.SUB_ActionSetStatusOfInterFace(oAction=oAction,uStatusAction="RESTORE")
+
+    def ExecuteActionDeInitInterFace(self,oAction:cAction) -> eReturnCode:
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-DeInitInterface
+        WikiDoc:TOCTitle:DeInitInterface
+        = DeInitInterFace =
+
+        De-Initializes an interface: Usual done by the system at programm end
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |interface
+        |Interface to use.
+        |-
+        |configname
+        |Configuration to use
+        |}</div>
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="deinitinterface" interface="kodi" configname="main"/>
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        return self.SUB_ActionSetStatusOfInterFace(oAction=oAction,uStatusAction="DEINIT")
+
+
+    def SUB_ActionSetStatusOfInterFace(self,oAction:cAction, uStatusAction:str) -> eReturnCode:
+
+        uInterFace: str
+        uConfigName: str
+        uForce: str
+        bForce: bool
+
+        try:
+            uInterFace = oAction.dActionPars.get('interface', '')
+            uConfigName = oAction.dActionPars.get('configname', '')
+            uForce = oAction.dActionPars.get('force', 'false')
+
+            uInterFace = ReplaceVars(uInterFace)
+            uConfigName = ReplaceVars(uConfigName)
+            bForce = ToBool(ReplaceVars(uForce))
+
+            oInterface:cBaseInterFace = Globals.oInterFaces.GetInterface(uInterFace)
+            if oInterface is not None:
+                oSetting:cBaseInterFaceSettings=oInterface.GetSettingObjectForConfigName(uConfigName=uConfigName)
+                if oSetting is not None:
+                    match uStatusAction.upper():
+                        case "PAUSE":
+                            oSetting.OnRestore(bForce=bForce)
+                        case "RESUME":
+                            oSetting.OnResume(bForce=bForce)
+                        case "RESTORE":
+                            oSetting.OnRestore(bForce=bForce)
+                        case "DEINIT":
+                            oSetting.DeInit()
+                        case _:
+                            raise Exception(f'Interface: {uInterFace} Config: {uConfigName} Wrong Action')
+                    return eReturnCode.Success
+            raise Exception(f'Interface: {uInterFace} Config: {uConfigName} Error occured')
+        except Exception as e:
+            SetVar(uVarName = 'INTERFACEERRORCODE_'+uInterFace+'_'+uConfigName, oVarValue = '1')
+            LogError(uMsg=f'Action: {uStatusAction}InterFace: Interface: {uInterFace} Config: {uConfigName}', oException=e)
+            return eReturnCode.Error
+
+    def ExecuteActionPauseScript(self,oAction:cAction) -> eReturnCode:
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-PauseScript
+        WikiDoc:TOCTitle:PauseScript
+        = PauseScript =
+
+        Pauses / Sleeps a script
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |script
+        |Script to use.
+        |-
+        |configname
+        |Configuration to use
+        |}</div>
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="pausescript" script="myscript" configname="main"/>
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        return self.SUB_ActionSetStatusOfScript(oAction=oAction,uStatusAction="PAUSE")
+
+    def ExecuteActionResumeScript(self,oAction:cAction) -> eReturnCode:
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-ResumeScript
+        WikiDoc:TOCTitle:ResumeScript
+        = ResumeScript =
+
+        Resumes a Script
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |script
+        |Script to use.
+        |-
+        |configname
+        |Configuration to use
+        |}</div>
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="resumescript" script="myscript" configname="main" />
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        return self.SUB_ActionSetStatusOfScript(oAction=oAction, uStatusAction="RESUME")
+
+    def ExecuteActionRestoreScript(self,oAction:cAction) -> eReturnCode:
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-RestoreScript
+        WikiDoc:TOCTitle:RestoreScript
+        = RestoreScript =
+
+        Restores a script: Usual a combination of OnPause and OnResesume, but could be something more specific
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |script
+        |Script to use.
+        |-
+        |configname
+        |Configuration to use
+        |}</div>
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="restorescript" script="myscript" configname="main" />
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        return self.SUB_ActionSetStatusOfScript(oAction=oAction, uStatusAction="RESTORE")
+
+    def ExecuteActionDeInitScript(self,oAction:cAction) -> eReturnCode:
+
+        """
+        WikiDoc:Doc
+        WikiDoc:Context:ActionsDetails
+        WikiDoc:Page:Actions-DeInitScript
+        WikiDoc:TOCTitle:DeInitScript
+        = DeInitScript =
+
+        DeInitializes a script: Usual done by the system at programm end
+
+        <div style="overflow:auto; ">
+        {| class="wikitable"
+        ! align="left" | Attribute
+        ! align="left" | Description
+        |-
+        |script
+        |Script to use.
+        |-
+        |configname
+        |Configuration to use
+        |}</div>
+        A short example:
+        <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
+        <action name="" string="deinitscript" script="myscript" configname="main" />
+        </syntaxhighlight></div>
+        WikiDoc:End
+        """
+
+        return self.SUB_ActionSetStatusOfScript(oAction=oAction, uStatusAction="DEINIT")
+
+
+    def SUB_ActionSetStatusOfScript(self,oAction:cAction, uStatusAction:str) -> eReturnCode:
+
+        uScript: str
+        uConfigName: str
+        uForce: str
+        bForce: bool
+
+        try:
+            uScript = oAction.dActionPars.get('script', '')
+            uConfigName = oAction.dActionPars.get('configname', '')
+            uForce = oAction.dActionPars.get('force', 'false')
+
+            uScript = ReplaceVars(uScript)
+            uConfigName = ReplaceVars(uConfigName)
+            bForce = ToBool(ReplaceVars(uForce))
+
+            oScript:cBaseScript = Globals.oScripts.GetScript(uScript)
+            if oScript is not None:
+                match uStatusAction.upper():
+                    case "PAUSE":
+                        oScript.OnRestore(bForce=bForce)
+                    case "RESUME":
+                        oScript.OnResume(bForce=bForce)
+                    case "RESTORE":
+                        oScript.OnRestore(bForce=bForce)
+                    case "DEINIT":
+                        oScript.DeInit()
+                    case _:
+                        raise Exception(f'Script: {uScript} Config: {uConfigName} Wrong Action')
+                return eReturnCode.Success
+            raise Exception(f'Script: {uScript} Config: {uConfigName} Error occured')
+        except Exception as e:
+            SetVar(uVarName = 'SCRIPTERRORCODE_'+uScript+'_'+uConfigName, oVarValue = '1')
+            LogError(uMsg=f'Action: {uStatusAction}Script: Script: {uScript} Config: {uConfigName}', oException=e)
+            return eReturnCode.Error
+
+    def ExecuteActionRegisterInterfaces(self,oAction:cAction) -> eReturnCode:
+        """
+        registerinterfaces:
+            Register all used interfaces
+            Parameter:
+            interfacename: name of interface to register. If not given, then all interfaces will be registered
+        """
+
+        self.oEventDispatcher.LogAction(uTxt='RegisterInterfaces',oAction=oAction)
+        uInterfaceName:str = oAction.dActionPars.get('interfacename','')
+        Globals.oTheScreen.RegisterInterFaces(uInterFaceName=uInterfaceName)
+        return eReturnCode.Nothing
+
+

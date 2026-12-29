@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing import List
 
@@ -24,18 +9,22 @@ from copy import copy
 from kivy.logger                import Logger
 from kivy.clock                 import Clock
 
+
+from ORCA.utils.typeconvert     import ToFloat
 from ORCA.vars.Replace          import ReplaceVars
 from ORCA.vars.Access           import SetVar
 from ORCA.ui.ShowErrorPopUp     import ShowErrorPopUp
 from ORCA.utils.LogError        import LogError
 from ORCA.actions.Base          import cEventActionBase
-from ORCA.action.Queue import GetActiveQueue
-from ORCA.action.Queue import cQueue
-from ORCA.action.Queue import DumpQueue
-from ORCA.action.Action import cAction
-from ORCA.screen.ScreenPage import cScreenPage
+from ORCA.action.Queue          import GetActiveQueue
+from ORCA.action.Queue          import cQueue
+from ORCA.action.Queue          import DumpQueue
+from ORCA.action.Queue          import HoldQueues
+from ORCA.action.Action         import cAction
+from ORCA.screen.ScreenPage     import cScreenPage
 from ORCA.actions.ReturnCode    import eReturnCode
-from ORCA.action.ActionType import eReplaceOption
+from ORCA.action.ActionType     import eReplaceOption
+from ORCA.utils.Sleep           import fSleep
 
 
 from ORCA.Globals import Globals
@@ -74,16 +63,11 @@ class cEventActionsFlowControl(cEventActionBase):
         """
 
         uLabel:str = ReplaceVars(oAction.dActionPars.get('label',''))
-        oTmpAction: cAction
-        i:int = 0
         self.oEventDispatcher.LogAction(uTxt='Goto',oAction=oAction)
 
-        oQueue:cQueue = GetActiveQueue()
-        for oTmpAction in oQueue.aActionQueue:
-            if oTmpAction.uActionName==uLabel:
-                oQueue.iActionQueuePos=i-1
-                return eReturnCode.Nothing
-            i+=1
+        oQueue:cQueue = oAction.oCallingQueue
+        if oQueue.Goto(uLabel):
+            return eReturnCode.Nothing
         uMsg:str = f'{self.oEventDispatcher.CreateDebugLine(oAction=oAction, uTxt="Wrong Goto")}\nFileName:{oAction.uFileName}'
         Logger.error (uMsg)
         ShowErrorPopUp(uTitle='Warning',uMessage=uMsg)
@@ -229,7 +213,7 @@ class cEventActionsFlowControl(cEventActionBase):
         |Optional: Name of the page, for which Pagestart/stop Actions to call (only if actionname is PAGESTARTACTIONS/PAGESTOPACTIONS)
         |-
         |currentpagename
-        |Optional: Name of the the current pagename: (only if actionname is PAGESTARTACTIONS/PAGESTOPACTIONS)
+        |Optional: Name of the current pagename: (only if actionname is PAGESTARTACTIONS/PAGESTOPACTIONS)
         |-
         |enforce
         |Optional: attribute to enforce page startaction or page stopactions (only if actionname is PAGESTARTACTIONS/PAGESTOPACTIONS). valid options are:
@@ -248,12 +232,12 @@ class cEventActionsFlowControl(cEventActionBase):
         WikiDoc:End
         """
 
-        #self.oEventDispatcher.bDoNext = False
-        #self.oEventDispatcher.bDoNext = True
-
         self.oEventDispatcher.LogAction(uTxt='Call',oAction=oAction)
 
         uActionName:str      = ReplaceVars(oAction.dActionPars.get('actionname',''))
+        if uActionName.startswith('$par('):
+            uKey:str=uActionName[5:-1]
+            uActionName = oAction.dActionPars[uKey]
         uEnforce:str         = ReplaceVars(oAction.dActionPars.get('enforce',''))
         uPageName:str        = ReplaceVars(oAction.dActionPars.get('pagename',''))
         uCurrentPageName:str = ReplaceVars(oAction.dActionPars.get('currentpagename',''))
@@ -261,7 +245,10 @@ class cEventActionsFlowControl(cEventActionBase):
         uLastPageName:str
         oLastPage:cScreenPage
 
-        aActions:List[cAction] = Globals.oActions.GetActionList(uActionName = ReplaceVars(uActionName), bNoCopy = False)
+        # if '$par(' in uActionName:
+        #     uActionName=oAction.dActionPars.get()
+
+        aActions:List[cAction] = Globals.oActions.GetActionList(uActionName = uActionName, bNoCopy = False)
 
         if aActions is None:
             if uActionName=='APPSTARTACTIONS':
@@ -305,7 +292,7 @@ class cEventActionsFlowControl(cEventActionBase):
                     self.oEventDispatcher.LogAction(uTxt='Skipping PageStopAction', oAction=oAction, uAddText=f' for: {ReplaceVars("$var(CURRENTPAGE)")}')
                     return eReturnCode.Nothing
 
-        if aActions is not None:
+        if aActions is not None and len(aActions)>0:
             # oTmpFunction=copy(oFunction)
             oTmpFunction:List[cAction] = []
             for oTmp in aActions:
@@ -326,6 +313,18 @@ class cEventActionsFlowControl(cEventActionBase):
 
             self.oEventDispatcher.ExecuteActionsNewQueue(aActions=oTmpFunction,oParentWidget=oAction.oParentWidget,bForce=bForceState, uQueueName=uActionName)
             return eReturnCode.Nothing
+        else:
+            if uActionName.startswith('{ORCA}'):
+                try:
+                    uTmpAction=uActionName[6:]
+                    if uTmpAction.startswith('.'):
+                        uTmpAction=uTmpAction[1:]
+                    pFunction = getattr(Globals.oApp, uTmpAction)
+                    pFunction()
+                    return eReturnCode.Nothing
+                except Exception as e:
+                    pass
+
         uMsg:str= f'{self.oEventDispatcher.CreateDebugLine(oAction=oAction, uTxt="Wrong Call")}\nFileName:{oAction.uFileName}'
         Logger.error (uMsg)
         for uKey in sorted(Globals.oActions.dActionsCommands):
@@ -402,4 +401,15 @@ class cEventActionsFlowControl(cEventActionBase):
         """
 
         self.oEventDispatcher.LogAction(uTxt='Wait',oAction=oAction)
+
+        fSleepTime:float      = ToFloat(ReplaceVars(oAction.dActionPars.get('time',0)))/1000
+        # fSleepTime: float = ToFloat(ReplaceVars(oAction.dActionPars.get('time', 1)))
+
+        if oAction.bForce or (oAction.oCallingQueue is not None and oAction.oCallingQueue.bForceState):
+            # forced queues run synchronously, so we have to block
+            fSleep(fSeconds=fSleepTime)
+        else:
+            # hold the queues, without blocking the main thread (screen updates, touches, interface responses)
+            HoldQueues(oAction, fSleepTime)
         return eReturnCode.Nothing
+

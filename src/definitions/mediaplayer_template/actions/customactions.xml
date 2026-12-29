@@ -53,9 +53,9 @@
       <action name="if not online" string="if $var(DEVICEISONLINE)==FALSE" />"
         <action name="Set Command to Poweron Device"  string="setvar DEVICEPOWERONCMD=FKT SwitchOn $dvar(definition_alias_mediaplayer_template) Force" />
         <action name="Set Command to Check If on"     string="setvar DEVICECHECKIFONCMD=Check if $dvar(definition_alias_mediaplayer_template) on" />
-        <action name="Set Pause between poll"         string="setvar DEVICEWAITTIME=500" />
+        <action name="Set Pause between poll"         string="setvar DEVICEWAITTIME=1000" />
         <action name="Set String for Wait Popup"      string="setvar WAITFORMESSAGE=$lvar(5024) $var($dvar(definition_alias_mediaplayer_template)_PRETTYNAME)" />
-        <action name="Wait until Online" string="call Fkt WaitForDeviceReady" condition="$var(DEVICEISONLINE)==FALSE" />"
+        <action name="Wait until Online" string="call app_WaitForDeviceReady" condition="$var(DEVICEISONLINE)==FALSE" />"
       <action name="endif (not online)" string="endif" />"
     <action name="endif (we want to wait)" string="endif" />"
   </action>
@@ -80,6 +80,7 @@
   <action name="FKT SwitchOn $dvar(definition_alias_mediaplayer_template)">
     <action name="Send Power On" string="$var($dvar(definition_alias_mediaplayer_template)_POWERONCOMMAND)" interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_POWERON)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_POWERON)" condition="$var(POWERSTATUS_$dvar(definition_alias_mediaplayer_template))==OFF"   />
     <action name="Set PowerStatus $dvar(definition_alias_mediaplayer_template) ON" string="setvar POWERSTATUS_$dvar(definition_alias_mediaplayer_template)=ON" />
+    <action name="Fake Returncode" string="setvar LASTERRORCODE=$var(RETCODE_ERROR)" />
   </action>
 
   <action name="FKT SwitchOff $dvar(definition_alias_mediaplayer_template)">
@@ -90,6 +91,7 @@
   <action name="FKT SwitchOn $dvar(definition_alias_mediaplayer_template) Force">
     <action name="Send Power On" string="$var($dvar(definition_alias_mediaplayer_template)_POWERONCOMMAND)"  interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_POWERON)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_POWERON)" />
     <action name="Set PowerStatus $dvar(definition_alias_mediaplayer_template) ON" string="setvar POWERSTATUS_$dvar(definition_alias_mediaplayer_template)=ON" />
+    <action name="Fake Returncode" string="setvar LASTERRORCODE=$var(RETCODE_ERROR)" />
   </action>
 
   <action name="FKT SwitchOff $dvar(definition_alias_mediaplayer_template) Force">
@@ -110,7 +112,7 @@
   <action name="Send $dvar(definition_alias_mediaplayer_template) Search">
     <action name="Show the Search Window" string="Send Show Search" interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)" />
     <action name="safe cookie" string="modifyvar" varname="inputstring" operator="save" parameter1="$dvar(definition_alias_mediaplayer_template)" />
-    <action name="wait"                string="wait 1500"  />
+    <action name="wait"                string="wait 3000"  />
     <action name="And send the string" string="sendcommand send_string" commandparameter='{"SENDTEXT":"$var(inputstring)"}' interface="$var($dvar(definition_alias_mediaplayer_template)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_mediaplayer_template)_CONFIGNAME_MAIN)" />
   </action>
 

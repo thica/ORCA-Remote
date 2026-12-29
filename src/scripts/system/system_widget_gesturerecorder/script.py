@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from typing                                 import Dict
@@ -36,7 +36,7 @@ from ORCA.widgets.core.TouchRectangle       import cTouchRectangle
 from ORCA.widgets.core.ButtonBehaviour      import simplegesture
 from ORCA.widgets.base.Base                 import cWidgetBase
 from ORCA.screen.ScreenPage import cScreenPage
-from ORCA.utils.TypeConvert                 import ToUnicode
+from ORCA.utils.typeconvert                 import ToUnicode
 
 from ORCA.Globals import Globals
 
@@ -48,8 +48,8 @@ from ORCA.Globals import Globals
       <description language='English'>Additional Widget to record gestures</description>
       <description language='German'>Zusätzliches Widgets um Gesten aufzuzeichnen</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>
@@ -189,6 +189,7 @@ class cScript(cSystemTemplate):
 
 
     def RunScript(self, *args, **kwargs) -> None:
+        super().RunScript(*args, **kwargs)
         Globals.oNotifications.RegisterNotification(uNotification='UNKNOWNWIDGET',fNotifyFunction=self.AddWidgetFromXmlNode,uDescription='Script Widget GestureRecorder')
 
     # noinspection PyMethodMayBeStatic,PyUnusedLocal

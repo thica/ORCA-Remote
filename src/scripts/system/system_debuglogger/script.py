@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 import logging
@@ -26,6 +26,9 @@ import time
 import kivy
 from kivy.logger  import Logger
 from ORCA.scripttemplates.Template_System import cSystemTemplate
+from ORCA.utils.FileName import cFileName
+from ORCA.Globals import Globals
+from ORCA.vars.Access import AddArrayVar
 
 '''
 <root>
@@ -35,8 +38,8 @@ from ORCA.scripttemplates.Template_System import cSystemTemplate
       <description language='English'>Script to add timestamps to the logfile</description>
       <description language='German'>Script um einen Zeitstempel zum Logfile hinzuzufügen</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>
@@ -57,15 +60,11 @@ class LoggerPatch:
 
     def __init__(self):
 
-        oHandler=None
+        oHandler = None
 
         self.emit_org = None
-        # we create a formatter object once to avoid
-        # initialisation on every log line
-        self.oFormatter=logging.Formatter(None)
+        self.oFormatter = logging.Formatter(None)
 
-        # we just need to patch the first Handler (if present)
-        # as we change the message itself
         if Logger.hasHandlers():
             if len(Logger.handlers):
                 oHandler = Logger.handlers[0]
@@ -74,27 +73,51 @@ class LoggerPatch:
                     oHandler = Logger.parent.handlers[0]
 
             if oHandler is not None:
-                self.emit_org=oHandler.emit
-                oHandler.emit=self.emit
+                # Wurde der Handler bereits gepatcht? Dann die echte Original-emit verwenden,
+                # statt eine weitere Schicht darüber zu legen
+                oOldPatch = getattr(oHandler, '_orca_logger_patch', None)
+                if oOldPatch is not None:
+                    self.emit_org = oOldPatch.emit_org
+                else:
+                    self.emit_org = oHandler.emit
 
+                oHandler.emit = self.emit
+                oHandler._orca_logger_patch = self
+                self.oHandler = oHandler
 
     def emit(self,record) -> None:
         """ we do not use the formatter by purpose as it runs on failure
         if the message string contains format characters   """
 
-        try:
-            ct = self.oFormatter.converter(record.created)
-            t:str       = time.strftime('%Y-%m-%d %H.%M.%S', ct)
-            s:str       = u'%s.%03d: ' % (t, record.msecs)
-            msg:str     = record.msg
-            if len(msg)>50000:
-                if not 'Traceback (most recent call last)' in msg:
-                    record.msg=msg[:50000]+u'...'
+        iMaxLen:int = 800
 
+        try:
+            oCurrentTime = self.oFormatter.converter(record.created)
+            uF:str       = time.strftime('%Y-%m-%d %H.%M.%S', oCurrentTime)
+            uS:str       = u'%s.%03d: ' % (uF, record.msecs)
+            uMsg:str     = record.msg
+            if len(uMsg)>iMaxLen:
+                if not 'Traceback (most recent call last)' in uMsg:
+                    sTimeStampFile:str= f"{time.strftime('%H_%M_%S', oCurrentTime)}_{record.msecs}"
+                    uFileName: str = f'{Globals.oFnLog.basename_without_extension}_{sTimeStampFile}.txt'
+                    oFileName:cFileName=cFileName(Globals.oParameter.oPathLog)+uFileName
+                    oFile=open(oFileName.string,'w')
+                    oFile.write(record.msg)
+                    oFile.close()
+                    record.msg=f'{uMsg[:max(iMaxLen-300,100)]} ... Details in {uFileName}'
+                    if len(Globals.aFnLogDetails)==0:
+                        Globals.aFnLogDetails.append(Globals.oFnLog)
+                        AddArrayVar(uVarName="LOGFILE_FULL",oVarValue=Globals.oFnLog.string)
+                        AddArrayVar(uVarName="LOGFILE_BASE", oVarValue=Globals.oFnLog.basename)
+                    Globals.aFnLogDetails.append(oFileName)
+                    AddArrayVar(uVarName="LOGFILE_FULL", oVarValue=oFileName.string)
+                    AddArrayVar(uVarName="LOGFILE_BASE", oVarValue=oFileName.basename)
             # record.msg = s+str(record.msg.encode('ascii', 'ignore'))
-            record.msg = s + record.msg
+            record.msg = uS + record.msg
             self.emit_org(record)
-        except Exception:
+        except Exception as e:
+            self.emit_org(record)
+            print (e)
             pass
 
 

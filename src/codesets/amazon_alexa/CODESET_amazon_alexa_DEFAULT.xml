@@ -1,0 +1,135 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<includes  xmlns:xi="http://www.w3.org/2001/XInclude">
+
+  <repositorymanager>
+    <entry>
+      <name>Amazon Alexa Default</name>
+      <description language='English'>Text commands for Amazon Alexa</description>
+      <description language='German'>Textbefehle für Amazon Alexa</description>
+      <author>Carsten Thielepape</author>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
+      <sources>
+        <source>
+          <local>$var(APPLICATIONPATH)/codesets/amazon_alexa/CODESET_amazon_alexa_DEFAULT.xml</local>
+          <sourcefile>$var(REPOSITORYWWWPATH)/codesets/CODESET_amazon_alexa_DEFAULT.zip</sourcefile>
+          <targetpath>codesets/amazon_alexa</targetpath>
+        </source>
+      </sources>
+      <dependencies>
+        <dependency>
+          <type>interfaces</type>
+          <name>Amazon Alexa</name>
+        </dependency>
+      </dependencies>
+    </entry>
+  </repositorymanager>
+
+<!--
+
+WikiDoc:Doc
+WikiDoc:Context:Codesets
+WikiDoc:Page:Userdescription codeset amazon_alexa_DEFAULT
+WikiDoc:TOCTitle:amazon_alexa_DEFAULT
+
+= Amazon Alexa Default =
+
+Sends text commands to Alexa, as if they were spoken to the Echo device, and api commands (player control, speak, do not disturb). Reads the player status.
+
+*textcommand1 ... textcommand30: sends the text of the interface setting "Text command 1" ... "Text command 30"
+*textcommand: sends a free text, given by the command parameter "alexatext", eg: commandparameter='{"alexatext":"Wie spät ist es"}'
+*login_start, login_finish, logout: login handling (normally done by the buttons in the interface settings). login_finish expects the address of the final page in the command parameter "alexatext"
+
+A text can start with a device name, separated by "|": "Echo Show Küche|Wie spät ist es". Without a device name, the device from the interface setting is used.
+
+ORCA standard commands, sent as api commands (language independent). They act on the player of the device (music, radio): without a running player, nothing happens:
+*play, pause, skip_forward, skip_back
+*shuffle_on, shuffle_off, repeat_on, repeat_off: depend on the music service
+*setvolume: the volume 0-100 (var volumetoset)
+
+ORCA standard commands, sent as text commands. The texts come from the language file of the interface (ORCA language, should match the language of the Alexa account):
+*stop (stops news, timers and alarms as well), volume_up, volume_down, info (what song is this)
+*fast_forward, fast_rewind (30 seconds), next_chapter, previous_chapter: depend on the music service
+
+Further commands:
+*speak: Alexa speaks the text of the command parameter "alexatext" (no double quotes in the text)
+*dnd_on, dnd_off: do not disturb on / off
+*getplayerstatus, getvolume: read the player status of the device. The result comes a moment later (in the background) in the vars ALEXA_PLAYER_STATE (PLAYING, PAUSED, BUFFERING or IDLE), ALEXA_PLAYER_TITLE, ALEXA_PLAYER_ARTIST, ALEXA_PLAYER_ALBUM, ALEXA_PLAYER_PROVIDER, ALEXA_PLAYER_VOLUME (0-100) and ALEXA_PLAYER_MUTED (0/1). getvolume sets the return var (retvar) to the volume as well. Use var links (addvarlink) to update widgets.
+
+Not supported: toggle commands (pause_toggle, shuffle_toggle, repeat_toggle), mute, record, power and navigation commands.
+
+Own commands can use the interface commands directly:
+*cmd='TextCommand' params='text'
+*cmd='ApiCommand' params='&lt;api&gt;|&lt;json&gt;' with api np/command (player command, eg {"type":"PauseCommand"}), sequence (sequence command, the key type is the command, eg {"type":"Alexa.Speak","textToSpeak":"Hallo"}) or dnd (eg {"enabled":true}). The device, the locale and the customer id are added by the interface. An optional key "device" selects an other device.
+*cmd='GetPlayerStatus' params='prefix of the result vars'
+
+WikiDoc:End
+-->
+
+  <action string="codeset" name='textcommand'    cmd='TextCommand' params='$cvar(alexatext)' />
+
+  <action string="codeset" name='textcommand1'   cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND1)' />
+  <action string="codeset" name='textcommand2'   cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND2)' />
+  <action string="codeset" name='textcommand3'   cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND3)' />
+  <action string="codeset" name='textcommand4'   cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND4)' />
+  <action string="codeset" name='textcommand5'   cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND5)' />
+  <action string="codeset" name='textcommand6'   cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND6)' />
+  <action string="codeset" name='textcommand7'   cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND7)' />
+  <action string="codeset" name='textcommand8'   cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND8)' />
+  <action string="codeset" name='textcommand9'   cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND9)' />
+  <action string="codeset" name='textcommand10'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND10)' />
+  <action string="codeset" name='textcommand11'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND11)' />
+  <action string="codeset" name='textcommand12'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND12)' />
+  <action string="codeset" name='textcommand13'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND13)' />
+  <action string="codeset" name='textcommand14'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND14)' />
+  <action string="codeset" name='textcommand15'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND15)' />
+  <action string="codeset" name='textcommand16'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND16)' />
+  <action string="codeset" name='textcommand17'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND17)' />
+  <action string="codeset" name='textcommand18'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND18)' />
+  <action string="codeset" name='textcommand19'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND19)' />
+  <action string="codeset" name='textcommand20'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND20)' />
+  <action string="codeset" name='textcommand21'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND21)' />
+  <action string="codeset" name='textcommand22'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND22)' />
+  <action string="codeset" name='textcommand23'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND23)' />
+  <action string="codeset" name='textcommand24'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND24)' />
+  <action string="codeset" name='textcommand25'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND25)' />
+  <action string="codeset" name='textcommand26'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND26)' />
+  <action string="codeset" name='textcommand27'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND27)' />
+  <action string="codeset" name='textcommand28'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND28)' />
+  <action string="codeset" name='textcommand29'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND29)' />
+  <action string="codeset" name='textcommand30'  cmd='TextCommand' params='$cvar(CONFIG_TEXTCOMMAND30)' />
+
+  <!-- ORCA standard commands, sent as api commands (player of the device, language independent) -->
+  <action string="codeset" name='play'             cmd='ApiCommand' params='np/command|{"type":"PlayCommand"}' />
+  <action string="codeset" name='pause'            cmd='ApiCommand' params='np/command|{"type":"PauseCommand"}' />
+  <action string="codeset" name='skip_forward'     cmd='ApiCommand' params='np/command|{"type":"NextCommand"}' />
+  <action string="codeset" name='skip_back'        cmd='ApiCommand' params='np/command|{"type":"PreviousCommand"}' />
+  <action string="codeset" name='shuffle_on'       cmd='ApiCommand' params='np/command|{"type":"ShuffleCommand","shuffle":true}' />
+  <action string="codeset" name='shuffle_off'      cmd='ApiCommand' params='np/command|{"type":"ShuffleCommand","shuffle":false}' />
+  <action string="codeset" name='repeat_on'        cmd='ApiCommand' params='np/command|{"type":"RepeatCommand","repeat":true}' />
+  <action string="codeset" name='repeat_off'       cmd='ApiCommand' params='np/command|{"type":"RepeatCommand","repeat":false}' />
+  <!-- ORCA volume 0-100 = Alexa volume 0-100 -->
+  <action string="codeset" name='setvolume'        cmd='ApiCommand' params='np/command|{"type":"VolumeLevelCommand","volumeLevel":$var(volumetoset)}' />
+
+  <!-- ORCA standard commands, sent as text commands -->
+  <action string="codeset" name='stop'             cmd='TextCommand' params='$lvar(IFACE_AMAZON_ALEXA_200)' />
+  <action string="codeset" name='volume_up'        cmd='TextCommand' params='$lvar(IFACE_AMAZON_ALEXA_205)' />
+  <action string="codeset" name='volume_down'      cmd='TextCommand' params='$lvar(IFACE_AMAZON_ALEXA_206)' />
+  <action string="codeset" name='info'             cmd='TextCommand' params='$lvar(IFACE_AMAZON_ALEXA_207)' />
+  <action string="codeset" name='fast_forward'     cmd='TextCommand' params='$lvar(IFACE_AMAZON_ALEXA_212)' />
+  <action string="codeset" name='fast_rewind'      cmd='TextCommand' params='$lvar(IFACE_AMAZON_ALEXA_213)' />
+  <action string="codeset" name='next_chapter'     cmd='TextCommand' params='$lvar(IFACE_AMAZON_ALEXA_214)' />
+  <action string="codeset" name='previous_chapter' cmd='TextCommand' params='$lvar(IFACE_AMAZON_ALEXA_215)' />
+
+  <!-- further commands -->
+  <action string="codeset" name='speak'            cmd='ApiCommand' params='sequence|{"type":"Alexa.Speak","textToSpeak":"$cvar(alexatext)"}' />
+  <action string="codeset" name='dnd_on'           cmd='ApiCommand' params='dnd|{"enabled":true}' />
+  <action string="codeset" name='dnd_off'          cmd='ApiCommand' params='dnd|{"enabled":false}' />
+  <action string="codeset" name='getplayerstatus'  cmd='GetPlayerStatus' params='ALEXA_PLAYER' />
+  <action string="codeset" name='getvolume'        cmd='GetPlayerStatus' params='ALEXA_PLAYER' />
+
+  <action string="codeset" name='login_start'    cmd='LoginStart' />
+  <action string="codeset" name='login_finish'   cmd='LoginFinish' params='$cvar(alexatext)' />
+  <action string="codeset" name='logout'         cmd='Logout' />
+
+</includes>

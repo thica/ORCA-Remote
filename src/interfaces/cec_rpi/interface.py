@@ -2,8 +2,8 @@
 # cec_rpi
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 from __future__             import annotations
@@ -33,8 +33,8 @@ from ORCA.Globals import Globals
       <description language='English'>CEC Control using the Raspberry PI</description>
       <description language='German'>CEC Steuerung über den Raspberry PI</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/cec_rpi</local>
@@ -45,7 +45,7 @@ from ORCA.Globals import Globals
       <dependencies>
             <dependency>
                 <type>interfaces</type>
-                <name>Telnet</name>
+                <name>Telnet2</name>
             </dependency>
       </dependencies>
       <skipfiles>
@@ -57,12 +57,12 @@ from ORCA.Globals import Globals
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from interfaces.telnet.interface import cInterface as cInterFaceTelnet
+    from interfaces.telnet2.interface import cInterface as cInterFaceTelnet2
 else:
-    cInterFaceTelnet = Globals.oInterFaces.LoadInterface('telnet').GetClass('cInterface')
+    cInterFaceTelnet2 = Globals.oInterFaces.LoadInterface('telnet2').GetClass('cInterface')
 
-class cInterface(cInterFaceTelnet):
-    class cInterFaceSettings(cInterFaceTelnet.cInterFaceSettings):
+class cInterface(cInterFaceTelnet2):
+    class cInterFaceSettings(cInterFaceTelnet2.cInterFaceSettings):
         def __init__(self,oInterFace:cInterface):
             super().__init__(oInterFace)
             self.aIniSettings.uSource_DeviceType      =  'Recording 1'
@@ -81,11 +81,11 @@ class cInterface(cInterFaceTelnet):
                 uSourceDevice:str      = '1'
                 uDestinationDevice:str = '0'
 
-                for uKey in self.oInterFace.aTargets:
-                    if self.oInterFace.aTargets[uKey]==self.aIniSettings.uSource_DeviceType:
+                for uKey in self.oInterFace.dTargets:
+                    if self.oInterFace.dTargets[uKey]==self.aIniSettings.uSource_DeviceType:
                         uSourceDevice=uKey
                         self.SetContextVar(uVarName='SOURCETYPE' ,uVarValue=uKey)
-                    if self.oInterFace.aTargets[uKey]==self.aIniSettings.uDestination_DeviceType:
+                    if self.oInterFace.dTargets[uKey]==self.aIniSettings.uDestination_DeviceType:
                         uDestinationDevice=uKey
                         self.SetContextVar(uVarName='DESTTYPE' ,uVarValue=uKey )
 
@@ -109,7 +109,6 @@ class cInterface(cInterFaceTelnet):
                      'Source_DeviceID':        {'active': 'enabled', 'order': 11, 'type': 'string',         'title': 'Source Device ID',        'desc': '$lvar(6005)',  'section': '$var(ObjectConfigSection)','key': 'Source_DeviceID',             'default':'00000'       },
                      'Destination_DeviceType': {'active': 'enabled', 'order': 12, 'type': 'scrolloptions',  'title': 'Destination Device Type', 'desc': '$lvar(6003)',  'section': '$var(ObjectConfigSection)','key': 'Destination_DeviceType',      'default':'TV', 'options':['$var(VALUESTRING)']}
                     }
-
         dRet.update(dAdd)
         return dRet
 

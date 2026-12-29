@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing                     import Dict
 from typing                     import List
@@ -25,7 +10,8 @@ from kivy.logger                import Logger
 
 from ORCA.actions.Base          import cEventActionBase
 from ORCA.vars.Replace          import ReplaceVars
-from ORCA.utils.TypeConvert     import ToDic
+from ORCA.vars.Access           import SetVar
+from ORCA.utils.typeconvert     import ToDic
 from ORCA.action.Action import cAction
 from ORCA.actions.ReturnCode    import eReturnCode
 from ORCA.action.ActionType import eReplaceOption
@@ -33,6 +19,10 @@ from ORCA.action.ActionType import eReplaceOption
 from ORCA.Globals import Globals
 
 __all__ = ['cEventActionsNotifications']
+
+# per notify action: the parameter names, which have been set as parameter vars by the last notification
+# (to reset parameters, which are missing on the next notification)
+dLastParameterKeys:Dict[str,List[str]] = {}
 
 class cEventActionsNotifications(cEventActionBase):
     """ Actions for managing notification """
@@ -92,10 +82,10 @@ class cEventActionsNotifications(cEventActionBase):
         |registernotification
         |notification string to register
         |action to be executed
-        |Page filter on which the the action should be applied. This can be "ALL" execute it independent of the pagename (default). Can be "NOPOPUP" to execute it only on non popup pages, Can be "POPUP" to execute it on all popup pages. Can be "FIRSTPAGE" to execute it only the first shown definition page, Does not execute it multiple time
+        |Page filter on which the action should be applied. This can be "ALL" execute it independent of the pagename (default). Can be "NOPOPUP" to execute it only on non popup pages, Can be "POPUP" to execute it on all popup pages. Can be "FIRSTPAGE" to execute it only the first shown definition page, Does not execute it multiple time
         |}</div>
 
-        All further parameter will passed as actions pars to the action
+        All further parameter will be passed as actions pars to the action
 
         WikiDoc:End
         """
@@ -152,15 +142,38 @@ class cEventActionsNotifications(cEventActionBase):
         if uActionName and ((uFilterPageName == Globals.oTheScreen.uCurrentPageName) or uFilterPageName=='' ):
             aActions:List[cAction]=Globals.oActions.GetActionList(uActionName = uActionName, bNoCopy = False)
             if aActions is not None:
+                self.SetParameterVars(uActionName=uActionName, dPars=kwargs)
                 aTmpActions:List[cAction] = []
                 for oAction in aActions:
-                    Globals.oEvents.CopyActionPars(dTarget=oAction.dActionPars,dSource=kwargs,enReplaceOption=eReplaceOption.eDoNotCopyEmpty)
+                    # todo' check
+                    # Globals.oEvents.CopyActionPars(dTarget=oAction.dActionPars,dSource=kwargs,enReplaceOption=eReplaceOption.eDoNotCopyEmpty)
+                    Globals.oEvents.CopyActionPars(dTarget=oAction.dActionPars, dSource=kwargs, enReplaceOption=eReplaceOption.eDoNotReplaceTarget)
                     aTmpActions.append(oAction)
                 Logger.debug('Notification: Execute Action for notification: %s, Action: %s' % (kwargs['notification'], uActionName))
-                Globals.oEvents.ExecuteActions( aActions=aTmpActions,oParentWidget=None)
+                Globals.oEvents.ExecuteActionsNewQueue(aActions=aTmpActions,oParentWidget=None)
                 return True
             else:
                 Logger.warning ('Notification: Action handler not found: Notification: %s, Action: %s'%(kwargs['notification'],uActionName))
         else:
             pass
             # Logger.debug('Notification: Action not for this page:%s, Action: %s ' % (kwargs['notification'], uActionName))
+
+    # noinspection PyMethodMayBeStatic
+    def SetParameterVars(self,*,uActionName:str,dPars:Dict) -> None:
+        """
+        Sets the function parameter vars for the notify action (to be used by $par() in the action), the same way as "call" does
+        Parameters, which have been set by the previous notification for this action, but are missing now, are reset to an empty string
+        Only string parameters are used (notifications might pass objects as well)
+
+        :param str uActionName: The name of the notify action
+        :param dict dPars: The notification parameters
+        """
+        aKeys:List[str] = []
+        for uKey, vValue in dPars.items():
+            if isinstance(vValue,str) and uKey != 'linefilename' and uKey != 'linefilenames':
+                SetVar(uVarName=f'{uActionName}_parameter_{uKey}', oVarValue=ReplaceVars(vValue))
+                aKeys.append(uKey)
+        for uKey in dLastParameterKeys.get(uActionName,[]):
+            if uKey not in aKeys:
+                SetVar(uVarName=f'{uActionName}_parameter_{uKey}', oVarValue='')
+        dLastParameterKeys[uActionName] = aKeys

@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 from __future__                             import annotations
 
@@ -35,8 +35,8 @@ from kivy.clock                             import Clock
 from ORCA.scripttemplates.Template_Discover import cDiscoverScriptTemplate
 from ORCA.scripts.BaseScriptSettings        import cBaseScriptSettings
 from ORCA.ui.ShowErrorPopUp                 import ShowMessagePopUp
-from ORCA.utils.TypeConvert                 import ToFloat
-from ORCA.utils.TypeConvert                 import ToBool
+from ORCA.utils.typeconvert                 import ToFloat
+from ORCA.utils.typeconvert                 import ToBool
 from ORCA.vars.QueryDict                    import TypedQueryDict
 from ORCA.utils.FileName                    import cFileName
 from ORCA.utils.Network                     import Ping
@@ -113,7 +113,7 @@ class cDiscoverScriptTemplate_Scan(cDiscoverScriptTemplate):
                 Logger.debug(self.uNothingFoundMessage)
             return self.CreateReturnDict(None)
         else:
-            self.ClockCheck=Clock.schedule_interval(self.CheckFinished,0.1)
+            self.StartFinishedCheck()
             return self.CreateReturnDict(None)
 
 
@@ -160,7 +160,7 @@ class cThread_CheckIP(threading.Thread):
     oWaitLock = threading.Lock()
 
     def __init__(self, uIP:str, bOnlyOnce:bool,fTimeOut:float,oCaller:cDiscoverScriptTemplate_Scan):
-        threading.Thread.__init__(self)
+        threading.Thread.__init__(self, daemon=True)
         self.uIP:str                                = uIP
         self.bOnlyOnce:bool                         = bOnlyOnce
         self.oCaller:cDiscoverScriptTemplate_Scan   = oCaller

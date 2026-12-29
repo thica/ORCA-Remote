@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 from __future__ import annotations
 
@@ -54,8 +54,8 @@ from ORCA.Globals import Globals
       <description language='English'>Discover Enigma Receiver via the webinterface</description>
       <description language='German'>Erkennt Enigma Reveiver mittels des Web Interfaces</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/scripts/discover/discover_enigma</local>
@@ -141,7 +141,7 @@ class cScript(cDiscoverScriptTemplate_Scan):
 # noinspection PyUnusedLocal
 class cThread_CheckIP(threading.Thread):
     def __init__(self, uIP:str, bOnlyOnce:bool,fTimeOut:float,oCaller:cScript):
-        threading.Thread.__init__(self)
+        threading.Thread.__init__(self, daemon=True)
         self.uIP:str                     = uIP
         self.bOnlyOnce:bool              = bOnlyOnce
         self.oCaller:cScript             = oCaller

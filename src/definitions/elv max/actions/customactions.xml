@@ -125,6 +125,7 @@
 
 
   <action name="ClearCache_$dvar(definition_alias_elv_max)" >
+     <action name="Set String for Wait Popup"  string="setvar WAITMESSAGE=$lvar(5014) (ELV_MAX)" />
      <action name="show hourglass"   string="showpage Page_Wait" effect="no" />
      <action name="Clear Cache"      string="sendcommand clearcache" interface="$var($dvar(definition_alias_elv_max)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_elv_max)_CONFIGNAME_MAIN)"  />
      <action name="Get all rooms"    string="sendcommand getrooms" retvar='"$dvar(definition_alias_elv_max)_room_name","$dvar(definition_alias_elv_max)_room_rfaddress","$dvar(definition_alias_elv_max)_room_type"' interface="$var($dvar(definition_alias_elv_max)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_elv_max)_CONFIGNAME_MAIN)"  />

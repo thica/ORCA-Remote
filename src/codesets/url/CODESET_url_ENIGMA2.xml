@@ -7,8 +7,8 @@
       <description language='English'>ENIGMA2 Remote Control using the open webinterface</description>
       <description language='German'>ENIGMA2 Fernbedienung über das Open Web-Interface</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>
@@ -32,12 +32,12 @@
 
   <!-- Translates Orca Actions to Interface Commands action = Orca Action    -->
   <action name='logon'>
-    <action name="We log only once" string="if $cvar(firstcall)==1" varcontext="codeset"/>
-      <action string="setvar firstcall=0" varcontext="codeset"/>
+    <action name="We log only once" string="if $cvar(firstcall)==1" />
+      <action string="setvar firstcall=0" target="local"/>
       <action string="call getallservices" />
     <action string="endif"/>
     <action name="if we got all services" string="if $var(RESULT)!=" />
-     <action string="setvar firstcall=0" varcontext="codeset"/>
+     <action string="setvar firstcall=0" target="local"/>
     <action name="endif" string="endif" />
 
     <action name="set return code" string="setreturncode" code="0" />
@@ -57,7 +57,7 @@
   </action>
 
   <action string="codeset" name="deletemovie"  type="encode" waitforresponse='1' requesttype='GET' cmd='/web/moviedelete?sRef=$var(moviereference)'     headers='{"Content-type":"text/xml;charset=utf-8","Connection":"Keep-Alive","Accept-Encoding":"gzip"}' />
-  <action string="codeset" name="playrecording"    type="encode" waitforresponse='1' requesttype='GET' cmd=' /web/zap?sRef=$var(moviefilename)'     headers='{"Content-type":"text/xml;charset=utf-8","Connection":"Keep-Alive","Accept-Encoding":"gzip"}' />
+  <action string="codeset" name="playrecording"    type="encode" waitforresponse='1' requesttype='GET' cmd='/web/zap?sRef=$var(moviefilename)'     headers='{"Content-type":"text/xml;charset=utf-8","Connection":"Keep-Alive","Accept-Encoding":"gzip"}' />
 
   <action string="codeset" name='logon_unused'            type="encode" waitforresponse='1' requesttype='GET' cmd='/' headers='{"Content-type":"text/xml;charset=utf-8","Connection":"Keep-Alive","Accept-Encoding":"gzip"}' />
 
@@ -269,7 +269,7 @@
   </action>
 
   <action name="channel_select">
-      <action name='Check if we allready initialized the whole codeset' string="if $cvar(firstcall)==1" varcontext="codeset"/>
+      <action name='Check if we allready initialized the whole codeset' string="if $cvar(firstcall)==1" />
           <action name='we havent so lets initialize' string="call logon" />
       <action name='endf' string="endif" />
 

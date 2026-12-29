@@ -1,23 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__             import annotations
 import os
@@ -25,6 +9,7 @@ import os
 from typing                 import Union
 from typing                 import List
 from typing                 import Dict
+from typing                 import Iterable
 
 from xml.etree.ElementTree  import Element
 from xml.etree.ElementTree  import SubElement
@@ -32,10 +17,9 @@ from xml.etree.ElementTree  import SubElement
 from kivy.logger            import Logger
 
 from ORCA.ui.ShowErrorPopUp import ShowErrorPopUp
-from ORCA.utils.TypeConvert import ToUnicode
-from ORCA.utils.TypeConvert import EscapeUnicode
+from ORCA.utils.typeconvert import ToUnicode, ToDic
+from ORCA.utils.typeconvert import EscapeUnicode
 from ORCA.utils.Filesystem  import AdjustPathToOs
-
 
 from ORCA.utils.FileName    import cFileName
 from ORCA.utils.LogError    import LogError
@@ -44,17 +28,25 @@ from ORCA.vars.Access       import SetVar
 from ORCA.vars.Actions      import Var_DelArray
 from ORCA.utils.XML         import XMLPrettify
 from ORCA.utils.Path        import cPath
+from ORCA.utils.Wildcard    import MatchWildCard
 from ORCA.download.RepManagerEntry import cRepManagerEntry
 
 from ORCA.Globals import Globals
 
 oRepositoryManager:Union[cRepositoryManager,None] = None
 
-def RepositoryManager(oPathRepSource:cPath) -> None:
+def RepositoryManager(oPathRepSource:cPath, uTarget:str='FTP') -> None:
     """ starts RepositoryManager, we make it global to avoid wrong garbage collection """
     global oRepositoryManager
-    oRepositoryManager=cRepositoryManager(oPathRepSource)
+    oRepositoryManager=cRepositoryManager(oPathRepSource=oPathRepSource,uTarget=uTarget)
     oRepositoryManager.CollectAndUpload()
+
+def RepositoryManagerRefreshPicons(oPathRepSource:cPath, uTarget:str='FTP') -> None:
+    """ starts RepositoryManager, we make it global to avoid wrong garbage collection """
+    global oRepositoryManager
+    oRepositoryManager=cRepositoryManager(oPathRepSource=oPathRepSource,uTarget=uTarget)
+    oRepositoryManager.CollectAndDownloadPicons()
+    oRepositoryManager.CollectAndUploadPicons()
 
 def CreateRepVarArray(uBaseLocalDir:str) -> None:
     global oRepositoryManager
@@ -63,19 +55,27 @@ def CreateRepVarArray(uBaseLocalDir:str) -> None:
 
 class cRepositoryManager:
     """ The Main repository manager class, which uploads all reps to the cloud """
-    def __init__(self,oPathRepSource) -> None:
+    def __init__(self,oPathRepSource,uTarget='FTP') -> None:
         super(cRepositoryManager, self).__init__()
         self.aFiles:List[str]                           = []
         self.aRepManagerEntries:List[cRepManagerEntry]  = []
         self.aZipFiles:List[Dict]                       = []
         self.oPathRepSource:cPath                       = oPathRepSource
+        self.uTarget:str                                = uTarget
+        self.oPath:cPath                                = Globals.oPathTmp + 'RepManager'
+        uArrayRootName:str                              = "CREATETVPICONS_ARRAY_"
+        self.uArrayName_Dimension1                      = uArrayRootName+"DIMENSION1"
+        self.uArrayName_Dimension2                      = uArrayRootName+"DIMENSION2"
+        self.uArrayName_LinkType                        = uArrayRootName+"LINKTYPE"
+        self.uArrayName_Color                           = uArrayRootName+"COLOR"
+        self.uArrayName_PiconType                       = uArrayRootName + "PICONTYPE"
+        self.uArrayName_RepoType                        = uArrayRootName + "REPOTYPE"
 
     def CollectAndUpload(self) -> None:
         """ Collects all Reps and uploads them """
         try:
-            oPath:cPath = Globals.oPathTmp + 'RepManager'
-            oPath.Delete()
-
+            self.aRepManagerEntries.clear()
+            self.oPath.Delete()
             self.GetOthers()
             self.GetCodesets()
             self.GetDefinitions()
@@ -91,152 +91,133 @@ class cRepositoryManager:
             uMsg=LogError(uMsg='Critical failure on Repository Manager ...' ,oException=e)
             ShowErrorPopUp(uMessage=uMsg)
 
-    def GetOthers(self) -> None:
-        """ Gets all others reps """
-        del self.aFiles[:]
+    def CollectAndUploadPicons(self) -> None:
+        """ Collects all Reps and uploads them """
+        try:
+            self.aRepManagerEntries.clear()
+            self.oPath.Delete()
+            self.GetOthers(uFilter='*TV Logo Pack*(ORCA)*',bDoNotUpdateRepositoryXML=True)
+            self.CreateRepository()
+        except Exception as e:
+            uMsg=LogError(uMsg='Critical failure on Repository Manager (Refresh CollectAndUploadPicons) ...' ,oException=e)
+            ShowErrorPopUp(uMessage=uMsg)
+
+
+    def CollectAndUploadTest(self) -> None:
+        """ Collects all Reps and uploads them """
+        try:
+            self.aRepManagerEntries.clear()
+            self.oPath.Delete()
+            self.GetSounds()
+            self.CreateRepository()
+        except Exception as e:
+            uMsg=LogError(uMsg='Critical failure on Repository Manager (Test) ...' ,oException=e)
+            ShowErrorPopUp(uMessage=uMsg)
+
+
+    def CollectAndDownloadPicons(self) -> None:
+        """ Collects all Reps and uploads them """
+        try:
+            self.aRepManagerEntries.clear()
+            self.oPath.Delete()
+            self.GetOthers(uFilter='*TV Logo Pack*(Online)*',bDoNotUpdateRepositoryXML=True)
+
+            Var_DelArray(uVarName=self.uArrayName_Dimension1)
+            Var_DelArray(uVarName=self.uArrayName_Dimension2)
+            Var_DelArray(uVarName=self.uArrayName_LinkType)
+            Var_DelArray(uVarName=self.uArrayName_Color)
+            Var_DelArray(uVarName=self.uArrayName_PiconType)
+            Var_DelArray(uVarName=self.uArrayName_RepoType)
+
+            oRepManagerEntry:cRepManagerEntry
+
+            for iIndex, oRepManagerEntry in enumerate(self.aRepManagerEntries):
+                SetVar(uVarName=f'{self.uArrayName_Dimension1}[{iIndex}]', oVarValue=ToDic(oRepManagerEntry.oRepEntry.aSources[0].uSourceFile)['commandparameter']['dimension1'])
+                SetVar(uVarName=f'{self.uArrayName_Dimension2}[{iIndex}]', oVarValue=ToDic(oRepManagerEntry.oRepEntry.aSources[0].uSourceFile)['commandparameter']['dimension2'])
+                SetVar(uVarName=f'{self.uArrayName_LinkType}[{iIndex}]', oVarValue=ToDic(oRepManagerEntry.oRepEntry.aSources[0].uSourceFile)['commandparameter']['linktype'])
+                SetVar(uVarName=f'{self.uArrayName_Color}[{iIndex}]', oVarValue=ToDic(oRepManagerEntry.oRepEntry.aSources[0].uSourceFile)['commandparameter']['color'])
+                SetVar(uVarName=f'{self.uArrayName_PiconType}[{iIndex}]', oVarValue=ToDic(oRepManagerEntry.oRepEntry.aSources[0].uSourceFile)['commandparameter']['picontype'])
+                SetVar(uVarName=f'{self.uArrayName_RepoType}[{iIndex}]', oVarValue=ToDic(oRepManagerEntry.oRepEntry.aSources[0].uSourceFile)['commandparameter']['repotype'])
+
+            self.aActions = Globals.oEvents.CreateSimpleActionList(aActions=[{'name': 'call the script', 'string': 'call SCRIPTACTIONS_CREATETVLOGOS'}])
+            Globals.oEvents.ExecuteActionsNewQueue(aActions=self.aActions,oParentWidget=None,uQueueName='TVLOGOS')
+
+        except Exception as e:
+            uMsg=LogError(uMsg='Critical failure on Repository Manager (CollectAndDownloadPicons) ...' ,oException=e)
+            ShowErrorPopUp(uMessage=uMsg)
+
+
+    def _CollectEntries(self, *, uWhat: str, aFileNames: Iterable, uRepType: str, uRepDescription: str, bFromSource: bool = False, uFilter: str = '',  bSaveXML: bool = True) -> None:
+        """ Generic collector: parses all given files and saves the repository xml """
         del self.aRepManagerEntries[:]
-        self.aFiles=(self.oPathRepSource + 'repositories/orca-remote/repositories/others').GetFileList(bSubDirs = False, bFullPath = True)
-        for uFn in self.aFiles:
-            oRepManagerEntry:cRepManagerEntry = cRepManagerEntry(oFileName=uFn)
-            if oRepManagerEntry.ParseFromXML():
-                if not oRepManagerEntry.oRepEntry.bSkip:
-                    self.aRepManagerEntries.append(oRepManagerEntry)
-            else:
-                Logger.warning('Resource not ready for Repository Manager, skipped: '+uFn)
-        self.SaveRepositoryXML('others','Various ORCA resources')
+        for oFn in aFileNames:
+            oRepManagerEntry: cRepManagerEntry = cRepManagerEntry(oFileName=oFn)
+            bParsed: bool = oRepManagerEntry.ParseFromSourceFile() if bFromSource else oRepManagerEntry.ParseFromXML()
+            if not bParsed:
+                Logger.warning(f'{uWhat} not ready for Repository Manager, skipped: {oFn}')
+                continue
+            if oRepManagerEntry.oRepEntry.bSkip:
+                continue
+            if uFilter and not MatchWildCard(uValue=oRepManagerEntry.oRepEntry.uName, uMatchWithWildCard=uFilter):
+                continue
+            self.aRepManagerEntries.append(oRepManagerEntry)
+        self.SaveRepositoryXML(uRepType, uRepDescription,bSaveXML=bSaveXML)
+
+    def GetOthers(self, uFilter: str = '', bDoNotUpdateRepositoryXML: bool = False) -> None:
+        """ Gets all others reps """
+        aFiles = (self.oPathRepSource + 'repositories/orca-remote/repositories/others').GetFileList(bSubDirs=False, bFullPath=True, uFilter='*.xml')
+        self._CollectEntries(uWhat='Resource', aFileNames=aFiles, uRepType='others', uRepDescription='Various ORCA resources', uFilter=uFilter, bSaveXML=not bDoNotUpdateRepositoryXML)
 
     def GetFonts(self) -> None:
-        """ Gets all others reps """
-        del self.aFiles[:]
-        del self.aRepManagerEntries[:]
-        aFontsFolders:List[str] = Globals.oPathFonts.GetFolderList(bFullPath=True)
-        for uFontFolder in aFontsFolders:
-            oFnFontDefinition:cFileName = cFileName(cPath(uFontFolder)) + 'fonts.xml'
-            oRepManagerEntry:cRepManagerEntry = cRepManagerEntry(oFileName=oFnFontDefinition)
-            if oRepManagerEntry.ParseFromXML():
-                if not oRepManagerEntry.oRepEntry.bSkip:
-                    self.aRepManagerEntries.append(oRepManagerEntry)
-            else:
-                Logger.warning('Font not ready for Repository Manager, skipped: '+oFnFontDefinition)
-        self.SaveRepositoryXML('fonts','Font Resources')
+        """ Gets all fonts reps """
+        aFiles = [cFileName(cPath(uFolder)) + 'fonts.xml' for uFolder in Globals.oPathFonts.GetFolderList(bFullPath=True)]
+        self._CollectEntries(uWhat='Font', aFileNames=aFiles, uRepType='fonts', uRepDescription='Font Resources')
 
     def GetCodesets(self) -> None:
         """ Gets all codeset reps """
-        del self.aFiles[:]
-        del self.aRepManagerEntries[:]
-        self.aFiles=Globals.oPathCodesets.GetFileList(bSubDirs = True, bFullPath = True)
-        for uFn in self.aFiles:
-            if uFn.lower().endswith('.xml'):
-                oRepManagerEntry:cRepManagerEntry=cRepManagerEntry(oFileName=uFn)
-                if oRepManagerEntry.ParseFromXML():
-                    if not oRepManagerEntry.oRepEntry.bSkip:
-                        self.aRepManagerEntries.append(oRepManagerEntry)
-                else:
-                    Logger.warning('Codeset not ready for Repository Manager, skipped: '+uFn)
-        self.SaveRepositoryXML('codesets','Orca Genuine Codesets')
+        aFiles = [uFn for uFn in Globals.oPathCodesets.GetFileList(bSubDirs=True, bFullPath=True) if uFn.lower().endswith('.xml')]
+        self._CollectEntries(uWhat='Codeset', aFileNames=aFiles, uRepType='codesets', uRepDescription='Orca Genuine Codesets')
 
     def GetSounds(self) -> None:
         """ Gets all sounds reps """
-        del self.aFiles[:]
-        del self.aRepManagerEntries[:]
-        for uSound in Globals.oSound.aSoundsList:
-            oFnSound:cFileName = cFileName(Globals.oPathSoundsRoot + uSound) +'sounds.xml'
-            oRepManagerEntry:cRepManagerEntry = cRepManagerEntry(oFileName=oFnSound)
-            if oRepManagerEntry.ParseFromXML():
-                if not oRepManagerEntry.oRepEntry.bSkip:
-                    self.aRepManagerEntries.append(oRepManagerEntry)
-            else:
-                Logger.warning('Soundset not ready for Repository Manager, skipped: '+oFnSound)
-        self.SaveRepositoryXML('sounds','Orca Genuine Sounds')
+        aFiles = [cFileName(Globals.oPathSoundsRoot + uSound) + 'sounds.xml' for uSound in Globals.oSound.aSoundsList]
+        self._CollectEntries(uWhat='Soundset', aFileNames=aFiles, uRepType='sounds', uRepDescription='Orca Genuine Sounds')
 
     def GetDefinitions(self) -> None:
         """ Gets all definition reps """
-        del self.aFiles[:]
-        del self.aRepManagerEntries[:]
-        for uDefinitionName in Globals.aDefinitionList:
-            oFnFile:cFileName=cFileName().ImportFullPath(uFnFullName=f'{Globals.oPathRoot}/definitions/{uDefinitionName}/definition.xml')
-            oRepManagerEntry:cRepManagerEntry=cRepManagerEntry(oFileName=oFnFile)
-            if oRepManagerEntry.ParseFromXML():
-                if not oRepManagerEntry.oRepEntry.bSkip:
-                    self.aRepManagerEntries.append(oRepManagerEntry)
-            else:
-                Logger.warning('Definition not ready for Repository Manager, skipped: '+oFnFile)
-        self.SaveRepositoryXML('definitions','Orca Genuine Definitions')
+        aFiles = [cFileName().ImportFullPath(uFnFullName=f'{Globals.oPathRoot}/definitions/{uName}/definition.xml') for uName in Globals.aDefinitionList]
+        self._CollectEntries(uWhat='Definition', aFileNames=aFiles, uRepType='definitions', uRepDescription='Orca Genuine Definitions')
 
     def GetLanguages(self) -> None:
         """ Gets all Language reps """
-        del self.aFiles[:]
-        del self.aRepManagerEntries[:]
-        for uLanguage in Globals.aLanguageList:
-            oFn:cFileName=cFileName().ImportFullPath(uFnFullName=f'{Globals.oPathRoot}/languages/{uLanguage}/strings.xml')
-            oRepManagerEntry:cRepManagerEntry=cRepManagerEntry(oFileName=oFn)
-            if oRepManagerEntry.ParseFromXML():
-                if not oRepManagerEntry.oRepEntry.bSkip:
-                    self.aRepManagerEntries.append(oRepManagerEntry)
-            else:
-                Logger.warning('Language not ready for Repository Manager, skipped: '+oFn)
-        self.SaveRepositoryXML('languages','Orca Genuine Language Files')
+        aFiles = [cFileName().ImportFullPath(uFnFullName=f'{Globals.oPathRoot}/languages/{uName}/strings.xml') for uName in Globals.aLanguageList]
+        self._CollectEntries(uWhat='Language', aFileNames=aFiles, uRepType='languages', uRepDescription='Orca Genuine Language Files')
 
     def GetInterfaces(self) -> None:
         """ Gets all interface reps """
-        del self.aFiles[:]
-        del self.aRepManagerEntries[:]
-        for uInterFaceName in Globals.oInterFaces.aObjectNameList:
-            oFn:cFileName=cFileName().ImportFullPath(uFnFullName=f'{Globals.oPathRoot}/interfaces/{uInterFaceName}/interface.py')
-            oRepManagerEntry:cRepManagerEntry=cRepManagerEntry(oFileName=oFn)
-            if oRepManagerEntry.ParseFromSourceFile():
-                if not oRepManagerEntry.oRepEntry.bSkip:
-                    self.aRepManagerEntries.append(oRepManagerEntry)
-            else:
-                Logger.warning('Interface not ready for Repository Manager, skipped: '+oFn)
-        self.SaveRepositoryXML('interfaces','Orca Genuine Interfaces')
+        aFiles = [cFileName().ImportFullPath(uFnFullName=f'{Globals.oPathRoot}/interfaces/{uName}/interface.py') for uName in Globals.oInterFaces.aObjectNameList]
+        self._CollectEntries(uWhat='Interface', aFileNames=aFiles, uRepType='interfaces', uRepDescription='Orca Genuine Interfaces', bFromSource=True)
 
     def GetScripts(self) -> None:
         """ Gets all scripts reps """
-        del self.aFiles[:]
-        del self.aRepManagerEntries[:]
-        for uScriptName in Globals.oScripts.dScriptPathList:
-            oFn:cFileName=cFileName(Globals.oScripts.dScriptPathList[uScriptName])+'script.py'
-            oRepManagerEntry:cRepManagerEntry=cRepManagerEntry(oFileName=oFn)
-            if oRepManagerEntry.ParseFromSourceFile():
-                if not oRepManagerEntry.oRepEntry.bSkip:
-                    self.aRepManagerEntries.append(oRepManagerEntry)
-            else:
-                Logger.warning('Script not ready for Repository Manager, skipped: '+oFn)
-        self.SaveRepositoryXML('scripts','Orca Genuine Scripts')
+        aFiles = [cFileName(uPath) + 'script.py' for uPath in Globals.oScripts.dScriptPathList.values()]
+        self._CollectEntries(uWhat='Script', aFileNames=aFiles, uRepType='scripts', uRepDescription='Orca Genuine Scripts', bFromSource=True)
 
     def GetSkins(self) -> None:
         """ Gets all skins reps """
-        del self.aFiles[:]
-        del self.aRepManagerEntries[:]
-        for uSkinName in Globals.aSkinList:
-            oFn:cFileName=cFileName().ImportFullPath(uFnFullName=f'{Globals.oPathRoot}/skins/{uSkinName}/skin.xml')
-            oRepManagerEntry:cRepManagerEntry=cRepManagerEntry(oFileName=oFn)
-            if oRepManagerEntry.ParseFromXML():
-                if not oRepManagerEntry.oRepEntry.bSkip:
-                    self.aRepManagerEntries.append(oRepManagerEntry)
-            else:
-                Logger.warning('Skin not ready for Repository Manager, skipped: '+oFn)
-        self.SaveRepositoryXML('skins','Orca Genuine Skins')
+        aFiles = [cFileName().ImportFullPath(uFnFullName=f'{Globals.oPathRoot}/skins/{uName}/skin.xml') for uName in Globals.aSkinList]
+        self._CollectEntries(uWhat='Skin', aFileNames=aFiles, uRepType='skins', uRepDescription='Orca Genuine Skins')
 
     def GetWizardTemplates(self) -> None:
         """ Gets all wizard reps """
-        del self.aFiles[:]
-        del self.aRepManagerEntries[:]
-        aDirs:List[str]=(Globals.oPathRoot + 'wizard templates').GetFolderList()
-        for uDirName in aDirs:
-            aDirsSub:List[str]=(Globals.oPathRoot + ('wizard templates/' + uDirName)).GetFolderList()
-            for uDirsSub in aDirsSub:
-                oFn:cFileName=cFileName(Globals.oPathRoot + ('wizard templates/' + uDirName + '/' + uDirsSub)) +  (uDirsSub + '.xml')
-                oRepManagerEntry:cRepManagerEntry=cRepManagerEntry(oFileName=oFn)
-                if oRepManagerEntry.ParseFromXML():
-                    if not oRepManagerEntry.oRepEntry.bSkip:
-                        self.aRepManagerEntries.append(oRepManagerEntry)
-                else:
-                    Logger.warning('Wizard Template not ready for Repository Manager, skipped: '+oFn)
-        self.SaveRepositoryXML('wizard templates','Wizard Templates')
+        aFiles: List[cFileName] = []
+        for uDirName in (Globals.oPathRoot + 'wizard templates').GetFolderList():
+            for uDirSub in (Globals.oPathRoot + f'wizard templates/{uDirName}').GetFolderList():
+                aFiles.append(cFileName(Globals.oPathRoot + f'wizard templates/{uDirName}/{uDirSub}') + f'{uDirSub}.xml')
+        self._CollectEntries(uWhat='Wizard Template', aFileNames=aFiles, uRepType='wizard templates', uRepDescription='Wizard Templates')
 
-    def SaveRepositoryXML(self,uType:str,uDescription:str) -> None:
+
+    def SaveRepositoryXML(self,uType:str,uDescription:str,bSaveXML: bool = True) -> None:
         """ Saves the main repository directory xml """
 
         oVal:Element
@@ -266,33 +247,40 @@ class cRepositoryManager:
 
             oEntry.oRepEntry.WriteToXMLNode(oXMLNode=oXMLEntries)
             for oSource in oEntry.oRepEntry.aSources:
-                bZipParentDir:bool = cPath.CheckIsDir(uCheckName=oSource.uLocal)
-                # Create according Zip
-                if bZipParentDir:
-                    uUpper:str          = os.path.basename(oSource.uSourceFile)
-                    uFinalPath:str      = uType
-                    oDest:cFileName     = cFileName().ImportFullPath(uFnFullName=f'{Globals.oPathTmp}/RepManager/repositories/{uFinalPath}/{uUpper}')
-                    uUpper1:str         = os.path.split(os.path.abspath(oSource.uLocal))[0]
-                    uRoot           = AdjustPathToOs(uPath=ReplaceVars(uUpper1)+'/')
-                    self.aZipFiles.append({'filename':oSource.uLocal,'dstfilename':str(oDest), 'removepath':uRoot, 'skipfiles':ToUnicode(oEntry.oRepEntry.aSkipFileNames)})
-                else:
-                    uDest:str = AdjustPathToOs(uPath=f'{Globals.oPathTmp}/RepManager/repositories/{uType}/{os.path.splitext(os.path.basename(oSource.uLocal))[0]}.zip')
-                    uRoot = AdjustPathToOs(uPath=str(Globals.oPathRoot) + "/" + oSource.uTargetPath)
-                    self.aZipFiles.append({'filename':oSource.uLocal,'dstfilename':uDest, 'removepath':uRoot})
+                if oSource.uLocal:
+                    bZipParentDir:bool = cPath.CheckIsDir(uCheckName=oSource.uLocal)
+                    # Create according Zip
+                    if bZipParentDir:
+                        uUpper:str          = os.path.basename(oSource.uSourceFile)
+                        uFinalPath:str      = uType
+                        oDest:cFileName     = cFileName().ImportFullPath(uFnFullName=f'{Globals.oPathTmp}/RepManager/repositories/{uFinalPath}/{uUpper}')
+                        uUpper1:str         = os.path.split(os.path.abspath(oSource.uLocal))[0]
+                        uRoot               = AdjustPathToOs(uPath=ReplaceVars(uUpper1)+'/')
+                        self.aZipFiles.append({'filename':oSource.uLocal,'dstfilename':str(oDest), 'removepath':uRoot, 'skipfiles':ToUnicode(oEntry.oRepEntry.aSkipFileNames)})
+                    else:
+                        uDest:str = AdjustPathToOs(uPath=f'{Globals.oPathTmp}/RepManager/repositories/{uType}/{os.path.splitext(os.path.basename(oSource.uLocal))[0]}.zip')
+                        uRoot = AdjustPathToOs(uPath=str(Globals.oPathRoot) + "/" + oSource.uTargetPath)
+                        self.aZipFiles.append({'filename':oSource.uLocal,'dstfilename':uDest, 'removepath':uRoot})
 
-        oFSFile     = open(str(oFnXml), 'w')
-        uContent    = XMLPrettify(oElem=oXMLRoot)
-        uContent    = ReplaceVars(uContent)
-        oFSFile.write(EscapeUnicode(uContent))
-        oFSFile.close()
+        if bSaveXML:
+            oFSFile     = open(str(oFnXml), 'w')
+            uContent    = XMLPrettify(oElem=oXMLRoot)
+            uContent    = ReplaceVars(uContent)
+            oFSFile.write(EscapeUnicode(uContent))
+            oFSFile.close()
 
     def CreateRepository(self) -> None:
         self.CreateZipVarArray()
-        SetVar(uVarName="REPMAN_BASELOCALDIR", oVarValue=str(Globals.oPathTmp + "RepManager"))
-        Globals.oTheScreen.AddActionToQueue(aActions=[{'string': 'call Create Repository'}])
+        if self.uTarget=="FTP":
+            SetVar(uVarName="REPMAN_BASELOCALDIR", oVarValue=str(Globals.oPathTmp + "RepManager"))
+            Globals.oTheScreen.AddActionToQueue(aActions=[{'string': 'call Create Repository FTP'}])
+        else:
+            SetVar(uVarName="REPMAN_BASELOCALDIR", oVarValue=str((Globals.oPathTmp + "RepManager")+"Repositories"))
+            Globals.oTheScreen.AddActionToQueue(aActions=[{'string': 'call Create Repository GITHUB'}])
         return
 
     def CreateZipVarArray(self) -> None:
+
         SetVar(uVarName='REPMAN_ZIPCNTFILES',  oVarValue= str(len(self.aZipFiles)))
         Var_DelArray('REPMAN_ZIPSOUREFILENAMES[]')
         Var_DelArray('REPMAN_ZIPDESTFILENAMES[]')
@@ -300,20 +288,18 @@ class cRepositoryManager:
         Var_DelArray('REPMAN_ZIPSKIPFILES[]')
         Var_DelArray('REPMAN_ZIPTYPE[]')
 
-        i:int=0
-        for dZipFile in self.aZipFiles:
-            uIndex:str = str(i) + ']'
-            SetVar(uVarName='REPMAN_ZIPSOURCEFILENAMES[' + uIndex ,oVarValue=dZipFile['filename'])
-            SetVar(uVarName='REPMAN_ZIPDESTFILENAMES[' + uIndex ,oVarValue=dZipFile['dstfilename'])
-            SetVar(uVarName='REPMAN_ZIPREMOVEPATH[' + uIndex ,oVarValue=dZipFile['removepath'])
-            uSkipFiles:str = dZipFile.get('skipfiles',None)
-            if uSkipFiles is not None:
-                SetVar(uVarName='REPMAN_ZIPSKIPFILES[' + uIndex, oVarValue=dZipFile['skipfiles'])
-                SetVar(uVarName='REPMAN_ZIPTYPE[' + uIndex,oVarValue= 'folder')
-            else:
-                SetVar(uVarName='REPMAN_ZIPTYPE[' + uIndex,oVarValue= 'file')
+        i: int
+        for i, dZipFile in enumerate(self.aZipFiles):
+            SetVar(uVarName=f'REPMAN_ZIPSOURCEFILENAMES[{i}]', oVarValue=dZipFile['filename'])
+            SetVar(uVarName=f'REPMAN_ZIPDESTFILENAMES[{i}]', oVarValue=dZipFile['dstfilename'])
+            SetVar(uVarName=f'REPMAN_ZIPREMOVEPATH[{i}]', oVarValue=dZipFile['removepath'])
 
-            i += 1
+            uSkipFiles: str = dZipFile.get('skipfiles')
+            if uSkipFiles is not None:
+                SetVar(uVarName=f'REPMAN_ZIPSKIPFILES[{i}]', oVarValue=uSkipFiles)
+                SetVar(uVarName=f'REPMAN_ZIPTYPE[{i}]', oVarValue='folder')
+            else:
+                SetVar(uVarName=f'REPMAN_ZIPTYPE[{i}]', oVarValue='file')
 
     # noinspection PyMethodMayBeStatic
     def CreateRepVarArray(self,uBaseLocalDir:str) -> None:
@@ -322,8 +308,7 @@ class cRepositoryManager:
         SetVar(uVarName='REPMAN_CNTFILES',      oVarValue= str(len(aLocalFiles)))
         Var_DelArray('REPMAN_LOCALFILENAMES[]')
 
-        i:int=0
-        for uLocalFile in aLocalFiles:
-            uIndex:str = str(i) + ']'
-            SetVar(uVarName='REPMAN_LOCALFILENAMES[' + uIndex ,oVarValue=uLocalFile)
-            i += 1
+        i: int
+        for i, uLocalFile in enumerate(aLocalFiles):
+            SetVar(uVarName=f'REPMAN_LOCALFILENAMES[{i}]', oVarValue=uLocalFile)
+

@@ -1,23 +1,8 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
 from typing import Tuple
 from typing import List
 from typing import Dict
@@ -30,10 +15,10 @@ import  json
 
 from    kivy.logger             import Logger
 from    ORCA.utils.LogError     import LogError
-from    ORCA.utils.TypeConvert  import ToList
-from    ORCA.utils.TypeConvert  import ToUnicode
-from    ORCA.utils.TypeConvert  import ToDic
-from    ORCA.utils.TypeConvert  import XMLToDic
+from    ORCA.utils.typeconvert  import ToList
+from    ORCA.utils.typeconvert  import ToUnicode
+from    ORCA.utils.typeconvert  import ToDic
+from    ORCA.utils.typeconvert  import XMLToDic
 from    ORCA.utils.ParseDict    import ParseDictKeyTree
 from    ORCA.utils.ParseDict    import ParseDictAny
 from    ORCA.utils.ParseDict    import ParseDictAll
@@ -104,7 +89,7 @@ class cResultParser:
     def ParseSingle(self,*,uResponse:str,uGetVar:str,uParseResultOption:str, uTokenizeString:str='', uParseResultFlags='')->Tuple[str,str]:
         """ Parses a single result """
 
-        tRetDefault:Tuple = '',''
+        tRetDefault:Tuple[str,str] = '',''
 
         if uParseResultOption == '':
             uParseResultOption = self.uGlobalParseResultOption
@@ -114,12 +99,13 @@ class cResultParser:
         if uParseResultOption == 'no' or uParseResultOption == '':
             return tRetDefault
 
-        if uParseResultOption != 'store' and uParseResultOption != 'tokenize' and uGetVar=='' and not 'E' in uParseResultFlags and uParseResultOption!="list":
+        if uParseResultOption != 'store' and uParseResultOption != 'storebinary' and uParseResultOption != 'tokenize' and uGetVar=='' and not 'E' in uParseResultFlags and uParseResultOption!="list":
             return tRetDefault
 
         try:
             match uParseResultOption:
                 case 'store':       return self._Parse_Store(uResponse)
+                case 'storebinary': return self._Parse_StoreBinary(uResponse)
                 case 'tokenize':    return self._Parse_Tokenize(uResponse,uGetVar,uTokenizeString)
                 case 'xml':         return self._Parse_XML(uResponse,uGetVar,uParseResultFlags)
                 case 'dict':        return self._Parse_Dict(uResponse,uGetVar,uParseResultFlags)
@@ -133,13 +119,19 @@ class cResultParser:
             return tRetDefault
         return tRetDefault
 
-    def _Parse_Store(self,uResponse:str) ->Tuple:
+    def _Parse_Store(self,uResponse:str) ->Tuple[str,str]:
         """ Just stores the result """
         uResponse = ToUnicode(uResponse)
         self._SetVar(uResponse,'Storing Responses')
         return '',uResponse
 
-    def _Parse_Tokenize(self,uResponse:str,uGetVar:str,uParseResultTokenizeString:str)->Tuple:
+    def _Parse_StoreBinary(self,vResponse:Any) ->Tuple[str,Any]:
+        """ Just stores the result """
+        self._SetVar(vResponse,'Storing Responses')
+        return '',vResponse
+
+
+    def _Parse_Tokenize(self,uResponse:str,uGetVar:str,uParseResultTokenizeString:str)->Tuple[str,str]:
         """ tokenizes the result """
         uCmd:str = ''
         if uResponse == '':
@@ -166,7 +158,7 @@ class cResultParser:
                     self._SetVar(uResponse,'No Tokens found, storing result')
         return uCmd,uResponse
 
-    def _Parse_Json(self,uResponse:str,uGetVar:str,uParseResultFlags:str)->Tuple:
+    def _Parse_Json(self,uResponse:str,uGetVar:str,uParseResultFlags:str)->Tuple[str,str]:
         """ parses the result a json """
         uResponse:str       = ToUnicode(uResponse)
         tJsonResponse:Dict  = {}
@@ -184,11 +176,21 @@ class cResultParser:
                     tJsonResponse = json.loads(uResponse)
         return self._Parse_Dict(uResponse=tJsonResponse,uGetVar=uGetVar,uParseResultFlags=uParseResultFlags)
 
-    def _Parse_Dict(self,uResponse:Any,uGetVar:str,uParseResultFlags:str)->Tuple:
+    def _Parse_Dict(self,uResponse:Any,uGetVar:str,uParseResultFlags:str)->Tuple[str,str]:
         """ parses the result as dict """
         uResult:str = ''
         aResult:List
+        #some hacks, if got the wrng response types
         if not isinstance(uResponse,dict):
+            if isinstance(uResponse,str):
+                if len(uResponse)>0:
+                    if uResponse[0]!="{":
+                        Logger.warning(f"cResultParser _Parse_Dict a string instead of a dict given {uResponse}")
+                        return uGetVar,uResponse
+            if isinstance(uResponse,int):
+                Logger.warning(f"cResultParser _Parse_Dict an int instead of a dict given {uResponse}")
+                return uGetVar, str(uResponse)
+
             uResponse = ToDic(uResponse)
         if isinstance(uResponse,dict):
             if 'U' in uParseResultFlags:
@@ -234,7 +236,7 @@ class cResultParser:
             self.ShowDebug('Warning: can\'t parse none dict as dict:' + ToUnicode(uResponse))
         return '',''
 
-    def _Parse_XML(self,uResponse:str,uGetVar:str,uParseResultFlags:str)->Tuple:
+    def _Parse_XML(self,uResponse:str,uGetVar:str,uParseResultFlags:str)->Tuple[str,str]:
         """ parses the result as xml """
 
         if uResponse == '':
@@ -244,7 +246,7 @@ class cResultParser:
         return self._Parse_Dict(uResponse=dResponse,uGetVar=uGetVar,uParseResultFlags=uParseResultFlags)
 
 
-    def _Parse_List(self,uResponse:Any)->Tuple:
+    def _Parse_List(self,uResponse:Any)->Tuple[str,str]:
         """ parses the result as list """
         aResult:List = ToList(uResponse)
         uResult=ToUnicode(uResponse)
@@ -380,7 +382,7 @@ def RemoveNameSpaceFromVar(uVar:str)-> str:
     return uRet
 
 def RemoveNameSpaceFromXml(doc, ns)-> None:
-    """ Remove namespace in the passed document in place. """
+    """ Remove namespace in the given document in place. """
     nsl = len(ns)
     for elem in doc.getiterator():
         if elem.tag.startswith(ns):

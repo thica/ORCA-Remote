@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--$Revision$ -->
+<strings>
+  <!--Custom Strings -->
+  <string id="IFACE_AMAZON_ALEXA_1">Amazon-Konto</string>
+  <string id="IFACE_AMAZON_ALEXA_2">Bei Amazon anmelden (einmal pro ORCA-Installation) oder abmelden</string>
+  <string id="IFACE_AMAZON_ALEXA_3">Anmelden</string>
+  <string id="IFACE_AMAZON_ALEXA_4">Abmelden</string>
+  <string id="IFACE_AMAZON_ALEXA_5">Anmeldung bei Amazon Alexa</string>
+  <string id="IFACE_AMAZON_ALEXA_6">Der Anmelde-Link wurde in die Zwischenablage kopiert (und als alexa_login_link.txt im Download-Ordner gespeichert).\n\n1. Öffne ein privates Browserfenster (Inkognito) und füge den Link ein.\n2. Melde dich auf der Amazon-Seite an. Zeigt Amazon 'Continue shopping', klicke zuerst darauf.\n3. Nach der Anmeldung zeigt Amazon 'Page not found'. Kopiere die komplette Adresse dieser Seite (sie enthält 'maplanding').\n4. Drücke 'Weiter' und füge die Adresse ein.\n\nWICHTIG: Erst nach der Anmeldung im Browser auf 'Weiter' drücken!\n\nORCA sieht dein Passwort nie.</string>
+  <string id="IFACE_AMAZON_ALEXA_7">Weiter</string>
+  <string id="IFACE_AMAZON_ALEXA_8">Das ist der Anmelde-Link, nicht die Adresse der Endseite.\n\nBitte zuerst im Browser mit dem Anmelde-Link anmelden. Dann die Adresse der Endseite kopieren ('Page not found', die Adresse enthält 'maplanding') und erneut 'Anmelden' drücken: der Anmelde-Link bleibt gleich.</string>
+  <string id="IFACE_AMAZON_ALEXA_9">Adresse der Endseite einfügen</string>
+  <string id="IFACE_AMAZON_ALEXA_10">Anmeldung erfolgreich. ORCA ist bei Amazon als Gerät registriert:</string>
+  <string id="IFACE_AMAZON_ALEXA_11">Anmeldung fehlgeschlagen:</string>
+  <string id="IFACE_AMAZON_ALEXA_12">Abgemeldet. Bitte entferne das ORCA-Gerät zusätzlich in deinem Amazon-Konto (Ihre Geräte).</string>
+  <string id="IFACE_AMAZON_ALEXA_13">Alexa: Eine Anmeldung bei Amazon ist nötig. Bitte in den Einstellungen des Interfaces amazon_alexa anmelden.</string>
+  <string id="IFACE_AMAZON_ALEXA_14">Alexa-Gerät</string>
+  <string id="IFACE_AMAZON_ALEXA_15">Alexa-Gerät, das die Textbefehle erhält.</string>
+  <string id="IFACE_AMAZON_ALEXA_16">Amazon-Domain</string>
+  <string id="IFACE_AMAZON_ALEXA_17">Die Amazon-Seite deines Kontos (de = amazon.de)</string>
+  <string id="IFACE_AMAZON_ALEXA_18">Sprache</string>
+  <string id="IFACE_AMAZON_ALEXA_19">Sprache der Textbefehle, z.B. de-DE oder en-US</string>
+  <string id="IFACE_AMAZON_ALEXA_20">Textbefehl</string>
+  <string id="IFACE_AMAZON_ALEXA_21">Text, der an Alexa gesendet wird, als wäre er gesprochen. Optional mit anderem Alexa-Gerät: 'Gerätename|Text'</string>
+  <string id="IFACE_AMAZON_ALEXA_22">Alexa: Zu viele Befehle in kurzer Zeit. Bitte einen Moment warten und dann erneut versuchen.</string>
+  <string id="IFACE_AMAZON_ALEXA_23">Stumm</string>
+  <!-- defaults for a new configuration: Amazon domain, locale, text commands 1-20 (must match the language of the Alexa account) -->
+  <string id="IFACE_AMAZON_ALEXA_100">de</string>
+  <string id="IFACE_AMAZON_ALEXA_101">de-DE</string>
+  <string id="IFACE_AMAZON_ALEXA_111">Wie spät ist es</string>
+  <string id="IFACE_AMAZON_ALEXA_112">Wie ist das Wetter</string>
+  <string id="IFACE_AMAZON_ALEXA_113">Spiele Radio</string>
+  <string id="IFACE_AMAZON_ALEXA_114">Spiele die Nachrichten</string>
+  <string id="IFACE_AMAZON_ALEXA_115">Pause</string>
+  <string id="IFACE_AMAZON_ALEXA_116">Weiter</string>
+  <string id="IFACE_AMAZON_ALEXA_117">Stopp</string>
+  <string id="IFACE_AMAZON_ALEXA_118">Lauter</string>
+  <string id="IFACE_AMAZON_ALEXA_119">Leiser</string>
+  <string id="IFACE_AMAZON_ALEXA_120">Nächster Titel</string>
+  <string id="IFACE_AMAZON_ALEXA_121">Wie wird das Wetter morgen</string>
+  <string id="IFACE_AMAZON_ALEXA_122">Welches Datum ist heute</string>
+  <string id="IFACE_AMAZON_ALEXA_123">Was steht heute in meinem Kalender</string>
+  <string id="IFACE_AMAZON_ALEXA_124">Was steht auf meiner Einkaufsliste</string>
+  <string id="IFACE_AMAZON_ALEXA_125">Stelle einen Timer auf 10 Minuten</string>
+  <string id="IFACE_AMAZON_ALEXA_126">Wie lange läuft der Timer noch</string>
+  <string id="IFACE_AMAZON_ALEXA_127">Lautstärke 5</string>
+  <string id="IFACE_AMAZON_ALEXA_128">Sag mir einen Witz</string>
+  <string id="IFACE_AMAZON_ALEXA_129">Was ist das für ein Lied</string>
+  <string id="IFACE_AMAZON_ALEXA_130">Gute Nacht</string>
+  <!-- texts for the ORCA standard commands (codeset), sent as text commands -->
+  <string id="IFACE_AMAZON_ALEXA_200">Stopp</string>
+  <string id="IFACE_AMAZON_ALEXA_205">Lauter</string>
+  <string id="IFACE_AMAZON_ALEXA_206">Leiser</string>
+  <string id="IFACE_AMAZON_ALEXA_207">Was ist das für ein Lied</string>
+  <string id="IFACE_AMAZON_ALEXA_212">Spule 30 Sekunden vor</string>
+  <string id="IFACE_AMAZON_ALEXA_213">Spule 30 Sekunden zurück</string>
+  <string id="IFACE_AMAZON_ALEXA_214">Nächstes Kapitel</string>
+  <string id="IFACE_AMAZON_ALEXA_215">Vorheriges Kapitel</string>
+</strings>

@@ -1,84 +1,49 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+from __future__                                 import annotations
+from typing                                     import TYPE_CHECKING
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
-
+from datetime import datetime
 from typing import Dict
 from typing import List
 from typing import Tuple
 from typing import Optional
-from typing import TYPE_CHECKING
+from uuid import uuid4
 
 if TYPE_CHECKING:
-    from kivy.config import Config
-    from ORCA.App                              import ORCA_App
-    from ORCA.action.Actions import cActions
-    from ORCA.definition.DefinitionPathes      import cDefinitionPathes
-    from ORCA.definition.Definitions           import cDefinitions
-    from ORCA.download.DownLoadSettings        import cDownLoad_Settings
-    from ORCA.action.Events import cEvents
-    from ORCA.International                    import cLanguage
-    from ORCA.screen.Screen_Init import cTheScreenWithInit
-    from ORCA.scripts.Scripts                  import cScripts
-    from ORCA.Sound                            import cSound
-    from ORCA.utils.Network                    import cWaitForConnectivity
-    from ORCA.utils.CheckPermissions           import cCheckPermissions
-    from ORCA.utils.Rotation                   import cRotationLayer
-    from ORCA.utils.FTP                        import cFTP
-    from ORCA.utils.FileName                   import cFileName
-    from ORCA.utils.Path                       import cPath
-    from ORCA.interfaces.Interfaces            import cInterFaces
-    from ORCA.utils.Persistence import cPersistence
-    from ORCA.utils.Notifications import cNotifications
-    from ORCA.utils.ModuleLoader               import cModuleLoader
-    from ORCA.download.InstalledReps           import cInstalledReps
-else:
-    from typing import TypeVar
-    Config                  = TypeVar('Config')
-    ORCA_App                = TypeVar('ORCA_App')
-    cActions                = TypeVar('cActions')
-    cCheckPermissions       = TypeVar('cCheckPermissions')
-    cDefinitionPathes       = TypeVar('cDefinitionPathes')
-    cDefinitions            = TypeVar('cDefinitions')
-    cDownLoad_Settings      = TypeVar('cDownLoad_Settings')
-    cEvents                 = TypeVar('cEvents')
-    cFTP                    = TypeVar('cFTP')
-    cFileName               = TypeVar('cFileName')
-    cInstalledReps          = TypeVar('cInstalledReps')
-    cInterFaces             = TypeVar('cInterFaces')
-    cLanguage               = TypeVar('cLanguage')
-    cModuleLoader           = TypeVar('cModuleLoader')
-    cNotifications          = TypeVar('cNotifications')
-    cParameter              = TypeVar('cParameter')
-    cPath                   = TypeVar('cPath')
-    cPersistence            = TypeVar('cPersistence')
-    cRotationLayer          = TypeVar('cRotationLayer')
-    cScripts                = TypeVar('cScripts')
-    cSound                  = TypeVar('cSound')
-    cTheScreenWithInit      = TypeVar('cTheScreenWithInit')
-    cWaitForConnectivity    = TypeVar('cWaitForConnectivity')
-
+    from kivy.config                            import Config
+    from ORCA.App                               import ORCA_App
+    from ORCA.action.Actions                    import cActions
+    from ORCA.definition.DefinitionPathes       import cDefinitionPathes
+    from ORCA.definition.Definitions            import cDefinitions
+    from ORCA.download.DownLoadSettings         import cDownLoad_Settings
+    from ORCA.action.Events                     import cEvents
+    from ORCA.utils.International               import cLanguage
+    from ORCA.screen.Screen_Init                import cTheScreenWithInit
+    from ORCA.scripts.Scripts                   import cScripts
+    from ORCA.utils.Sound                       import cSound
+    from ORCA.utils.Network                     import cWaitForConnectivity
+    from ORCA.utils.CheckPermissions            import cCheckPermissions
+    from ORCA.utils.Rotation                    import cRotationLayer
+    from ORCA.utils.FTP                         import cFTP
+    from ORCA.utils.Github                      import cGithub
+    from ORCA.utils.FileName                    import cFileName
+    from ORCA.utils.Path                        import cPath
+    from ORCA.interfaces.Interfaces             import cInterFaces
+    from ORCA.utils.Persistence                 import cPersistence
+    from ORCA.utils.Notifications               import cNotifications
+    from ORCA.utils.ModuleLoader                import cModuleLoader
+    from ORCA.utils.NetworkDetails              import cNetworkDetails
+    from ORCA.download.InstalledReps            import cInstalledReps
+    from ORCA.utils.Parameter                   import cParameter
 
 class cGlobals:
 
     aDefinitionList:List[str]                           = []
+    aFnLogDetails:List[cFileName]                       = []
     aLanguageList:List[str]                             = []
     aLogoPackFolderNames:List[str]                      = []
     aRepNames:List[Tuple[str,str]]                      = []
@@ -97,6 +62,7 @@ class cGlobals:
     bLongDate:bool                                      = False  # Flag, if we would use long date format
     bLongDay:bool                                       = False  # Flag, if we would use long day format
     bLongMonth:bool                                     = False  # Flag, if we would use long month format
+    bManage_OnPause:bool                                = True   # Flag if we should notify the system in case of an on pause event
     bOnSleep:bool                                       = False  # Flag to be used, if the system is on  (system) sleep, Changes the scheduler behaviour
     bPersistence_OnSleep                                = False  # Flag to be used, if persistence should be created on_sleep
     bPersistence_OnPageStart                            = True   # Flag to be used, if persistence should be created on page start
@@ -127,6 +93,7 @@ class cGlobals:
     oDownLoadSettings:Optional[cDownLoad_Settings]                = None   # Object, for managing the settings dialog for download repositories
     oEvents:Optional[cEvents]                                     = None   # Object for Events / Queues
     oFTP:Optional[cFTP]                                           = None   # FTP Object for the repository manager
+    oGithub:Optional[cGithub]                                     = None
     oFnAction:Optional[cFileName]                                 = None
     oFnActionEarlyAppStart:Optional[cFileName]                    = None
     oFnActionFreshInstall:Optional[cFileName]                     = None
@@ -145,6 +112,7 @@ class cGlobals:
     oFnSoundsXml:Optional[cFileName]                              = None
     oInterFaces:Optional[cInterFaces]                             = None   # Object which holds all Interfaces
     oLanguage:Optional[cLanguage]                                 = None
+    oNetworkDetails:Optional[cNetworkDetails]                     = None
     oModuleLoader:Optional[cModuleLoader]                         = None   # Object to hold dynamic loaded python modules (scripts, interfaces,...)
     oNotifications:Optional[cNotifications]                       = None # Notification Handler
     oOrcaConfigParser:Optional[Config]                            = None
@@ -166,6 +134,7 @@ class cGlobals:
     oPathScripts:Optional[cPath]                                  = None
     oPathSharedDocuments:Optional[cPath]                          = None
     oPathSkin:Optional[cPath]                                     = None
+    oPathSkinRoot:Optional[cPath]                                 = None
     oPathSounds:Optional[cPath]                                   = None
     oPathSoundsRoot:Optional[cPath]                               = None
     oPathStandardElements:Optional[cPath]                         = None
@@ -173,6 +142,7 @@ class cGlobals:
     oPathTVLogos:Optional[cPath]                                  = None
     oPathTmp:Optional[cPath]                                      = None
     oPathUserDownload:Optional[cPath]                             = None
+    oPathUserDocuments: Optional[cPath]                           = None
     oPathWizardTemplates:Optional[cPath]                          = None
     oPersistence:Optional[cPersistence]                           = None
     oRotation:Optional[cRotationLayer]                            = None
@@ -180,6 +150,9 @@ class cGlobals:
     oSound:Optional[cSound]                                       = None   # Object to play standard sound
     oTheScreen:Optional[cTheScreenWithInit]                       = None   # The Screen Object which holds all pages and widgets
     oWaitForConnectivity:Optional[cWaitForConnectivity]           = None   # Object for checking, if we have network access
+    oWaitStartTime:Optional[datetime]                             = None
+    oWaitZeroTime:Optional[datetime]                              = oWaitStartTime
+    oWaitEndTime: Optional[datetime]                              = oWaitStartTime
     oWinOrcaSettings:Optional[Config]                             = None   # Object for the settings page
     uAuthor:str                                         = 'Carsten Thielepape'
     uBranch:str                                         = ''
@@ -210,7 +183,8 @@ class cGlobals:
     uScriptLanguageFileTail:str                         = ''
     uSkinName:str                                       = ''
     uStretchMode:str                                    = 'STRETCH'    # Stretchmode: could be "STRETCH" or "CENTER" or "TOPLEFT" or "RESIZE"
-    uSupport:str                                        = 'http://www.orca-remote.org/'
+    uSupport:str                                        = 'https://github.com/thica/ORCA-Remote/discussions'
+    uUUID4:str                                          = str(uuid4())
     uVersion:str                                        = ''
 
 

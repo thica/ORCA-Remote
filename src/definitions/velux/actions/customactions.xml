@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes  xmlns:xi="http://www.w3.org/2001/XInclude">
+  <action name="Add NavigationBar $dvar(definition_alias_velux)">
+    <action name="Add Topline" string="loadelement" filename="$var($dvar(definition_alias_velux)_NAVIGATIONBAR)" pagename="Page_Device_$dvar(definition_alias_velux)" condition="$var($dvar(definition_alias_velux)_NAVIGATIONBAR)!="/>
+   </action>
+
+  <action name="PageStart Page_Device_$dvar(definition_alias_velux)">
+
+      <action name="Set Trigger on first page start" string="if $var(PAGESTARTCOUNT_$var(CURRENTPAGE))==1" />
+         <action name="" string="addvarlink" varname="$dvar(definition_alias_velux)_home_name"            linktype="widget" widgetname="Value Home Name" />
+         <action name="" string="addvarlink" varname="$dvar(definition_alias_velux)_set_text_position"    linktype="widget" widgetname="Pos Knob Textvalue" />
+      <action string="endif" />
+
+      <action name="Get all homes and rooms"                    string="sendcommand gethome" retvar='$dvar(definition_alias_velux)_home' interface="$var($dvar(definition_alias_velux)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_velux)_CONFIGNAME_MAIN)"  />
+      <action name="Set Room Name"                              string="setvar $dvar(definition_alias_velux)_roomname=$var($dvar(definition_alias_velux)_home_rooms[0]_name)" />
+      <action name="Update the dropdown list of rooms"          string="updatewidget DropDown Rooms" ignoremissing="1" />
+      <action name="Update the dropdown list of devices"        string="call OnWidgetChangeRoom_$dvar(definition_alias_velux)" DROPDOWNVALUE="$var($dvar(definition_alias_velux)_roomname)" condition="$var($dvar(definition_alias_velux)_home_rooms[0]_name)!=$lvar(velux_10100)"/>
+      <action name="Get Device State"                            string="call OnWidgetChangeDevice_$dvar(definition_alias_velux)" DROPDOWNVALUE="$var($dvar(definition_alias_velux)_devicename)" condition="$var($dvar(definition_alias_velux)_home_rooms[0]_name)!=$lvar(velux_10100)"/>
+      <action1 name="Update the Knop / Text"                     string="call Update_Knob_$dvar(definition_alias_velux)" />
+    </action>
+
+  <action name="OnWidgetChangeRoom_$dvar(definition_alias_velux)">
+      <action name="Set Room Name"              string="setvar $dvar(definition_alias_velux)_room_name=$par(DROPDOWNVALUE)"  />
+      <action name="Get all devices for  room"  string="sendcommand getroomdevices" retvar='$dvar(definition_alias_velux)_device_name' commandparameter='{"home":"$var($dvar(definition_alias_velux)_home_name)", "room":"$var($dvar(definition_alias_velux)_room_name)"}' interface="$var($dvar(definition_alias_velux)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_velux)_CONFIGNAME_MAIN)"  />
+      <action name="Set Device Name"            string="setvar $dvar(definition_alias_velux)_devicename=$var($dvar(definition_alias_velux)_device_name[0])" />
+      <action name="Update the dropdown list of devices"    string="updatewidget DropDown Devices" ignoremissing="1" />
+ </action>
+
+  <action name="OnWidgetChangeDevice_$dvar(definition_alias_velux)" >
+     <action name="Set device Name"     string="setvar $dvar(definition_alias_velux)_devicename=$par(DROPDOWNVALUE)"  />
+     <action name="Get Blind Position"  string="sendcommand getdevicestate" retvar='$dvar(definition_alias_velux)_set_position' commandparameter='{"home":"$var($dvar(definition_alias_velux)_home_name)", "room":"$var($dvar(definition_alias_velux)_room_name)", "device":"$var($dvar(definition_alias_velux)_devicename)"}' interface="$var($dvar(definition_alias_velux)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_velux)_CONFIGNAME_MAIN)"  />
+     <action name="Update Values"  string="call Update_Knob_$dvar(definition_alias_velux)"/>
+  </action>
+
+  <action name="Update_Knob_$dvar(definition_alias_velux)" >
+    <action name="Set Var"          string="setvar $dvar(definition_alias_velux)_set_text_position=$var($dvar(definition_alias_velux)_set_position)"/>
+    <action name="Set Var"          string="setvar $dvar(definition_alias_velux)_set_text_position=$lvar(velux_10123)" condition="$var($dvar(definition_alias_velux)_set_position)=0"/>
+    <action name="Set Var"          string="setvar $dvar(definition_alias_velux)_set_text_position=$lvar(velux_10122)" condition="$var($dvar(definition_alias_velux)_set_position)=100"/>
+    <action name="Update Knob"      string="updatewidget Knob Position" ignoremissing="1" />
+  </action>
+    
+  <action name="Set Position By Widget $dvar(definition_alias_velux)" >
+    <action name="Update the Knop / Text"    string="call Update_Knob_$dvar(definition_alias_velux)" />
+    <action name="Set Blind Position"  string="sendcommand setdevicestate" commandparameter='{"home":"$var($dvar(definition_alias_velux)_home_name)", "room":"$var($dvar(definition_alias_velux)_room_name)", "device":"$var($dvar(definition_alias_velux)_devicename)","position":"$var($dvar(definition_alias_velux)_set_position)"}' interface="$var($dvar(definition_alias_velux)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_velux)_CONFIGNAME_MAIN)"  />
+  </action>
+
+<action name="Set Position1 By Widget $dvar(definition_alias_velux)" >
+    <action name="Set Target Position"    string="setvar $dvar(definition_alias_velux)_set_position=$var($dvar(definition_alias_velux)_fav_position1)" />
+    <action name="set position"    string="call Set Position By Widget $dvar(definition_alias_velux)" />
+  </action>
+
+
+<action name="Set Position2 By Widget $dvar(definition_alias_velux)" >
+    <action name="Set Target Position"    string="setvar $dvar(definition_alias_velux)_set_position=$var($dvar(definition_alias_velux)_fav_position2)" />
+    <action name="set position"    string="call Set Position By Widget $dvar(definition_alias_velux)" />
+  </action>
+
+
+  <action name="Send_Pos_Up_$dvar(definition_alias_velux)" >
+    <action name="Increase Position" string="modifyvar" varname="$dvar(definition_alias_velux)_set_position" operator="increase" parameter1="1" parameter2="100"/>
+    <action name="Update the Knop / Text"    string="call Update_Knob_$dvar(definition_alias_velux)" />
+    <action name="set position"    string="call Set Position By Widget $dvar(definition_alias_velux)" />
+  </action>
+
+  <action name="Send_Pos_Down_$dvar(definition_alias_velux)" >
+    <action name="Decrease Temp"    string="modifyvar" varname="$dvar(definition_alias_velux)_set_position" operator="decrease" parameter1="1" parameter2="0"/>
+    <action name="Update the Knop / Text"    string="call Update_Knob_$dvar(definition_alias_velux)" />
+    <action name="set position"    string="call Set Position By Widget $dvar(definition_alias_velux)" />
+  </action>
+
+  <action name="Send_Select_Position_$dvar(definition_alias_velux)" >
+    <action name="Set Var"          string="setvar TMP_TEMPERATURE1=$var($dvar(definition_alias_velux)_set_position)" />
+    <action name="Set Temp"         string="call SetPositionToManual_$dvar(definition_alias_velux)" TEMPERATUREVAR="TMP_TEMPERATURE1"/>
+  </action>
+    
+    
+</includes>
+

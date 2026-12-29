@@ -7,10 +7,10 @@
     <fontsize_button>%h30</fontsize_button>
     <fontsize_text>%h30</fontsize_text>
     <orientations>landscape</orientations>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
     <definitionvars>{ "definition_alias_thica":                                     "Thicas personal definition",
-                      "definition_alias_panasonic_4K":                              "TV Living Room -Panasonic 4K- Wizard",
-                      "definition_alias_mediaplayer_panasonic_4k":                  "TV Living Room -Panasonic 4K- Mediaplayer",
+                      "definition_alias_tvlg_4K":                                   "TV Living Room -TVLG 4K- Wizard",
+                      "definition_alias_mediaplayer_tvlg_4k":                       "TV Living Room -TVLG 4K- Mediaplayer",
                       "definition_alias_enigma2":                                   "SAT Receiver Living Room -Mutant Wizard",
                       "definition_alias_mediaplayer_enigma2":                       "SAT Receiver Living Room -Mutant- Mediaplayer",
                       "definition_alias_onkyoavr":                                  "Onkyo AVR Receiver",
@@ -34,11 +34,14 @@
                       "definition_alias_velux":                                     "VELUX",
                       "definition_activity_template":                               "Activities",
                       "definition_alias_tvfavorites_shared":                        "Shared TV Channels",
+                      "definition_alias_tvfavorites_lg":                            "LG TV Channels",
                       "definition_alias_cmdfavorites_unused":                       "Unused Shared Commands",
                       "definition_alias_appfavorites_unused":                       "Unused Shared Apps",
                       "definition_alias_tvfavorites_unused":                        "Unused TV Channels",
                       "definition_activityalias_tv1":                               "Activity TV Living Room Wizard",
+                      "definition_activityalias_tv1lg":                             "Activity TVLG Living Room Wizard",
                       "definition_activityalias_mediaplayer_tv1":                   "Activity TV Living Room Mediaplayer",
+                      "definition_activityalias_mediaplayer_tv1lg":                 "Activity TVLG Living Room Mediaplayer",
                       "definition_activityalias_kodi1":                             "Activity Movies Living Room Kodi1 Wizard",
                       "definition_activityalias_mediaplayer_kodi1":                 "Activity Movies Living Room Kodi1 Mediaplayer",
                       "definition_activityalias_games1":                            "Activity Games Living Room",
@@ -62,21 +65,7 @@
 
       <!-- We pass the "definition_activity_template" def var to all single device includes, as they reload the topline block , which has a reference to it-->
 
-      <definition
-          importlanguages = "1"
-          importpages     = "1"
-          importsettings  = "1"
-          importactions   = "1"
-          alias           = "$dvar(definition_alias_panasonic_4K)"
-          definitionvars  ='{"definition_alias_mediaplayer_wizard":                    "$dvar(definition_alias_panasonic_4K)",
-                             "definition_alias_mediaplayer_template":                  "$dvar(definition_alias_mediaplayer_panasonic_4k)",
-                             "definition_alias_appfavorites_template":                 "$dvar(definition_alias_appfavorites_unused)",
-                             "definition_alias_cmdfavorites_template":                 "$dvar(definition_alias_cmdfavorites_unused)",
-                             "definition_alias_tvfavorites_template":                  "$dvar(definition_alias_tvfavorites_shared)",
-                             "definition_templatename_mediaplayer_wizard":             "panasonic TV Net",
-                             "definition_templatepath_mediaplayer_wizard":             "$var(WIZARDTEMPLATESPATH)/mediaplayer wizard",
-                             "definition_activity_template":                           "$dvar(definition_activity_template)"}'>mediaplayer_wizard</definition>
-
+      <!-- TV Panasonic Lounge Room -->
       <definition
           importlanguages = "1"
           importpages     = "1"
@@ -89,6 +78,22 @@
                              "definition_alias_cmdfavorites_template":                 "$dvar(definition_alias_cmdfavorites_unused)",
                              "definition_alias_tvfavorites_template":                  "$dvar(definition_alias_tvfavorites_shared)",
                              "definition_templatename_mediaplayer_wizard":             "panasonic TV Net",
+                             "definition_templatepath_mediaplayer_wizard":             "$var(WIZARDTEMPLATESPATH)/mediaplayer wizard",
+                             "definition_activity_template":                           "$dvar(definition_activity_template)"}'>mediaplayer_wizard</definition>
+
+     <!-- TV LG Living Room -->
+     <definition
+          importlanguages = "1"
+          importpages     = "1"
+          importsettings  = "1"
+          importactions   = "1"
+          alias           = "$dvar(definition_alias_tvlg_4K)"
+          definitionvars  ='{"definition_alias_mediaplayer_wizard":                    "$dvar(definition_alias_tvlg_4K)",
+                             "definition_alias_mediaplayer_template":                  "$dvar(definition_alias_mediaplayer_tvlg_4k)",
+                             "definition_alias_appfavorites_template":                 "$dvar(definition_alias_appfavorites_unused)",
+                             "definition_alias_cmdfavorites_template":                 "$dvar(definition_alias_cmdfavorites_unused)",
+                             "definition_alias_tvfavorites_template":                  "$dvar(definition_alias_tvfavorites_lg)",
+                             "definition_templatename_mediaplayer_wizard":             "LG TV webos Net",
                              "definition_templatepath_mediaplayer_wizard":             "$var(WIZARDTEMPLATESPATH)/mediaplayer wizard",
                              "definition_activity_template":                           "$dvar(definition_activity_template)"}'>mediaplayer_wizard</definition>
 
@@ -324,6 +329,11 @@
     <interface_setup>
 
         <interface name="websocket">
+            <!-- We skip the discover for the LG TV, as discover will not work on turned off devices-->
+            <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_tvlg_4k)">
+                  <setting name="Host" parameter="192.168.1.153"/>
+            </configuration>
+
             <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_kodi1)">
                 <setting name="Port" parameter="9095"/>
                 <setting name="Host" parameter="linked:android_adb:DEVICE_$dvar(definition_alias_mediaplayer_shield):Host"/>
@@ -332,7 +342,6 @@
                 <setting name="TimeToClose" parameter="-1"/>
                 <setting name="FNCodeset" parameter="CODESET_websocket_KODI-Leia.xml"/>
                 <setting name="DisableInterFaceOnError" parameter="0"/>
-                <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
             </configuration>
             <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_kodi2)">
                 <setting name="Port" parameter="9090"/>
@@ -342,7 +351,6 @@
                 <setting name="TimeToClose" parameter="-1"/>
                 <setting name="FNCodeset" parameter="CODESET_websocket_KODI-Leia.xml"/>
                 <setting name="DisableInterFaceOnError" parameter="0"/>
-                <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
             </configuration>
             <configuration name ="DEVICE_$dvar(definition_activityalias_mediaplayer_kodi1)">
                 <setting name="Port" parameter="9095"/>
@@ -352,7 +360,6 @@
                 <setting name="TimeToClose" parameter="-1"/>
                 <setting name="FNCodeset" parameter="CODESET_websocket_KODI-Leia.xml"/>
                 <setting name="DisableInterFaceOnError" parameter="0"/>
-                <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
             </configuration>
             <configuration name ="DEVICE_$dvar(definition_activityalias_mediaplayer_kodi2)">
                 <setting name="Port" parameter="9090"/>
@@ -362,22 +369,9 @@
                 <setting name="TimeToClose" parameter="-1"/>
                 <setting name="FNCodeset" parameter="CODESET_websocket_KODI-Leia.xml"/>
                 <setting name="DisableInterFaceOnError" parameter="0"/>
-                <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
-            </configuration>
-        </interface>
-        <interface name="Keene_Kira">
-            <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_panasonic_4k)">
-                <setting name="Host" parameter="192.168.1.31"/>
-            </configuration>
-            <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_onkyoavr)">
-                <setting name="Host" parameter="192.168.1.31"/>
             </configuration>
         </interface>
         <interface name="iTach">
-            <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_panasonic_4k)">
-                <setting name="Host" parameter="192.168.1.206"/>
-                <setting name="FNCodeset" parameter="CODESET_infrared_ccf_PANASONIC TV N2QAYB0000181.xml"/>
-            </configuration>
             <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_onkyoavr)">
                 <setting name="Host" parameter="192.168.1.206"/>
                 <setting name="FNCodeset" parameter="CODESET_infrared_ccf_ONKYO_AVR_Simple.xml"/>
@@ -385,11 +379,6 @@
         </interface>
         <interface name="url">
           <!-- We already paired the bridge -->
-          <!-- We skip the discover for the Panasonic TV, as discover will not work on turned off devices-->
-          <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_panasonic_4k)">
-              <setting1 name="DISCOVER_UPNP_prettyname" parameter="65DX900_Series"/>
-              <setting name="Host" parameter="192.168.1.199"/>
-          </configuration>
           <!-- We skip the discover for the Panasonic, as discover will not work on turned off devices-->
           <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_panasonictvnet)">
               <setting1 name="DISCOVER_UPNP_prettyname" parameter="42AS500_Series"/>
@@ -401,21 +390,26 @@
       </interface>
       <interface name="wake_on_lan">
           <configuration name ="DEVICE_$dvar(definition_alias_unraid)">
-              <setting name="MAC" parameter="B8:AE:ED:A2:C5:EF"/>
+              <setting name="MAC" parameter="F4:6D:04:2B:93:69"/>
               <setting name="Host" parameter="192.168.1.150"/>
           </configuration>
           <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_enigma2)">
-              <setting name="MAC" parameter="44:70:0B:04:7E:34"/>
+              <setting name="MAC" parameter="D0:27:24:04:01:A0"/>
               <setting name="Host" parameter="linked:url:DEVICE_$dvar(definition_alias_mediaplayer_enigma2):Host"/>
           </configuration>
           <configuration name ="DEVICE_$dvar(definition_activityalias_mediaplayer_tv1)">
               <setting name="MAC" parameter="44:70:0B:04:7E:34"/>
               <setting name="Host" parameter="linked:android_adb:DEVICE_$dvar(definition_alias_mediaplayer_shield):Host"/>
           </configuration>
-          <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_panasonic_4k)">
-              <setting name="MAC" parameter="A8:13:74:A6:36:7B"/>
-              <setting name="Host" parameter="linked:url:DEVICE_$dvar(definition_alias_mediaplayer_panasonic_4k):Host"/>
+          <configuration name ="DEVICE_$dvar(definition_activityalias_mediaplayer_tv1lg)">
+              <setting name="MAC" parameter="74:C1:7E:EC:AF:BE"/>
+              <setting name="Host" parameter="linked:android_adb:DEVICE_$dvar(definition_alias_mediaplayer_shield):Host"/>
           </configuration>
+          <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_tvlg_4k)">
+              <setting name="MAC" parameter="74:C1:7E:EC:AF:BE"/>
+              <setting name="Host" parameter="linked:url:DEVICE_$dvar(definition_alias_mediaplayer_tvlg_4k):Host"/>
+          </configuration>
+
       </interface>
       <interface name="telnet2">
           <configuration name ="DEVICE_$dvar(definition_alias_mediaplayer_enigma2)">
@@ -449,10 +443,10 @@
     <xi:include href="$var(DEFINITIONPATH)/definitionsettings/tvchannelsettings.xml"        parse="xml" ></xi:include>
 
     <setting title="Start Page"     desc="which page to start with"   var="thica_startpage" type="scrolloptions" default="Living Room" options='"Living Room","Lounge"'/>
-    <setting title="Enigma Bouquet" desc="Default Bouquet for ENIGMA" var="thica_bouquet"   type="numeric"       default="2"/>
+    <setting title="Enigma Bouquet" desc="Default Bouquet for ENIGMA" var="thica_bouquet"   type="numeric"       default="1"/>
 
     <!-- Assign Interfaces -->
-    <default var="$dvar(definition_alias_mediaplayer_panasonic_4k)_INTERFACE_POWERON"                      default="wake_on_lan" />
+    <default var="$dvar(definition_alias_mediaplayer_tvlg_4k)_INTERFACE_POWERON"                           default="wake_on_lan" />
     <default var="$dvar(definition_alias_mediaplayer_panasonictvnet)_INTERFACE_POWERON"                    default="android_adb" />
     <default var="$dvar(definition_alias_mediaplayer_enigma2)_INTERFACE_POWERON"                           default="url" />
     <default var="$dvar(definition_alias_unraid)_INTERFACE_MAIN"                                           default="telnet2" />
@@ -474,11 +468,19 @@
     <!-- set the parameters for the activity and devices pages if different from defaults-->
     <default var="$dvar(definition_activityalias_mediaplayer_tv1)_SHOWPOWERBUTTONS"                        default="0" />
     <default var="$dvar(definition_activityalias_mediaplayer_tv1)_VOLUMENOTIFICATION"                      default="0" />
-    <default var="$dvar(definition_activityalias_mediaplayer_tv1)_MAXVOLUME"                               default="70" />
+    <default var="$dvar(definition_activityalias_mediaplayer_tv1)_MAXVOLUME"                               default="60" />
     <default var="$dvar(definition_activityalias_mediaplayer_tv1)_WAITFORDEVICE"                           default="0" />
     <default var="$dvar(definition_activityalias_mediaplayer_tv1)_DEVICEPICTURE"                           default="activity tv" />
     <default var="$dvar(definition_activityalias_mediaplayer_tv1)_PRETTYNAME"                              default="$lvar(4000)" />
     <default var="$dvar(definition_activityalias_mediaplayer_tv1)_EXTERNALVOLUMEVAR"                       default="$dvar(definition_alias_mediaplayer_onkyoavr)_mainvolume" />
+
+    <default var="$dvar(definition_activityalias_mediaplayer_tv1lg)_SHOWPOWERBUTTONS"                      default="0" />
+    <default var="$dvar(definition_activityalias_mediaplayer_tv1lg)_VOLUMENOTIFICATION"                    default="0" />
+    <default var="$dvar(definition_activityalias_mediaplayer_tv1lg)_MAXVOLUME"                             default="60" />
+    <default var="$dvar(definition_activityalias_mediaplayer_tv1lg)_WAITFORDEVICE"                         default="0" />
+    <default var="$dvar(definition_activityalias_mediaplayer_tv1lg)_DEVICEPICTURE"                         default="activity tv" />
+    <default var="$dvar(definition_activityalias_mediaplayer_tv1lg)_PRETTYNAME"                            default="$lvar(4000)" />
+    <default var="$dvar(definition_activityalias_mediaplayer_tv1lg)_EXTERNALVOLUMEVAR"                     default="$dvar(definition_alias_mediaplayer_onkyoavr)_mainvolume" />
 
     <default var="$dvar(definition_activityalias_mediaplayer_kodi1)_VOLUMENOTIFICATION"                    default="0" />
     <default var="$dvar(definition_activityalias_mediaplayer_kodi1)_SHOWPOWERBUTTONS"                      default="0" />
@@ -518,7 +520,7 @@
     <default var="$dvar(definition_activityalias_mediaplayer_ftv2)_EXTERNALVOLUMEVAR"                     default="$dvar(definition_alias_mediaplayer_panasonictvnet)_mainvolume" />
 
       <!-- max volume for the Panasonic -->
-    <default var="$dvar(definition_alias_panasonictvnet)_mediaplayer_MAXVOLUME"                            default="40" />
+    <default var="$dvar(definition_alias_panasonictvnet)_mediaplayer_MAXVOLUME"                            default="60" />
 
     <!--  Further button settings on the activity kodi pages -->
 
@@ -532,7 +534,7 @@
     <default var="$dvar(definition_alias_cmdfavorites_kodi1)_cmdparameter[12]"               default="" />
     <default var="$dvar(definition_alias_cmdfavorites_kodi1)_cmdname[13]"                    default='TV Commands' />
     <default var="$dvar(definition_alias_cmdfavorites_kodi1)_cmdaction[13]"                  default='Show Page'  />
-    <default var="$dvar(definition_alias_cmdfavorites_kodi1)_cmdparameter[13]"               default='{"pagename":"Page_Device_$dvar(definition_alias_mediaplayer_panasonic_4k)_Popup"}' />
+    <default var="$dvar(definition_alias_cmdfavorites_kodi1)_cmdparameter[13]"               default='{"pagename":"Page_Device_$dvar(definition_alias_mediaplayer_tvlg_4k)_Popup"}' />
     <default var="$dvar(definition_alias_cmdfavorites_kodi1)_cmdname[14]"                    default='Receiver Commands' />
     <default var="$dvar(definition_alias_cmdfavorites_kodi1)_cmdaction[14]"                  default='Show Page'  />
     <default var="$dvar(definition_alias_cmdfavorites_kodi1)_cmdparameter[14]"               default='{"pagename":"Page_Device_$dvar(definition_alias_mediaplayer_onkyoavr)_Popup"}' />
@@ -551,8 +553,6 @@
 
 
     <default var="$dvar(definition_alias_firetv2)_DEVICEPICTURE"                               default="device firetv stick" />
-
-
 
     <default var="$dvar(definition_alias_philips_hue)_CONTROL_TYPE[1]"  default="Dimmer" />
     <default var="$dvar(definition_alias_philips_hue)_CONTROL_NAME[1]"  default="Decke" />
@@ -581,8 +581,8 @@
       <description language='English'>Personal definition from the developer, good to see, how ORCA is fully utilized</description>
       <description language='German'>Persönliche Definition des Entwicklers, hilfreich um zu sehen, wie ORCA genutzt wird</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/thica</local>
@@ -615,6 +615,11 @@
               <type>wizard templates</type>
               <name>Panasonic TV Models Lan</name>
           </dependency>
+          <dependency>
+              <type>wizard templates</type>
+              <name>LG TV Models WebOS Lan</name>
+          </dependency>
+
           <dependency>
               <type>wizard templates</type>
               <name>Enigma2 Control</name>
@@ -662,6 +667,7 @@
       </dependencies>
       <skipfiles>
         <file>$var(APPLICATIONPATH)/definitions/thica/interfacesettings*</file>
+        <file>$var(APPLICATIONPATH)/definitions/thica/scriptsettings*</file>
         <file>$var(APPLICATIONPATH)/definitions/thica/atlas*</file>
       </skipfiles>
 

@@ -20,7 +20,7 @@ A typical definition file has two sections: the
     <defaultfont></defaultfont>
     <fontsize_button>%h30</fontsize_button>
     <fontsize_text>%h30</fontsize_text>
-    <support>http://www.orca-remote.org/forum/</support>
+    <support>https://github.com/thica/ORCA-Remote/discussions</support>
     <definitionvars>{"definition_devicename_panasonictvir":"PANASONICTVIR","definition_devicename_tvtemplate":"SHARED"}</definitionvars>
   </def_parameter>
   <pages xmlns:xi="http://www.w3.org/2001/XInclude">
@@ -40,7 +40,6 @@ A typical definition file has two sections: the
         <setting name="FNCodeset" parameter="CODESET_Keene_Kira_PANASONIC TV N2QAYB000181.xml"/>
         <setting name="TimeToClose" parameter="10"/>
         <setting name="DisableInterFaceOnError" parameter="0"/>
-        <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
       </configuration>
     </interface>
     <interface name="iTach">
@@ -52,7 +51,6 @@ A typical definition file has two sections: the
         <setting name="Module" parameter="1"/>
         <setting name="TimeToClose" parameter="10"/>
         <setting name="DisableInterFaceOnError" parameter="0"/>
-        <setting name="DisconnectInterFaceOnSleep" parameter="1"/>
       </configuration>
     </interface>
   </interface_setup>
@@ -232,15 +230,15 @@ You can import other or parts of other definitions into your own definition. Thi
 
 You can define additional settings, which are required to customize your definition. The settings are bound to a variable will be set before definition start.
 
-The following example defines two settings for the XBMC definition.
+The following example defines two settings for the Kodi definition.
 
-The first setting is a boolean setting, which sets the showxbmcpowerbuttons variable to 0 or 1
-The second setting is a options setting, which sets the xbmcpowerdownaction variable to one of the given string values.
+The first setting is a boolean setting, which sets the showkodipowerbuttons variable to 0 or 1
+The second setting is a options setting, which sets the kodipowerdownaction variable to one of the given string values.
 
 <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
   <settings>
-    <setting title="$lvar(10500)" desc="$lvar(10501)" var="showxbmcpowerbuttons" type="bool" default="1" />
-    <setting title="$lvar(10502)" desc="$lvar(10503)" var="xbmcpowerdownaction" type="scrolloptions" default="Exit" options='"Exit","Suspend","Hibernate","Reboot","Poweroff"'/>
+    <setting title="$lvar(10500)" desc="$lvar(10501)" var="showkodipowerbuttons" type="bool" default="1" />
+    <setting title="$lvar(10502)" desc="$lvar(10503)" var="kodipowerdownaction" type="scrolloptions" default="Exit" options='"Exit","Suspend","Hibernate","Reboot","Poweroff"'/>
   </settings>
 </syntaxhighlight></div>
 

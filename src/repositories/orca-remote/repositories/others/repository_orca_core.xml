@@ -6,8 +6,8 @@
       <description language='English'>ORCA Core Files necessary for proper operation (fonts, pics, actions,..)</description>
       <description language='German'>Unentbehrliche ORCA Dateien (Schriften, Bilder, Aktionen)</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
           <local>$var(RESOURCEPATH)/irdbtranslation</local>
@@ -60,7 +60,18 @@
           <type>scripts</type>
           <name>Keyhandler Symbols</name>
         </dependency>
-
+        <dependency>
+          <type>scripts</type>
+          <name>System Debug Logger</name>
+        </dependency>
+        <dependency>
+          <type>scripts</type>
+          <name>System Time</name>
+        </dependency>
+        <dependency>
+          <type>scripts</type>
+          <name>Resume Checker</name>
+        </dependency>
       </dependencies>
     </entry>
   </repositorymanager>

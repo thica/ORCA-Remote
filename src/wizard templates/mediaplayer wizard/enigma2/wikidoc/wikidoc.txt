@@ -1,6 +1,6 @@
 '''
 WikiDoc:Doc
-WikiDoc:Context:Reference_Templates
+WikiDoc:Context:MediaplayerTemplatesForUser
 WikiDoc:Page:Userdescription Mediaplayer Template Enigma2
 WikiDoc:TOCTitle:Enigma 2
 

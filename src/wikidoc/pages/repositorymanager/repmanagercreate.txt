@@ -6,5 +6,33 @@ WikiDoc:TOCTitle:2=Create a Repository
 To create your own repository to share files with the community, you need to have webspace, where ORCA download files by an URL link. The simplest way would be to use the space within a web presentation (homepage).
 Or course you need to be able to upload your files to this space. It is good practice to use a separate folder within your webspace to store your repository files
 TBC…
+
+= Files from other GitHub repositories =
+A repository entry can have several sources. A source can point to a file of a release in another GitHub repository, e.g. for a Python module, which is maintained in its own repository:
+<pre>
+<sources>
+  <source>
+    <sourcefile>owner/repository:Repository_v1.0.0/module.zip</sourcefile>
+    <targetpath>interfaces/my_interface</targetpath>
+  </source>
+  <source>
+    <local>$var(APPLICATIONPATH)/interfaces/my_interface</local>
+    <sourcefile>$var(REPOSITORYWWWPATH)/interfaces/my_interface.zip</sourcefile>
+    <targetpath>interfaces</targetpath>
+  </source>
+</sources>
+<skipfiles>
+  <file>*/module/*.py</file>
+</skipfiles>
+</pre>
+
+* The format of the source file is owner/repository:release tag/file name. The file must be a zip file, which is attached to the release. The source code archives created by GitHub can not be used.
+* The release tag must start with "Repository_". If the prefix is missing, ORCA adds it.
+* A source without "local" is not packed by the repository manager, only the link is written to the repository.
+* The external source must be the first one. An entry is registered as installed after the first loaded source, so a failed download of the module would not be noticed otherwise.
+* Exclude the module by "skipfiles", if it exists in your local folder. Otherwise it is part of your own zip file as well.
+* To deliver a new version of the module, change the release tag and increase the version of the entry. Otherwise existing installations do not load it.
+* If the file can not be downloaded, the installation of the entry fails.
+
 WikiDoc:End
 '''

@@ -3,8 +3,8 @@
 
 """
     ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+    Copyright (C) 2013-2027  Carsten Thielepape
+    Please contact me by : https://www.orca-remote.org
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,24 +17,18 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
+from __future__                             import annotations
+from typing                                 import TYPE_CHECKING
 from typing                                 import Dict
 from typing                                 import List
-
 from ORCA.scripts.Scripts                   import cScriptSettingPlugin
 from ORCA.scripttemplates.Template_Tools    import cToolsTemplate
-from ORCA.action.Action import cAction
-
-from ORCA.Globals import Globals
-
-from typing import TYPE_CHECKING
+from ORCA.action.Action                     import cAction
+from ORCA.Globals                           import Globals
 if TYPE_CHECKING:
     from ORCA.definition.Definition import cDefinition
-else:
-    from typing import TypeVar
-    cDefinition = TypeVar('cDefinition')
-
 
 
 '''
@@ -45,8 +39,8 @@ else:
       <description language='English'>Tool to record gestures</description>
       <description language='German'>Tool um Gesten aufzuzeichnen</description>
       <author>Carsten Thielepape</author>
-      <version>6.0.0</version>
-      <minorcaversion>6.0.0</minorcaversion>
+      <version>7.0.0</version>
+      <minorcaversion>7.0.0</minorcaversion>
       <skip>0</skip>
       <sources>
         <source>

@@ -1,22 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 from typing                             import Optional
 from typing                             import Union
@@ -29,13 +14,14 @@ from ORCA.action.Action import cAction
 from ORCA.screen.ScreenPage import cScreenPage
 from ORCA.actions.Base                  import cEventActionBase
 from ORCA.actions.ReturnCode            import eReturnCode
+from ORCA.action.Queue                  import RequestFrame
 from ORCA.definition.Definition         import cDefinition
 from ORCA.ui.ShowErrorPopUp             import ShowErrorPopUp
 from ORCA.utils.FileName                import cFileName
 from ORCA.utils.LogError                import LogError
-from ORCA.utils.TypeConvert             import ToBool
-from ORCA.utils.TypeConvert             import ToFloat
-from ORCA.utils.TypeConvert             import ToUnicode
+from ORCA.utils.typeconvert             import ToBool
+from ORCA.utils.typeconvert             import ToFloat
+from ORCA.utils.typeconvert             import ToUnicode
 from ORCA.vars.Access                   import SetVar
 from ORCA.vars.Replace                  import ReplaceVars
 from ORCA.widgets.base.Base             import cWidgetBase
@@ -111,7 +97,7 @@ class cEventActionsWidgetControl(cEventActionBase):
         if oFileRedirect is not None:
             uFnElement = str(oFileRedirect)
 
-        uPage:str                   = ReplaceVars(oAction.dActionPars.get('pagename',''))
+        uPage:str                   = ReplaceVars(oAction.dActionPars.get('pagename',Globals.oTheScreen.uCurrentPageName))
         uAnchor:str                 = ReplaceVars(oAction.dActionPars.get('anchor',''))
         uWidgetName:str             = ReplaceVars(oAction.dActionPars.get('widgetname',''))
         uDefinitionVarContext:str   = oAction.dActionPars.get('definitionvarcontext',None)
@@ -189,27 +175,13 @@ class cEventActionsWidgetControl(cEventActionBase):
         WikiDoc:End
         """
 
-        self.oEventDispatcher.bDoNext = False
+        RequestFrame(oAction)
         uWidgetName:str               = ReplaceVars(oAction.dActionPars.get('widgetname',''))
         uOption:str                   = ReplaceVars(oAction.dActionPars.get('option',''))
         bIgnoreMissing:bool           = ToBool(ReplaceVars(oAction.dActionPars.get('ignoremissing','0')))
         uWidgetID:str
         oWidget:cWidgetBase
         aWidgets:List[cWidgetBase]
-
-        if uWidgetName=='{pageclocks}':
-            SetVar('LOCALTIME', Globals.oLanguage.GetLocalizedTime(Globals.bClockWithSeconds))
-            if Globals.oTheScreen.oCurrentPage is not None:
-                for uWidgetID in Globals.oTheScreen.oCurrentPage.aClockWidgetsID:
-                    Globals.oTheScreen.oCurrentPage.dWidgetsID[uWidgetID].UpdateWidget()
-            return eReturnCode.Nothing
-
-        if uWidgetName=='{pagedates}':
-            SetVar('LOCALDATE', Globals.oLanguage.GetLocalizedDate(Globals.bLongDate, Globals.bLongMonth, Globals.bLongDay))
-            if Globals.oTheScreen.oCurrentPage is not None:
-                for uWidgetID in Globals.oTheScreen.oCurrentPage.aDateWidgetsID:
-                    Globals.oTheScreen.oCurrentPage.dWidgetsID[uWidgetID].UpdateWidget()
-            return eReturnCode.Nothing
 
         self.oEventDispatcher.LogAction(uTxt='UpdateWidget',oAction=oAction)
         if oAction.oParentWidget is None:
@@ -355,7 +327,6 @@ class cEventActionsWidgetControl(cEventActionBase):
         bRet:bool
         aWidgets:List[cWidgetBase]
 
-        self.oEventDispatcher.bDoNext = False
         try:
             uPageName = ''
             if oAction.oParentWidget is not None:
@@ -387,7 +358,6 @@ class cEventActionsWidgetControl(cEventActionBase):
                     case 'min':             cast(Union[cWidgetKnob, cWidgetSlider],oWidget).SetMin(ToFloat(uAttributeValue))
                     case 'max':             cast(Union[cWidgetKnob, cWidgetSlider],oWidget).SetMax(ToFloat(uAttributeValue))
                     case 'action':
-                        self.oEventDispatcher.bDoNext = True
                         oWidget.uActionString=uAttributeValue
                         match uTouchType:
                             case '':            oWidget.uActionName=uAttributeValue

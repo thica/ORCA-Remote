@@ -1,26 +1,10 @@
 # -*- coding: utf-8 -*-
 
-"""
-    ORCA Open Remote Control Application
-    Copyright (C) 2013-2024  Carsten Thielepape
-    Please contact me by : http://www.orca-remote.org/
+# SPDX-FileCopyrightText: 2013-present Carsten Thielepape <https://www.orca-remote.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-
-from __future__                        import annotations #todo: remove in Python 4.0
-
+from __future__                        import annotations
+from typing                            import TYPE_CHECKING
 
 '''
 WikiDoc:Doc
@@ -35,10 +19,9 @@ Widgets are defined by a xml line as part of your page definition. You can contr
 The following widgets are available
 
 WikiDoc:TOC:Widgets:List
- 
+
 WikiDoc:End
 '''
-
 
 from typing                            import Tuple
 from typing                            import Union
@@ -59,7 +42,7 @@ from kivy.uix.widget                   import Widget
 
 from ORCA.utils.CheckCondition         import CheckCondition
 from ORCA.utils.LogError               import LogError
-from ORCA.utils.TypeConvert            import ToInt
+from ORCA.utils.typeconvert            import ToInt
 from ORCA.utils.XML                    import GetXMLBoolAttribute
 from ORCA.utils.XML                    import GetXMLTextAttribute
 from ORCA.utils.XML                    import SplitMax
@@ -71,19 +54,12 @@ from ORCA.widgets.helper.HexColor      import GetColorFromHex
 from ORCA.widgets.helper.HexColor      import aColorUndefined
 from ORCA.widgets.base.BaseBase        import cWidgetBaseBase
 
-from ORCA.Globals import Globals
+from ORCA.Globals                       import Globals
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ORCA.definition.Definition import cDefinition
     from ORCA.screen.ScreenPage import cScreenPage
     from ORCA.widgets.Anchor        import cWidgetAnchor
-else:
-    from typing import TypeVar
-    cScreenPage   = TypeVar('cScreenPage')
-    cDefinition   = TypeVar('cDefinition')
-    cWidgetAnchor = TypeVar('cWidgetAnchor')
-
 
 __all__ = ['cWidgetBase']
 
@@ -548,7 +524,7 @@ class cWidgetBase(cWidgetBaseBase):
             self.bIsCreated = True
             return True
         except Exception as e:
-            LogError(uMsg='Can\'t create widget:'+self.uName,oException=e)
+            LogError(uMsg='Can\'t create widget (2):'+self.uName,oException=e)
             return False
 
     def FlipBorder(self) -> None:
