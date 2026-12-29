@@ -88,7 +88,7 @@ exe = EXE(pyz,
           strip=False,
           upx=False,
           contents_directory="",
-          console=True )
+          console=False )
 
 coll = COLLECT(exe,
                FilterToc(Tree(uBUILDSOURCES)),
