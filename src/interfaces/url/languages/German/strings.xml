@@ -2,4 +2,6 @@
 <!--$Revision$ -->
 <strings>
   <!--Custom Strings -->
+  <string id="IFACE_URL_1">Gerät koppeln</string>
+  <string id="IFACE_URL_2">Bitte drücke die Kopplungstaste am Gerät</string>
 </strings>

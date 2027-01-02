@@ -10,7 +10,7 @@
       <action name="Initialize Var"                     string="setvar hue_light_bri=0" />
       <action name="Initialize Var"                     string="setvar $dvar(definition_alias_philips_hue)_status_index[0]=-1" />
       <action name="Discover with screen Output"        string="discover" interface="$var($dvar(definition_alias_philips_hue)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_philips_hue)_CONFIGNAME_MAIN)" gui="1"/>
-      <action name="Check if pairing is requiered"      string="call $dvar(definition_alias_philips_hue) Fkt Philips Hue Pair User" />"
+      <action name="Pair the bridge, if required"       string="sendcommand pair" interface="$var($dvar(definition_alias_philips_hue)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_philips_hue)_CONFIGNAME_MAIN)" />
       <action name="Get Current Config"                 string="call $dvar(definition_alias_philips_hue) Fkt Get Current Config" />"
       <action name="Get all configs"                    string="sendcommand get_config_alllights" retvar="$dvar(definition_alias_philips_hue)_status" interface="$var($dvar(definition_alias_philips_hue)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_philips_hue)_CONFIGNAME_MAIN)"  />
       <action name="Update the dropdown list of lights" string="updatewidget DropDown Lights HUE" ignoremissing="1"/>
@@ -63,43 +63,6 @@
         <action name="" string="updatewidget Text LightNum HUE"   ignoremissing="1"/>
     <action name="endif" string="endif" />"
   </action>
-
-  <action name="$dvar(definition_alias_philips_hue) Fkt Philips Hue Pair User">
-      <action name="" string="setvar DEVICEISONLINE=FALSE" />
-      <action name="Load Interface Config" string="sendcommand init" interface="$var($dvar(definition_alias_philips_hue)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_philips_hue)_CONFIGNAME_MAIN)" />
-      <action1 name="Set Password Var Name" string="setvar HUEPWVARNAME=$var($dvar(definition_alias_philips_hue)_INTERFACE_MAIN)/$var($dvar(definition_alias_philips_hue)_CONFIGNAME_MAIN)CONFIG_PASSWORD" />
-      <action1 name="Set Password Var Name #2" string="modifyvar" varname="HUEPWVARNAME" operator="fromvar"  />
-      <action name="Get the last  stored password" string="getinterfacesetting" interfacename="$var($dvar(definition_alias_philips_hue)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_philips_hue)_CONFIGNAME_MAIN)" varname="Password" retvar="HUEPWVARNAME"/>
-
-      <action name="if" string="if '$var(HUEPWVARNAME)'==''"/>
-        <action name="Wait until paired" string="call $dvar(definition_alias_philips_hue) Fkt WaitForPhilipsHue Paired" condition="$var(DEVICEISONLINE)==FALSE" />"
-      <action name="endif"  string="endif"/>
-  </action>
-
-  <action name="$dvar(definition_alias_philips_hue) Fkt WaitForPhilipsHue Paired">
-      <action name="Check if already paired" string="call $dvar(definition_alias_philips_hue) Check if PhilipsHue Paired"  />"
-      <action name="if" string="if $var(DEVICEISONLINE)==FALSE" />"
-        <action name="Set Command to Poweron Device"  string="setvar DEVICEPOWERONCMD=" />
-        <action name="Set Command to Check If on"     string="setvar DEVICECHECKIFONCMD=$dvar(definition_alias_philips_hue) Check if PhilipsHue Paired" />
-        <action name="Set Pause between poll"         string="setvar DEVICEWAITTIME=1000" />
-        <action name="Set String for Wait Popup"      string="setvar WAITFORMESSAGE=Press Pair Button on HUE Bridge" />
-        <action name="Set Return Page"                string="setvar PAGEWAITRETURN=$var(DEFINITIONSTARTPAGE)" />
-        <action name="Wait until Online"              string="call app_WaitForDeviceReady" condition="$var(DEVICEISONLINE)==FALSE" />"
-      <action name="endif" string="endif" />"
-  </action>
-
-    <action name="$dvar(definition_alias_philips_hue) Check if PhilipsHue Paired">
-        <action name="Setting Online condition to False" string="setvar DEVICEISONLINE=FALSE" />
-        <action name="Resetting Pair Response"           string="setvar pairresponse=" />
-        <action name="Request User" string="sendcommand add_user" interface="$var($dvar(definition_alias_philips_hue)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_philips_hue)_CONFIGNAME_MAIN)" />
-        <action name="Validate respones" string="modifyvar" varname="$var(pairresponse)" operator="find" parameter1="link button not pressed" parameter2="phresult"/>"
-        <action name="Check Paring succeeded1" string="if '$var(phresult)'=='-1'" />"
-          <action name="Check Paring succeeded2"  string="if '$var(pairresponse)'!=''" />"
-            <action name="setsuccessvar" string="setvar DEVICEISONLINE=TRUE" />
-            <action name="save var" string="saveinterfacesetting" interfacename="$var($dvar(definition_alias_philips_hue)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_philips_hue)_CONFIGNAME_MAIN)" varname="password" varvalue="$var(pairresponse)"/>
-          <action name="endif" string="endif" />
-        <action name="endif" string="endif" />
-    </action>
 
     <action name="RGBToXY">
       <action name='Convert by script' string="runscript"  scriptname="helper_hue" commandparameter='{"cmd_type":"RGB2XY","r":"$var(hue_r)","g":"$var(hue_g)","b":"$var(hue_b)","a":"$var(hue_a)","index":"$var(HUELIGHTNUM)","type":"$var(HUELIGHTCATEGORY)"}' retvar="$dvar(definition_alias_philips_hue)_status"/>

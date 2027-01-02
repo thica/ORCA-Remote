@@ -116,9 +116,6 @@ The following actions are defined:
 * $dvar(definition_alias_philips_hue) Fkt Philips Hue Power Off : Swithes on a device
 * $dvar(definition_alias_philips_hue) Fkt Get Current Config : Gets the Bridge Config
 * $dvar(definition_alias_philips_hue) FKT_OnHueLightnumVChanged : Will be called, when a new devices has been selected, to update the values
-* $dvar(definition_alias_philips_hue) Fkt Philips Hue Pair User : Pairs the bridge
-* $dvar(definition_alias_philips_hue) Fkt WaitForPhilipsHue Paired : Wait for the bridge to get paired
-* $dvar(definition_alias_philips_hue) Check if PhilipsHue Paired : Check if the bridge is paired
 * RGBToXY : Converts a RGB to a Hue XY value
 * $dvar(definition_alias_philips_hue) Send Switch On Lamp : Sub funtion to switch on a device
 * $dvar(definition_alias_philips_hue) Send Switch Off Lamp : Sub funtion to switch off a device

@@ -2,4 +2,6 @@
 <!--$Revision$ -->
 <strings>
   <!--Custom Strings -->
+  <string id="IFACE_URL_1">Pair device</string>
+  <string id="IFACE_URL_2">Please press the pairing button on the device</string>
 </strings>

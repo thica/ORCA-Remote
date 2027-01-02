@@ -32,7 +32,32 @@
 
   <action string="noaction" name="init"  />
   <action_old string="codeset" name='add_user'             type="string" waitforresponse='1' requesttype='POST' cmd='/api' headers='{"Content-Type": "application/json", "Accept": "application/json"}'  params='{"devicetype":"$cvar(CONFIG_USER)#ORCAREMOTE", "username":"$cvar(CONFIG_USER)"}' parseoption='json'  ldestvar='pairresponse' gdestvar='pairresponse' getvar='dummy,success,username' />
-  <action string="codeset" name='add_user'             type="string" waitforresponse='1' requesttype='POST' cmd='/api' headers='{"Content-Type": "application/json", "Accept": "application/json"}'  params='{"devicetype":"$cvar(CONFIG_USER)#ORCAREMOTE"}' parseoption='json'  ldestvar='pairresponse' gdestvar='pairresponse' getvar='dummy,success,username' />
+  <action string="codeset" name='add_user'             type="string" waitforresponse='1' requesttype='POST' cmd='/api' headers='{"Content-Type": "application/json", "Accept": "application/json"}'  params='{"devicetype":"$cvar(CONFIG_USER)#ORCAREMOTE"}' parseoption='json'  ldestvar='"hue_pair_key","hue_pair_error"' getvar='"success,username","error,type"' parseflags='L' />
+
+  <!-- Pairs the bridge, if there is no key (password) by now: shows a dialog, until the user pressed the link button on the bridge, or cancelled it
+       If the user cancelled it, the user will not be asked again until the next start of ORCA
+       Needs to be called by the definition (not by logon), as it waits for the user -->
+  <action name="pair">
+    <action name="if not paired and not cancelled"  string="if '$cvar(CONFIG_PASSWORD)$cvar(hue_pair_cancelled)'==''" />
+      <action name="Request a key"                  string="call pair_request" />
+      <!-- 101 = link button not pressed. Any other result: paired, or the bridge can't be reached -->
+      <action name="if button not pressed"          string="if '$cvar(hue_pair_error)'=='101'" />
+        <action name="Ask the user"                 string="call app_WaitForUserConfirmation" title="$lvar(IFACE_URL_1)" message="$lvar(IFACE_URL_2)" statusvar="HUE_PAIR_STATUS" checkaction="pair_request :$var(codeset_interfacename)/$var(codeset_configname)" cancelaction="" interval="1000" />
+        <action name="Remember cancel"              string="setcvar hue_pair_cancelled=1" condition="$var(HUE_PAIR_STATUS)==CANCELLED" />
+      <action name="endif"                          string="endif" />
+    <action name="endif"                            string="endif" />
+  </action>
+
+  <!-- Requests a key and saves it. Called by the dialog as well -->
+  <action name="pair_request">
+    <action name="Reset key"                        string="setcvar hue_pair_key=" />
+    <action name="Reset error"                      string="setcvar hue_pair_error=" />
+    <action name="Request a key"                    string="call add_user" />
+    <action name="if we got a key"                  string="if '$cvar(hue_pair_key)'!=''" />
+      <action name="Save the key"                   string="saveinterfacesetting" interfacename="$cvar(codeset_interfacename)" configname="$cvar(codeset_configname)" varname="Password" varvalue="$cvar(hue_pair_key)" />
+      <action name="Close the dialog"               string="setvar HUE_PAIR_STATUS=CONFIRMED" />
+    <action name="endif"                            string="endif" />
+  </action>
 
   <action string="codeset" name='power_off'            type="string" waitforresponse='0' requesttype='PUT' cmd='/api/$cvar(CONFIG_PASSWORD)/lights/$cvar(LIGHTNUM)/state'   headers='{"Content-Type": "application/json", "Accept": "application/json"}'  params='{"on":false}' />
   <action string="codeset" name='power_on'             type="string" waitforresponse='0' requesttype='PUT' cmd='/api/$cvar(CONFIG_PASSWORD)/lights/$cvar(LIGHTNUM)/state'   headers='{"Content-Type": "application/json", "Accept": "application/json"}'  params='{"on":true}'  />
