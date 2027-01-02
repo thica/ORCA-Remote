@@ -78,7 +78,15 @@ class cSliderEx(Slider):
     def update_graphics_size(self, instance, value) -> None:
         self.oBorderImage.size = value
 
+    def IsEnabled(self) -> bool:
+        """ Returns False, if the widget is disabled (hidden) """
+        if hasattr(self,'oOrcaWidget'):
+            return self.oOrcaWidget.bIsEnabled
+        return True
+
     def on_touch_down(self, touch) -> bool:
+        if not self.IsEnabled():
+            return False
         if self.collide_point(*touch.pos) and not Globals.oTheScreen.GuiIsBlocked():
             self.uMoveType='down'
             Slider.on_touch_down(self,touch)

@@ -10,6 +10,7 @@ from typing                         import Tuple
 from typing                         import Union
 from typing                         import Dict
 from copy                           import copy
+import uuid
 from xml.etree.ElementTree          import Element
 from kivy.uix.widget                import Widget
 from kivy.uix.scrollview            import ScrollView
@@ -189,6 +190,8 @@ class cWidgetScrollList(cWidgetPicture):
                 if hasattr(oTmpChild,'aCaptionItems'):
                     oTmpChild.CopyCaptionItems()
                 oTmpChild.uName         = f'{oTmpChild.uName}[{u:d}]'
+                # each row needs its own id, otherwise the page just knows the last row
+                oTmpChild.uID           = str(uuid.uuid4())
                 oTmpChild.iHeightInit   = self.iRowHeight * (oChild.iHeightInit/oChild.iAnchorHeight)
                 oTmpChild.iPosXInit     = oTmpChild.iPosXInit - self.iPosXInit
                 oTmpChild.iGapY         = (self.iPosY *-1) + (self.iRowHeightScreen * (u + 0))

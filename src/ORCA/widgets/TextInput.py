@@ -72,11 +72,23 @@ class cWidgetTextInput(cWidgetTextField):
         """ creates the Widget """
         # the keyboard is shown on the release only, regardless how long the widget has been pressed
         self.AddArg('forceup', '1')
+        uOrgCaption:str = self.aCaptionItems[0].uOrgCaption
         if super().Create(oParent):
+            # the text of the var is not the caption
+            self.aCaptionItems[0].uOrgCaption = uOrgCaption
             self.oObject.unbind(on_q_release    = self.On_Button_Up)
             self.oObject.bind(on_q_release    = self.On_Button_Up1)
             return True
         return False
+
+    def UpdateWidget(self) -> bool:
+        """ Shows the current value of the var, or the caption, if the var is empty """
+        bRet:bool = super().UpdateWidget()
+        uText:str = GetVar(uVarName = self.uDestVar)
+        if uText and self.oObject:
+            self.oObject.text = uText
+        return bRet
+
     def On_Button_Up1(self,instance:Label) -> None:
         """ Shows the keyboard, when the textfield has been clicked """
         if instance.uTapType != 'up':

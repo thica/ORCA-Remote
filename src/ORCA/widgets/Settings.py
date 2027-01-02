@@ -286,7 +286,8 @@ class cWidgetSettings(cWidgetFileViewer):
 
     # noinspection PyUnusedLocal
     def Scheduled_AssignExistingObject(self,*largs) -> None:
-        self.oParent.add_widget(self.oReAssignObject)
+        self.oObject = self.oReAssignObject
+        self.oParent.add_widget(self.oObject)
 
     # noinspection PyUnusedLocal
     def Schedule_AssignNewObject(self,*largs) -> None:

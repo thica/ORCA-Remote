@@ -124,8 +124,9 @@ class cWidgetSwitch(cWidgetButton):
             if GetVar(uVarName = self.uDestVar)=='1':
                 for oWidget in self.oParentScreenPage.dWidgetsID.values():
                     if oWidget.eWidgetType==eWidgetType.Switch:
-                        if not oWidget== self:
-                            oWidget=cast(cWidgetSwitch,oWidget)
+                        oWidget=cast(cWidgetSwitch,oWidget)
+                        # a switch with the same var is not a different switch (eg a recreated row of a scroll list)
+                        if oWidget.uDestVar != self.uDestVar:
                             if oWidget.uGroup==self.uGroup:
                                 SetVar(uVarName = oWidget.uDestVar, oVarValue = '1')
                                 oWidget.InvertSwitch(None)
