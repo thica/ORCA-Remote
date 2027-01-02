@@ -591,7 +591,7 @@
         <action name="Break loop on Error"         string="setvar TMPBREAKLOOP=1" condition="$var(LASTERRORCODE)!=$var(RETCODE_SUCCESS)"/>
     </action>
 
-    <action name="ShowSecondCaption" string="updatewidget" widgetname="*" option="second" />
+    <action name="ShowSecondCaption" string="updatewidget" widgetname="*" option="1" />
     <action name="HideSecondCaption" string="updatewidget" widgetname="*"  />
 
     <action name="FKT_ORCASHOWLICENSE">

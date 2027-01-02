@@ -74,7 +74,7 @@ class cWidgetTextField(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBase
     |This defines the text to show. You can use fixed strings, but it is recommended to use a variable , which will be replaced at runtime. If the caption starts with icon: then the icon name follwed the colon is used (eg. icon:help). For icons you can also add a color as well (eg. icon:info color:$var(red) )
     |-
     |caption0, caption1, caption2 ...
-    |A widget can have several captions, only one of them is shown. The first one (caption0) is shown when the page is created, use the option of the action updatewidget to show another one. "caption" is the same as "caption0" and "secondcaption" is the same as "caption1". If both are given, the numbered attribute is used. Each caption should either be a text or an icon, and should not change between them.
+    |A widget can have several captions, only one of them is shown. The first one (caption0) is shown when the page is created, use the option of the action updatewidget to show another one. "caption" is the same as "caption0". If both are given, the numbered attribute is used. Each caption should either be a text or an icon, and should not change between them.
     |-
     |bold1, italic1, textcolor1, fontid1, htextalign1, vtextalign1, shorten1, lines1 ...
     |The text attributes of a further caption (caption1, caption2 ...). If not given, the attribute of the first caption is used. An attribute without a number is the same as the attribute with the number 0 (eg. "bold" is the same as "bold0").

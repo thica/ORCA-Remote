@@ -163,7 +163,7 @@ class cEventActionsWidgetControl(cEventActionBase):
             e.g.: *@* updates all widgets on all pages
         |-
         |option
-        |For widgets with text: the number of the caption to show. "0" shows the first caption (caption0 or caption), "1" the second one (caption1 or secondcaption), "2" the third one (caption2) and so on. If the widget does not have this caption, the shown caption is kept. "second" is the same as "1". If not given, the widget will be updated and the first caption is shown.
+        |For widgets with text: the number of the caption to show. "0" shows the first caption (caption0 or caption), "1" the second one (caption1), "2" the third one (caption2) and so on. If the widget does not have this caption, the shown caption is kept. If not given, the widget will be updated and the first caption is shown.
         |-
         |ignoremissing
         |Dont raise an error if widget is missing
@@ -187,9 +187,7 @@ class cEventActionsWidgetControl(cEventActionBase):
 
         self.oEventDispatcher.LogAction(uTxt='UpdateWidget',oAction=oAction)
 
-        if uOption == 'second':
-            iCaptionIndex = 1
-        elif uOption.isdecimal():
+        if uOption.isdecimal():
             iCaptionIndex = int(uOption)
         elif uOption != '':
             Logger.warning(f'UpdateWidget: unknown option:[{uOption}][{uWidgetName}]')

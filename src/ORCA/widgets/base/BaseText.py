@@ -55,7 +55,7 @@ class cWidgetBaseText(cWidgetBaseBase):
         self.bNoTextSize:bool                           = False
         self.dActionPars:Dict[str,str]                  = {} # Actionpars will be passed to Actions within command set, existing pars will be replaced!
         self.dKwArgs:Dict                               = {}
-        # all captions with their text attributes, 0 = caption (caption0), 1 = secondcaption (caption1), 2 = caption2 ...
+        # all captions with their text attributes, 0 = caption0 (caption), 1 = caption1, 2 = caption2 ...
         self.aCaptionItems:List[cCaptionItem]           = [cCaptionItem()]
         # number of the shown caption
         self.iCaptionIndex:int                          = 0
@@ -83,10 +83,8 @@ class cWidgetBaseText(cWidgetBaseBase):
     def _ParseCaptions(self,*,oXMLNode:Element) -> None:
         """
         Reads all captions (caption0, caption1, caption2 ...) and their text attributes (bold0, bold1, bold2 ...).
-        An attribute without a number is the same as the attribute with the number 0, secondcaption is the same as caption1,
-        the numbered attribute has priority. If a text attribute is not given for a caption, the one of caption 0 is used
+        An attribute without a number is the same as the attribute with the number 0, the numbered attribute has priority. If a text attribute is not given for a caption, the one of caption 0 is used
         """
-        dAliases:Dict[str,str] = {'caption1':'secondcaption'}
         dValues:Dict[str,str]  = {'bold':'0','italic':'0','shorten':'0','lines':'0','htextalign':'center','vtextalign':'middle','fontid':self.oDef.uDefaultFont,'textcolor':uColorUndefined}
         iLastIndex:int         = 1
         iIndex:int
@@ -98,11 +96,8 @@ class cWidgetBaseText(cWidgetBaseBase):
         def GetValue(uName:str,uDefault:str) -> str:
             """ Returns the attribute for the caption iIndex """
             uNumberedName:str = f'{uName}{iIndex}'
-            uAlias:str        = dAliases.get(uNumberedName,'')
-            if iIndex == 0:
-                uAlias = uName
-            if uNumberedName not in oXMLNode.attrib and uAlias != '':
-                uNumberedName = uAlias
+            if iIndex == 0 and uNumberedName not in oXMLNode.attrib:
+                uNumberedName = uName
             return GetXMLTextAttribute(oXMLNode=oXMLNode,uTag=uNumberedName,bMandatory=False,vDefault=uDefault)
 
         for uTag in oXMLNode.attrib:
