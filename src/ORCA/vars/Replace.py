@@ -72,10 +72,15 @@ def _ContextVarReplace(oMatch) -> str:
     Internal Helper function used by the regex function to parse the variable name for a specific context and returns its value
 
     :param re.Match Object oMatch: The regex match pattern
-    :return: The user var with the given var name in the context
+    :return: The user var with the given var name in the context, or an empty string, if the var does not exist
     """
-    uNumber = oMatch.string[oMatch.regs[1][0]:oMatch.regs[1][1]]
-    return ORCA.vars.Globals.dUserVars.get(ORCA.vars.Globals.uRepContext + uNumber)
+    uNumber:str = oMatch.string[oMatch.regs[1][0]:oMatch.regs[1][1]]
+    uReturn:str = ORCA.vars.Globals.dUserVars.get(ORCA.vars.Globals.uRepContext + uNumber)
+    if uReturn is None:
+        # by purpose not the placeholder: conditions like $cvar(NAME)== need to detect missing vars as empty
+        uReturn = ''
+        Logger.debug('Vars: ReplaceVars: Context var not found:' + uNumber)
+    return uReturn
 
 
 def ReplaceDefVars(uOrgIn:str, dArray:Dict[str,str]) -> str:
@@ -97,6 +102,7 @@ def ReplaceDefVars(uOrgIn:str, dArray:Dict[str,str]) -> str:
 def ReplaceVars(uOrgIn:str, uContext:str='') -> str:
     """
     Replaces all occurences of $var(xxx) and $lvar(lll) with the uservars or language vars, with name xxx/lll.
+    If a context is given, $cvar(ccc) will be replaced as well with the uservar ccc of the context (empty, if it does not exist).
     Multiple var placeholder can be given in on string in any combination.
     Nested var placeholder "$var($var(xxx)) are not allowed.
     A warning will be given if the variable name does not exist
@@ -115,7 +121,7 @@ def ReplaceVars(uOrgIn:str, uContext:str='') -> str:
         uTmp = re.sub(rPatternLVar, _LanguageVarReplace, uTmp)
         if uContext != '':
             ORCA.vars.Globals.uRepContext = uContext
-            uTmp = re.sub(rPatternCVar, _ContextVarReplace, uOrgIn)
+            uTmp = re.sub(rPatternCVar, _ContextVarReplace, uTmp)
 
     except Exception as e:
         if '$var(' in uOrgIn or '$lvar(' in uOrgIn:
