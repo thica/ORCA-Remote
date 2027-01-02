@@ -26,7 +26,6 @@ from typing                                import Tuple
 from typing                                import Optional
 
 import urllib
-import base64
 from time                                  import sleep
 from datetime                              import datetime
 from datetime                              import timedelta
@@ -39,7 +38,6 @@ from ORCA.vars.Access                      import SetVar
 from ORCA.utils.typeconvert                import UnEscapeUnicode
 from ORCA.utils.typeconvert                import ToUnicode
 from ORCA.utils.typeconvert                import ToDic
-from ORCA.utils.typeconvert                import ToBytes
 from ORCA.utils.typeconvert                import ToInt
 from ORCA.utils.typeconvert                import ToFloat
 from ORCA.utils.FileName                   import cFileName
@@ -271,8 +269,6 @@ class cInterface(cBaseInterFace):
         oSetting.SetContextVar(uVarName='User',uVarValue=oSetting.aIniSettings.uUser)
         oSetting.SetContextVar(uVarName='Password',uVarValue=oSetting.aIniSettings.uPassword)
 
-        sAuth = ''
-
         try:
             uData = oSetting.GetContextVarComplete(uVarName=oAction.uParams)
 
@@ -295,17 +291,6 @@ class cInterface(cBaseInterFace):
 
             SetVar(uVarName = 'datalenght', oVarValue = ToUnicode(len(uData)), uContext =  oSetting.uContext)
 
-            if oAction.uActionName=='logon' or True:
-                # base64 encode the username and password
-                uTmp = ReplaceVars(f'{"$cvar(CONTEXT_USER)"}:{"$cvar(CONTEXT_PASSWORD)"}', oSetting.uContext)
-                bTmp  = ToBytes(uTmp)
-                #bTmp  = base64.encodestring(bTmp)
-                # noinspection PyUnresolvedReferences
-                bTmp = base64.encodebytes(bTmp)
-                uTmp  = bTmp.decode( 'utf-8')
-                sAuth = uTmp.replace('\n', '')
-                #sAuth = base64.encodestring(bTmp).replace('\n', '')
-
             #construct and send the header
             uHeader = oAction.uHeaders
             uHeader = ReplaceVars(uHeader,oSetting.uContext)
@@ -316,10 +301,6 @@ class cInterface(cBaseInterFace):
             for uKey in aHeader:
                 if isinstance(aHeader[uKey],str):
                     aHeader[uKey]=UnEscapeUnicode(aHeader[uKey])
-
-            if not sAuth == '':
-               # aHeader['Authorization'] = 'Basic %s' % sAuth
-               pass
 
             self.ShowInfo(uMsg=f'Sending Command [{oAction.uActionName}]: Data:{uData} Header:{UnEscapeUnicode(uHeader)} to {uUrlFull}', uParConfigName=oSetting.uConfigName)
 
