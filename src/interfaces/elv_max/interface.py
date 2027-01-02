@@ -315,7 +315,7 @@ class cInterface(cBaseInterFace):
 
         aRet:List        = []
         i:int            = 0
-        uRoom:str        = oSetting.GetContextVarComplete(dParams['room'])
+        uRoom:str        = oSetting.GetContextVarComplete(uVarName=dParams['room'])
 
         aTmpDestVar:List = ToList(oAction.uGlobalDestVar)
         for uVarName in aTmpDestVar:
