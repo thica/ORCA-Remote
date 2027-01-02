@@ -10,6 +10,7 @@ from typing                            import Dict
 from typing                            import List
 from typing                            import Callable
 
+from copy                              import copy
 import random
 
 from xml.etree.ElementTree             import Element
@@ -24,6 +25,7 @@ from ORCA.utils.XML                    import GetXMLBoolAttribute
 from ORCA.utils.XML                    import GetXMLTextAttribute
 from ORCA.utils.XML                    import GetXMLIntAttribute
 from ORCA.vars.Replace                 import ReplaceVars
+from ORCA.widgets.helper.CaptionItem   import cCaptionItem
 from ORCA.widgets.helper.WidgetType    import eWidgetType
 from ORCA.widgets.helper.HexColor      import GetColorFromHex
 from ORCA.widgets.helper.HexColor      import GetHexFromColor
@@ -57,17 +59,16 @@ class cWidgetBaseText(cWidgetBaseBase):
         self.dActionPars:Dict[str,str]                  = {} # Actionpars will be passed to Actions within command set, existing pars will be replaced!
         self.dKwArgs:Dict                               = {}
         self.iFontSize:int                              = 30
-        self.iIconFontSize:int                          = 50
-        self.iFontSizeInit:int                          = 30
         self.iLines:int                                 = 0
         self.aTextColor:List[float]                     = GetColorFromHex('#FFFFFFFF')
         self.uFontIndex:str                             = 'Sans'
         self.uhTextAlign:str                            = 'center'
-        self.uOrgCaption:str                            = ''
-        self.uOrgSecondCaption:str                      = ''
         self.uOrgFontIndex:str                          = self.uFontIndex
-        self.uSecondCaption:str                         = ''
         self.uvTextAlign:str                            = 'top'
+        # the data: all captions, 0 = caption, 1 = secondcaption
+        self.aCaptionItems:List[cCaptionItem]           = [cCaptionItem(uOrgCaption='',fTextFontSize=30,fIconFontSize=50)]
+        # the display: number of the shown caption, and the caption as shown (vars replaced, icon converted to its character)
+        self.iCaptionIndex:int                          = 0
         self.uCaption:str                               = ''
 
      # noinspection PyUnresolvedReferences
@@ -88,9 +89,14 @@ class cWidgetBaseText(cWidgetBaseBase):
             self.uOrgFontIndex      =   self.uFontIndex
             uFontSize:str           =   GetXMLTextAttribute (oXMLNode=oXMLNode,uTag='fontsize',                 bMandatory=False, vDefault='0')
             uIconFontSize:str       =   GetXMLTextAttribute (oXMLNode=oXMLNode,uTag='iconfontsize',             bMandatory=False, vDefault=uFontSize)
+            fTextFontSize:float     =   self._ParseFontSize(uFontSize=uFontSize)
+            fIconFontSize:float     =   self._ParseFontSize(uFontSize=uIconFontSize)
             self.aTextColor         =   GetColorFromHex(GetXMLTextAttribute (oXMLNode=oXMLNode,uTag='textcolor',bMandatory=False, vDefault=uColorUndefined))
-            self.SetCaption(GetXMLTextAttribute(oXMLNode=oXMLNode, uTag='caption',                              bMandatory=False, vDefault=''))
-            self.uOrgSecondCaption  =   GetXMLTextAttribute(oXMLNode=oXMLNode,uTag='secondcaption',             bMandatory=False, vDefault='')
+            self.aCaptionItems      = []
+            for uTag in ('caption','secondcaption'):
+                uOrgCaption:str     =   GetXMLTextAttribute (oXMLNode=oXMLNode,uTag=uTag,                       bMandatory=False, vDefault='')
+                self.aCaptionItems.append(cCaptionItem(uOrgCaption=uOrgCaption,fTextFontSize=fTextFontSize,fIconFontSize=fIconFontSize))
+            self.PrepareCaption(uCaption=self.aCaptionItems[0].uOrgCaption,iIndex=0)
             Globals.oTheScreen.oFonts.dUsedFonts[self.uFontIndex]=True
 
             if self.aTextColor == aColorUndefined:
@@ -105,54 +111,38 @@ class cWidgetBaseText(cWidgetBaseBase):
                 if self.aTextColor == aColorUndefined:
                     self.aTextColor = GetColorFromHex('#FFFFFFFF')
 
-            if uFontSize == '0':
-                if self.eWidgetType == eWidgetType.Button or self.eWidgetType == eWidgetType.DropDown or self.eWidgetType == eWidgetType.Switch:
-                    uFontSize = self.oDef.uFontSize_Button
-                elif self.eWidgetType == eWidgetType.TextField or self.eWidgetType == eWidgetType.TextInput or self.eWidgetType == eWidgetType.Slider:
-                    uFontSize = self.oDef.uFontSize_Text
-                elif self.eWidgetType == eWidgetType.FileViewer or self.eWidgetType == eWidgetType.Settings:
-                    uFontSize = self.oDef.uFontSize_File
-
-            if uIconFontSize == '0':
-                if self.eWidgetType == eWidgetType.Button or self.eWidgetType == eWidgetType.DropDown or self.eWidgetType == eWidgetType.Switch:
-                    uIconFontSize = self.oDef.uFontSize_Button
-                elif self.eWidgetType == eWidgetType.TextField or self.eWidgetType == eWidgetType.TextInput or self.eWidgetType == eWidgetType.Slider:
-                    uIconFontSize = self.oDef.uFontSize_Text
-                elif self.eWidgetType == eWidgetType.FileViewer or self.eWidgetType == eWidgetType.Settings:
-                    uIconFontSize = self.oDef.uFontSize_File
-
-            # todo: check where to scale fonts
-            if uFontSize[0] == 'd':
-                self.iFontSize = dp(uFontSize[1:])   *self.fRationX
-            elif uFontSize[0] == 's':
-                self.iFontSize = sp(uFontSize[1:])  *self.fRationX
-            elif uFontSize.startswith('%h'):
-                self.iFontSize = ((int(uFontSize[2:])*self.iHeight)/100) # *self.fRationY
-            elif uFontSize.startswith('%w'):
-                self.iFontSize = ((int(uFontSize[2:])*self.iWidth)/100) # *self.fRationX
-            else:
-                self.iFontSize = ToInt(uFontSize)
-                if self.iFontSize != 0:
-                    Logger.warning('Depreciated absolute fontsize used:'+self.uName+ ' from:'+self.uPageName)
-
-            if uIconFontSize[0] == 'd':
-                self.iIconFontSize = dp(uIconFontSize[1:])   *self.fRationX
-            elif uIconFontSize[0] == 's':
-                self.iIconFontSize = sp(uIconFontSize[1:])  *self.fRationX
-            elif uIconFontSize.startswith('%h'):
-                self.iIconFontSize = ((int(uIconFontSize[2:])*self.iHeight)/100) # *self.fRationY
-            elif uIconFontSize.startswith('%w'):
-                self.iIconFontSize = ((int(uIconFontSize[2:])*self.iWidth)/100) # *self.fRationX
-            else:
-                self.iIconFontSize = ToInt(uIconFontSize)
-                if self.iIconFontSize != 0:
-                    Logger.warning('Depreciated absolute fontsize used:'+self.uName+ ' from:'+self.uPageName)
-
-            self.iFontSizeInit  = self.iFontSize
             return True
         except Exception as e:
             LogError(uMsg='Error parsing widget from element (Text):['+self.uName+']',oException=e)
             return False
+
+    def _ParseFontSize(self,*,uFontSize:str) -> float:
+        """ Converts the font size of the xml attribute, uses the default of the widget type, if it is not given """
+
+        fFontSize:float
+
+        if uFontSize == '0':
+            if self.eWidgetType == eWidgetType.Button or self.eWidgetType == eWidgetType.DropDown or self.eWidgetType == eWidgetType.Switch:
+                uFontSize = self.oDef.uFontSize_Button
+            elif self.eWidgetType == eWidgetType.TextField or self.eWidgetType == eWidgetType.TextInput or self.eWidgetType == eWidgetType.Slider:
+                uFontSize = self.oDef.uFontSize_Text
+            elif self.eWidgetType == eWidgetType.FileViewer or self.eWidgetType == eWidgetType.Settings:
+                uFontSize = self.oDef.uFontSize_File
+
+        # todo: check where to scale fonts
+        if uFontSize[0] == 'd':
+            return dp(uFontSize[1:])   *self.fRationX
+        elif uFontSize[0] == 's':
+            return sp(uFontSize[1:])  *self.fRationX
+        elif uFontSize.startswith('%h'):
+            return (int(uFontSize[2:])*self.iHeight)/100 # *self.fRationY
+        elif uFontSize.startswith('%w'):
+            return (int(uFontSize[2:])*self.iWidth)/100 # *self.fRationX
+
+        fFontSize = ToInt(uFontSize)
+        if fFontSize != 0:
+            Logger.warning('Depreciated absolute fontsize used:'+self.uName+ ' from:'+self.uPageName)
+        return fFontSize
 
     def CreateBase(self,Parent:Widget,Class:Union[Callable,str]) -> bool:
 
@@ -171,7 +161,9 @@ class cWidgetBaseText(cWidgetBaseBase):
             self.AddArg('foreground_color',     self.aTextColor)
             self.AddArg('font_name',            self.uFontIndex)
             self.AddArg('text'     ,            self.uCaption)
-            self.SetCaption(self.uCaption)
+            if self.aCaptionItems[0].uOrgCaption == '':
+                # the caption has been set by the widget itself (eg textinput)
+                self.aCaptionItems[0].uOrgCaption = self.uCaption
 
             #self.oObject.shorten=   True
             if self.iFontSize > 0:
@@ -207,77 +199,74 @@ class cWidgetBaseText(cWidgetBaseBase):
             self.UpdateWidget()
 
     def CalcFontSize(self) -> int:
+        """ Calculates the font size of the shown caption """
+        fFontSize:float = self.aCaptionItems[self.iCaptionIndex].fFontSize
         if self.bIcon:
-            self.iFontSize = int(self.iIconFontSize * self.fScale) / self.oDef.fRationX
+            self.iFontSize = int(fFontSize * self.fScale) / self.oDef.fRationX
         else:
-            self.iFontSize = self.iFontSizeInit / self.oDef.fRationX
+            self.iFontSize = fFontSize / self.oDef.fRationX
         return self.iFontSize
+
+    def CopyCaptionItems(self) -> None:
+        """ Needs to be called for a copy of a widget, otherwise the captions are shared with the original widget """
+        self.aCaptionItems = [copy(oItem) for oItem in self.aCaptionItems]
 
     def UpdateWidget(self) -> bool:
         super().UpdateWidget()
-        return self.SetCaption(self.uOrgCaption)
+        return self.ShowCaption(iIndex=0)
 
     def UpdateWidgetSecondCaption(self) -> bool:
         super().UpdateWidgetSecondCaption()
-        return self.SetSecondCaption()
+        return self.ShowCaption(iIndex=1)
 
     def SetCaption(self,uCaption:str) -> bool:
+        """ Sets a new (first) caption and shows it. If the caption is bound to a var, the next update shows the var again """
         super().SetCaption(uCaption)
-        if self.uOrgCaption == '' and uCaption!='':
-            self.uOrgCaption = uCaption
+        self.aCaptionItems[0].SetOrgCaption(uCaption=uCaption)
+        return self.DisplayCaption(uCaption=uCaption,iIndex=0)
 
-        if not '$var(' in self.uOrgCaption:
-            if not '$lvar(' in self.uOrgCaption:
-                if not self.uOrgCaption.startswith('icon:'):
-                    if not ':::' in self.uOrgCaption and self.eWidgetType==eWidgetType.DropDown:
-                        self.uOrgCaption = uCaption
+    def ShowCaption(self,*,iIndex:int) -> bool:
+        """ Shows one of the captions. If there is no such caption (or a further caption is empty), the shown caption is kept """
+        uCaption:str
 
-        uTmp=ReplaceVars(uCaption)
-        if uTmp.startswith('$var(') or uTmp.startswith('$lvar('):
-            self.uCaption = ''
-        else:
-            self.uCaption = uTmp
+        if iIndex >= len(self.aCaptionItems):
+            return True
+        uCaption = self.aCaptionItems[iIndex].uOrgCaption
+        if iIndex > 0 and self._ReplaceCaptionVars(uCaption=uCaption) == '':
+            return True
+        return self.DisplayCaption(uCaption=uCaption,iIndex=iIndex)
 
-        self.bIcon = False
-        self.uFontIndex = self.uOrgFontIndex
+    # noinspection PyMethodMayBeStatic
+    def _ReplaceCaptionVars(self,*,uCaption:str) -> str:
+        """ Replaces the vars, returns an empty string, if the var does not exist """
+        uRet:str = ReplaceVars(uCaption)
+        if uRet.startswith('$var(') or uRet.startswith('$lvar('):
+            return ''
+        return uRet
+
+    def PrepareCaption(self,*,uCaption:str,iIndex:int) -> None:
+        """ Sets the text, font and icon to show, without changing the kivy object. Does not change the original caption """
+        self.iCaptionIndex  = iIndex
+        self.uCaption       = self._ReplaceCaptionVars(uCaption=uCaption)
+        self.bIcon          = False
+        self.uFontIndex     = self.uOrgFontIndex
 
         if self.uCaption.startswith('icon:'):
             self.HandleIcon()
 
+        # a caption with the list of a dropdown will be split by the dropdown later
+        if self.uCaption != '' and not ':::' in self.uCaption:
+            if not self.aCaptionItems[iIndex].SetType(bIsIcon=self.bIcon):
+                Logger.warning(f'Caption {iIndex} has been changed between text and icon: {self.uName} from: {self.uPageName}')
+
+    def DisplayCaption(self,*,uCaption:str,iIndex:int) -> bool:
+        """ Shows the given text or icon. Does not change the original caption """
+        self.PrepareCaption(uCaption=uCaption,iIndex=iIndex)
         if self.oObject:
             self.CalcFontSize()
             self.oObject.font_name = self.uFontIndex
             self.oObject.text      = self.uCaption
             self.oObject.font_size = self.iFontSize
-        return True
-
-    def SetSecondCaption(self) -> bool:
-
-        super().SetSecondCaption()
-
-        uTmp:str = ReplaceVars(self.uOrgSecondCaption)
-        if uTmp.startswith('$var(') or uTmp.startswith('$lvar('):
-            self.uSecondCaption = ''
-        else:
-            self.uSecondCaption = uTmp
-
-        if self.uSecondCaption=='':
-            return True
-
-        self.bIcon      = False
-        self.uCaption   = self.uSecondCaption
-        self.uFontIndex = self.uOrgFontIndex
-
-        if self.uSecondCaption.startswith('icon:'):
-            self.HandleIcon()
-            self.uSecondCaption = self.uCaption
-
-        if self.oObject:
-            self.CalcFontSize()
-            self.oObject.text      = self.uSecondCaption
-            self.oObject.font_name = self.uFontIndex
-            self.oObject.font_size = self.iFontSize
-
         return True
 
     def HandleIcon(self, oWidget:Union[cWidgetBase,None] = None) -> None:

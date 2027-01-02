@@ -69,7 +69,7 @@ class cWidgetBaseBase:
     def SetCaption(self,uCaption:str) -> bool:
         # dummy
         return True
-    def SetSecondCaption(self) -> bool:
+    def ShowCaption(self,*,iIndex:int) -> bool:
         # dummy
         return True
     def UpdateWidget(self) -> bool:

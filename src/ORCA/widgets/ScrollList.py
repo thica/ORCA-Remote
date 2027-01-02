@@ -140,11 +140,13 @@ class cWidgetScrollList(cWidgetPicture):
         aTmp:List[Tuple]
         tItem: Tuple
         aChildCaptions: List[Tuple[str, str]]
+        uOrgCaption:str
         for oChild in aChilds:
             aChildCaptions = []
-            if hasattr(oChild,'uOrgCaption'):
-                if oChild.uOrgCaption.endswith('[])'):
-                    aTmp = Var_GetArrayEx(uVarName=oChild.uOrgCaption[5:-1], iLevel=1, bSort=False)
+            if hasattr(oChild,'aCaptionItems'):
+                uOrgCaption = oChild.aCaptionItems[0].uOrgCaption
+                if uOrgCaption.endswith('[])'):
+                    aTmp = Var_GetArrayEx(uVarName=uOrgCaption[5:-1], iLevel=1, bSort=False)
                     for tItem in aTmp:
                         aChildCaptions.append(('$var(' + tItem[0] + ')',tItem[1]))
                     self.iNumRows = max(self.iNumRows, len(aChildCaptions))
@@ -184,6 +186,8 @@ class cWidgetScrollList(cWidgetPicture):
                 if hasattr(oChild,"dActionPars"):
                     dTmpdActionPars         = CopyDict(oChild.dActionPars)
                 oTmpChild               = copy(oChild)
+                if hasattr(oTmpChild,'aCaptionItems'):
+                    oTmpChild.CopyCaptionItems()
                 oTmpChild.uName         = f'{oTmpChild.uName}[{u:d}]'
                 oTmpChild.iHeightInit   = self.iRowHeight * (oChild.iHeightInit/oChild.iAnchorHeight)
                 oTmpChild.iPosXInit     = oTmpChild.iPosXInit - self.iPosXInit
@@ -193,9 +197,9 @@ class cWidgetScrollList(cWidgetPicture):
                         oTmpChild.uDestVar=oTmpChild.uDestVar+'_'+str(u)
 
                 if len(aCaptions[iIndex]) > u:
-                    if hasattr(oTmpChild,'uCaption'):
-                        oTmpChild.uOrgCaption   = aCaptions[iIndex][u][0]
-                        oTmpChild.uCaption      = ReplaceVars(aCaptions[iIndex][u][0])
+                    if hasattr(oTmpChild,'aCaptionItems'):
+                        oTmpChild.aCaptionItems[0].uOrgCaption = aCaptions[iIndex][u][0]
+                        oTmpChild.PrepareCaption(uCaption=aCaptions[iIndex][u][0],iIndex=0)
                         uVarIndex               = ReplaceVars(aCaptions[iIndex][u][1])
 
                 oTmpChild.Create(self.oObjectContent)

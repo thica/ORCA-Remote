@@ -84,8 +84,6 @@ class cWidgetDropDown(cWidgetButton):
         super().__init__(**kwargs)
         self.aDropDownButtons:List[cWidgetButton]   = []
         self.aCaptions:List[str]                    = []
-        self.aSecondCaptions:List[str]              = []
-        self.uOrgCaptions:str                       = ''
         self.aOrgActionNames:List[str]              = []
         self.aActionNames:List[str]                 = []
         self.oObjectDropDown:Union[DropDown,None]   = None
@@ -165,9 +163,7 @@ class cWidgetDropDown(cWidgetButton):
                     self.aDropDownButtons.append(oBtn)
 
             if self.oObjectDropDown is None:
-                bTmpIcon=self.bIcon
                 super(cWidgetDropDown, self).Create(oParent)
-                self.bIcon=bTmpIcon
 
 
             if self.oObject is not None:
@@ -178,9 +174,7 @@ class cWidgetDropDown(cWidgetButton):
                     self.aDropDownButtons = sorted(self.aDropDownButtons, key=lambda oDropDownButtons: ReplaceVars(oDropDownButtons.uCaption))
 
                 for oWidget in self.aDropDownButtons:
-                    bTmpIcon = oWidget.bIcon
                     oWidget.Create(oParent)
-                    oWidget.bIcon=bTmpIcon
 
                     oWidget.oObject.size        = self.oObject.size
                     oWidget.oObject.text_size   = self.oObject.text_size
@@ -236,6 +230,7 @@ class cWidgetDropDown(cWidgetButton):
             uCaptions           = aCaptions[1]
             self.aCaptions      = Var_GetArray(uCaptions , 1)
             self.aCaptions      = ['$var('+item+')' for item in self.aCaptions]
+            self.DisplayCaption(uCaption=self.uCaption,iIndex=self.iCaptionIndex)
         elif ':::' in self.uCaption:
             aCaptions           = self.uCaption.split(':::')
             self.uCaption       = aCaptions[0]
@@ -245,7 +240,7 @@ class cWidgetDropDown(cWidgetButton):
                 self.uActionNames = self.uActionName
                 self.uActionName  = ''
             self.aActionNames   = ReplaceVars(self.uActionNames).split(':::')
-            super(cWidgetButton, self).SetCaption(self.uCaption)
+            self.DisplayCaption(uCaption=self.uCaption,iIndex=self.iCaptionIndex)
         else:
             if self.aCaptions[0].startswith('$DIRLIST['):
                 oPath:cPath = cPath(self.aCaptions[0][9:-1])
@@ -274,31 +269,34 @@ class cWidgetDropDown(cWidgetButton):
         instance.uTapType='up'
         instance.oOrcaWidget.On_Button_Down(instance)
         if self.bSetCaption:
-            self.SetCaption(instance.text)
+            if instance.oOrcaWidget.bIcon:
+                # not the text, as an icon is already converted to its character there
+                self.SetCaption(ReplaceVars(instance.oOrcaWidget.aCaptionItems[0].uOrgCaption))
+            else:
+                self.SetCaption(instance.text)
         return
 
-    def UpdateWidget(self) -> None:
-        uCaption:str      = ReplaceVars(self.uOrgCaption)
-        self.uCaption     = uCaption
-        self.aActionNames = copy(self.aOrgActionNames)
+    def UpdateWidget(self) -> bool:
+        return self.ShowCaption(iIndex=0)
+
+    def ShowCaption(self,*,iIndex:int) -> bool:
+        """ Shows one of the captions and recreates the list, as it can be part of the caption """
+        uCaption:str
+
+        if iIndex >= len(self.aCaptionItems):
+            return True
+        uCaption = ReplaceVars(self.aCaptionItems[iIndex].uOrgCaption)
+        if iIndex > 0 and uCaption == '':
+            return True
+        if iIndex == 0:
+            self.aActionNames = copy(self.aOrgActionNames)
+        self.iCaptionIndex = iIndex
+        self.uCaption      = uCaption
         if self.oObject:
             self.Create(self.oParent)
             # not self.uCaption, as an icon is already converted to its character there
-            self.SetCaption(uCaption.split(':::')[0])
-        return
-
-    def UpdateWidgetSecondCaption(self) -> None:
-        uCaption:str    = ReplaceVars(self.uOrgSecondCaption)
-        uOrgCaption:str = self.uOrgCaption
-        if uCaption == '':
-            return
-        self.uCaption = uCaption
-        if self.oObject:
-            self.Create(self.oParent)
-        cWidgetButton.SetCaption(self,uCaption.split(':::')[0])
-        # SetCaption overwrites the original caption, if it is a plain text
-        self.uOrgCaption = uOrgCaption
-        return
+            return self.DisplayCaption(uCaption=uCaption.split(':::')[0],iIndex=iIndex)
+        return True
 
     def EnableWidget(self, *, bEnable:bool) -> bool:
         oButton:cWidgetButton
