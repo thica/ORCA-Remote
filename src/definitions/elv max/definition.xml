@@ -54,7 +54,7 @@
       <description language='English'>ELV MAX heating control</description>
       <description language='German'>ELV MAX Heizungs Steuerung</description>
       <author>Carsten Thielepape</author>
-      <version>7.0.0</version>
+      <version>7.0.1</version>
       <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
