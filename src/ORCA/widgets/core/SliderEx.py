@@ -5,6 +5,7 @@
 
 from typing import Union
 from typing import Tuple
+from typing import Dict
 from kivy.metrics           import sp
 
 from kivy.uix.slider        import Slider
@@ -31,7 +32,6 @@ class cSliderEx(Slider):
         tKnobSize: Tuple
         self.oKnob:BorderImage
         self.oBorderImage:BorderImage
-        uText:str
 
         super().__init__(**RemoveNoClassArgs(dInArgs=kwargs,oObject=Slider))
         self.register_event_type('on_slider_moved')
@@ -60,12 +60,10 @@ class cSliderEx(Slider):
             self.canvas.add(self.oBorderImage)
 
         self.canvas.add(self.oKnob)
-        uText=kwargs.get('text')
-        if uText:
-            self.oText=Label(**RemoveNoClassArgs(dInArgs=kwargs,oObject=Label))
-            self.oText.pos=tKnobPos
-            self.oText.size=tKnobSize
-            self.add_widget(self.oText)
+        self.oText=Label(**RemoveNoClassArgs(dInArgs=kwargs,oObject=Label))
+        self.oText.pos=tKnobPos
+        self.oText.size=tKnobSize
+        self.add_widget(self.oText)
 
     def on_slider_moved(self) -> None:
         pass
@@ -126,6 +124,12 @@ class cSliderEx(Slider):
             self.oText.pos=tNewPos
         if not bNoDispatch:
             self.dispatch('on_slider_moved')
+    def SetTextArgs(self,*,dTextArgs:Dict,fFontSize:float) -> None:
+        """ Sets the text and its attributes of the button """
+        for uKey,vValue in dTextArgs.items():
+            setattr(self.oText,uKey,vValue)
+        self.oText.font_size = fFontSize
+
     def SetValue(self,fNewValue):
         self.value=fNewValue
         self.UpdateButtonPos(True)

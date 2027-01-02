@@ -132,7 +132,8 @@ class cWidgetButton(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBaseBas
         """ sets the unpressed picture """
         if uPictureNormal!='':
             self.oFnButtonPictureNormal.ImportFullPath(uFnFullName=uPictureNormal)
-        if self.oObject:
+        # without a picture, we keep the default background
+        if self.oObject and not self.oFnButtonPictureNormal.IsEmpty():
             self.oObject.background_normal  =  ToAtlas(oFileName=self.oFnButtonPictureNormal)
         return True
 
@@ -142,7 +143,7 @@ class cWidgetButton(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBaseBas
         if uPicturePressed!='':
             self.oFnButtonPicturePressed.ImportFullPath(uFnFullName=uPicturePressed)
 
-        if self.oObject:
+        if self.oObject and not self.oFnButtonPicturePressed.IsEmpty():
             self.oObject.background_down = ToAtlas(oFileName=self.oFnButtonPicturePressed)
         return True
 

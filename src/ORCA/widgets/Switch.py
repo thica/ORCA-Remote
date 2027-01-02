@@ -16,7 +16,6 @@ from ORCA.widgets.Button            import cWidgetButton
 from ORCA.utils.XML                 import GetXMLTextAttribute
 from ORCA.vars.Access               import SetVar
 from ORCA.vars.Access               import GetVar
-from ORCA.vars.Actions              import Var_Invert
 from ORCA.utils.FileName            import cFileName
 from ORCA.Globals import Globals
 
@@ -72,15 +71,16 @@ class cWidgetSwitch(cWidgetButton):
         self.uGroup                           = GetXMLTextAttribute(oXMLNode=oXMLNode,uTag='group',   bMandatory=False, vDefault='')
         self.oFnButtonPictureNormalOrg        = cFileName(self.oFnButtonPictureNormal)
         self.oFnButtonPicturePressedOrg       = cFileName(self.oFnButtonPicturePressed)
-        if GetVar(uVarName = self.uDestVar)=='1':
-            self.oFnButtonPictureNormal,self.oFnButtonPicturePressed=self.oFnButtonPicturePressed,self.oFnButtonPictureNormal
         return bRet
 
     def Create(self,oParent:Widget) -> bool:
         """ creates the Widget """
         # the switch is changed on the release only, regardless how long it has been pressed
         self.AddArg('forceup', '1')
-        return super().Create(oParent)
+        if super().Create(oParent):
+            self.ShowState()
+            return True
+        return False
 
     def On_Button_Up(self,instance:cTouchButton) -> None:
 
@@ -111,12 +111,27 @@ class cWidgetSwitch(cWidgetButton):
         """ Inverts and button and the var """
         if GetVar(uVarName = self.uDestVar)=='1':
             SetVar(uVarName = self.uDestVar, oVarValue = '0')
-            self.SetPictureNormal( str(self.oFnButtonPictureNormalOrg),True)
-            self.SetPicturePressed( str(self.oFnButtonPicturePressedOrg))
         else:
             SetVar(uVarName = self.uDestVar, oVarValue = '1')
+        self.ShowState()
+
+    def SwitchOff(self) -> None:
+        """ Switches the button off, the var is just changed, if required """
+        if GetVar(uVarName = self.uDestVar)!='0':
+            SetVar(uVarName = self.uDestVar, oVarValue = '0')
+        self.ShowState()
+
+    def ShowState(self) -> None:
+        """ Shows the picture for the current value of the var, does not change the var """
+        # the rows of a scroll list share the file names, so we need our own objects
+        self.oFnButtonPictureNormal  = cFileName(self.oFnButtonPictureNormal)
+        self.oFnButtonPicturePressed = cFileName(self.oFnButtonPicturePressed)
+        if GetVar(uVarName = self.uDestVar)=='1':
             self.SetPictureNormal( str(self.oFnButtonPicturePressedOrg),True)
             self.SetPicturePressed( str(self.oFnButtonPictureNormalOrg))
+        else:
+            self.SetPictureNormal( str(self.oFnButtonPictureNormalOrg),True)
+            self.SetPicturePressed( str(self.oFnButtonPicturePressedOrg))
 
     def GroupSwitch(self) -> None:
         """ Switches the button as part of a button group """
@@ -128,18 +143,15 @@ class cWidgetSwitch(cWidgetButton):
                         # a switch with the same var is not a different switch (eg a recreated row of a scroll list)
                         if oWidget.uDestVar != self.uDestVar:
                             if oWidget.uGroup==self.uGroup:
-                                SetVar(uVarName = oWidget.uDestVar, oVarValue = '1')
-                                oWidget.InvertSwitch(None)
+                                oWidget.SwitchOff()
 
     def UpdateWidget(self):
-        """ Updates the switch states based on the vars """
+        """ Shows the switch states based on the vars """
         if self.uGroup:
             if GetVar(uVarName = self.uDestVar)=='1':
                 self.GroupSwitch()
-                # return
-        Var_Invert(self.uDestVar)
-        self.InvertSwitch(None)
         super().UpdateWidget()
+        self.ShowState()
         return
 
     def AllButtonsOff(self):
@@ -150,6 +162,5 @@ class cWidgetSwitch(cWidgetButton):
                     # noinspection PyUnresolvedReferences
                     if oWidget.uGroup==self.uGroup:
                         oWidget=cast(cWidgetSwitch,oWidget)
-                        SetVar(uVarName = oWidget.uDestVar, oVarValue = '1')
-                        oWidget.InvertSwitch(None)
+                        oWidget.SwitchOff()
 

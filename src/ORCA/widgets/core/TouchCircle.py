@@ -16,12 +16,13 @@ __all__ = ['cTouchCircle']
 class cTouchCircle(cOrcaButtonBehaviour,Widget):
     def __init__(self,**kwargs):
         self.aBackGroundColor:List[float] = kwargs['background_color']
+        self.fAngleStart:float            = kwargs['angle_start']
+        self.fAngleEnd:float              = kwargs['angle_end']
+        self.uSource:str                  = kwargs['source']
         Widget.__init__(self,**RemoveNoClassArgs(dInArgs=kwargs,oObject=Widget))
         cOrcaButtonBehaviour.__init__(self,**kwargs)
         # create the graphics
-        with self.canvas:
-            Color(self.aBackGroundColor[0],self.aBackGroundColor[1], self.aBackGroundColor[2],self.aBackGroundColor[3])
-            self.rect_bg = Ellipse( pos=self.pos, size=self.size, angle_end=kwargs['angle_end'], angle_start=kwargs['angle_start'], source=kwargs['source'])
+        self.DrawCircle()
 
         self.bind(pos=self.update_graphics_pos,size=self.update_graphics_size)
 
@@ -33,16 +34,20 @@ class cTouchCircle(cOrcaButtonBehaviour,Widget):
     def update_graphics_size(self, instance:Widget, value:Tuple) -> None:
         self.rect_bg.size = value
 
+    def DrawCircle(self) -> None:
+        """ draws the circle with the current color, angles and picture """
+        with self.canvas:
+            self.canvas.clear()
+            Color(self.aBackGroundColor[0],self.aBackGroundColor[1], self.aBackGroundColor[2],self.aBackGroundColor[3])
+            self.rect_bg = Ellipse( pos=self.pos, size=self.size, angle_end=self.fAngleEnd, angle_start=self.fAngleStart, source=self.uSource)
+
     def SetColor(self,aBackGroundColor:List[float]) -> None:
         self.aBackGroundColor=aBackGroundColor
-        with self.canvas:
-            self.canvas.clear()
-            Color(self.aBackGroundColor[0],self.aBackGroundColor[1], self.aBackGroundColor[2],self.aBackGroundColor[3])
-            self.rect_bg = Ellipse( pos=self.pos, size=self.size)
+        self.DrawCircle()
+
     def ModifyAngle(self,**kwargs) -> None:
-        with self.canvas:
-            self.canvas.clear()
-            Color(self.aBackGroundColor[0],self.aBackGroundColor[1], self.aBackGroundColor[2],self.aBackGroundColor[3])
-            self.rect_bg = Ellipse( pos=self.pos, size=self.size, angle_end=kwargs['angle_end'], angle_start=kwargs['angle_start'], source=kwargs['source'])
+        self.fAngleStart = kwargs['angle_start']
+        self.fAngleEnd   = kwargs['angle_end']
+        self.DrawCircle()
 
 

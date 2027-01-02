@@ -484,7 +484,7 @@ class cEventActionsWidgetControl(cEventActionBase):
                         else:
                             uRet = str(cast(cWidgetPicture,oWidget).oFnPictureNormal)
                     case 'picturepressed':                  uRet = str(cast(Union[cWidgetButton, cWidgetSwitch],oWidget).oFnButtonPicturePressed)
-                    case 'color':                           uRet =  oWidget.uBackGroundColor
+                    case 'color':                           uRet =  ReplaceVars(oWidget.uBackGroundColor)
                     case 'fontsize':                        uRet =  ToUnicode(oWidget.oObject.font_size)
                     case 'transparency':                    uRet =  ToUnicode(round(oWidget.fOrgOpacity*100,2))
                     case 'filename':                        uRet =  cast(cWidgetVideo,oWidget).uFileName

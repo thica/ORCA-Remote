@@ -10,7 +10,6 @@ from kivy.uix.widget                import Widget
 from ORCA.widgets.base.Base         import cWidgetBase
 from ORCA.widgets.base.BaseBase     import cWidgetBaseBase
 from ORCA.widgets.base.BaseAction   import cWidgetBaseAction
-from ORCA.vars.Replace              import ReplaceVars
 
 if TYPE_CHECKING:
     from ORCA.screen.ScreenPage import cScreenPage
@@ -46,4 +45,4 @@ class cWidgetGeoClass(cWidgetBase,cWidgetBaseAction,cWidgetBaseBase):
         return True
 
     def UpdateWidget(self):
-        self.SetWidgetColor(ReplaceVars(self.uBackGroundColor))
+        self.SetWidgetColor(self.uBackGroundColor)

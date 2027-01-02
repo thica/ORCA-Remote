@@ -590,7 +590,8 @@ class cWidgetBase(cWidgetBaseBase):
 
     def SetWidgetColor(self,sBackgroundColor:str) -> bool:
         sColor = ReplaceVars(sBackgroundColor)
-        self.uBackGroundColor = sColor
+        # keep the var, to get its current value on each update
+        self.uBackGroundColor = sBackgroundColor
         self.aBackGroundColor = GetColorFromHex(sColor)
         if self.oObject:
             self.oObject.background_color = self.aBackGroundColor

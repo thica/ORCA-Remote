@@ -175,33 +175,46 @@ class cWidgetSlider(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBaseBas
         """ Updates the silder pos, based on the assigned Var """
 
         uValue:str
-        fMax:float
-        fMin:float
 
         super().UpdateWidget()
+        self.UpdateLimits()
 
         if not self.uDestVar=='':
             uValue=GetVar(uVarName = self.uDestVar)
             fNewValue=ToFloat(uValue)
 
-            if GetVar(uVarName=self.uMax) != '':
-                fMax = ToFloat(GetVar(uVarName=self.uMax))
-            else:
-                fMax = self.fMax
-
-            if GetVar(uVarName=self.uMin) != '':
-                fMin = ToFloat(GetVar(uVarName=self.uMin))
-            else:
-                fMin = self.fMin
-
-            if fNewValue>fMax:
-                fNewValue=fMax
-            if fNewValue<fMin:
-                fNewValue=fMin
+            if fNewValue>self.fMax:
+                fNewValue=self.fMax
+            if fNewValue<self.fMin:
+                fNewValue=self.fMin
             if self.oObject:
                 self.oObject.SetValue(fNewValue)
             self.fValue=Round(fNewValue,self.iRoundPos)
         self.UpdateVars()
+
+    # noinspection PyMethodMayBeStatic
+    def _GetLimit(self,uLimit:str,fCurrent:float) -> float:
+        """ Returns the value of a limit, or the current one, if the limit is a var, which does not exist (by now) """
+        uValue:str = ReplaceVars(uLimit)
+        if uValue == '' or uValue.startswith('$var('):
+            return fCurrent
+        return ToFloat(uValue)
+
+    def UpdateLimits(self) -> None:
+        """ Updates the limits, as they might be vars """
+        self.fMin       = self._GetLimit(self.uMin,self.fMin)
+        self.fMax       = self._GetLimit(self.uMax,self.fMax)
+        self.fDataRange = abs(self.fMax-self.fMin)
+        if self.oObject:
+            self.oObject.min = self.fMin
+            self.oObject.max = self.fMax
+
+    def DisplayCaption(self,*,uCaption:str,iIndex:int) -> bool:
+        """ Shows the given text or icon on the slider button """
+        bRet:bool = super().DisplayCaption(uCaption=uCaption,iIndex=iIndex)
+        if self.oObject:
+            self.oObject.SetTextArgs(dTextArgs=self.oCaptionItem.GetTextArgs(),fFontSize=self.CalcFontSize())
+        return bRet
 
     def UpdateVars(self):
         """ Updates the vars, if the slider has been moved """
@@ -210,12 +223,10 @@ class cWidgetSlider(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBaseBas
 
     def SetMax(self,fMax):
         """ Set the upper limit """
-        self.fMax=fMax
-        self.oObject.max=fMax
+        self.uMax=ToUnicode(fMax)
         self.UpdateWidget()
 
     def SetMin(self,fMin):
         """ Set the lower limit """
-        self.fMin=fMin
-        self.oObject.min=fMin
+        self.uMin=ToUnicode(fMin)
         self.UpdateWidget()

@@ -77,11 +77,12 @@ class cWidgetBorder(cWidgetBase):
                 elif self.uLineWidth[0]=='%':
                     fPercentage=ToFloat(self.uLineWidth[1:])
                 elif self.uLineWidth[0]=='d':
-                   self.iLineWidth=dp(ToInt(self.uLineWidth[1:]))+self.iAnchorPosX
+                   self.iLineWidth=dp(ToInt(self.uLineWidth[1:]))
                 else:
                     self.iLineWidth=ToInt(self.uLineWidth)
             if not fPercentage == -1.0:
-                self.iLineWidth = ToInt(self.iAnchorPosX + ((fPercentage / 100) * self.iAnchorWidth) - (self.iWidth * (fPercentage / 100)))
+                # percentage of the width of the anchor in pixel
+                self.iLineWidth = ToInt((fPercentage / 100) * self.iAnchorWidth / self.oDef.fRationX)
             self.iLineWidth = max(1,self.iLineWidth)
 
         return bRet

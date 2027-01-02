@@ -260,12 +260,14 @@ class cWidgetKnob(cWidgetBase,cWidgetBaseAction,cWidgetBaseBase):
     def SetMax(self,fMax:float) -> None:
         """ Set the upper limit """
         self.fMax        = fMax
+        self.fDataRange  = abs(self.fMax-self.fMin)
         self.oObject.max = fMax
         self.UpdateWidget()
 
     def SetMin(self,fMin:float) -> None:
         """ Set the lower limit """
         self.fMin        = fMin
+        self.fDataRange  = abs(self.fMax-self.fMin)
         self.oObject.min = fMin
         self.UpdateWidget()
 

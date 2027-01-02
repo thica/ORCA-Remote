@@ -87,7 +87,9 @@ class cWidgetPicture(cWidgetBase,cWidgetBaseAction,cWidgetBaseBase):
             if self.oObject:
                 self.oObject.source   =  ToAtlas(oFileName=self.oFnPictureNormal)
                 if bClearCache:
-                    if self.oObject._coreimage.filename is not None:
+                    # there is no core image, if the widget has no picture
+                    oCoreImage = getattr(self.oObject,'_coreimage',None)
+                    if oCoreImage is not None and oCoreImage.filename is not None:
                         self.oObject.reload()
             if uNewDefinitionContext != '':
                 RestoreDefinitionContext()
