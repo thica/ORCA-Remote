@@ -44,6 +44,13 @@
         <element name='Button 26' type='BUTTON' posx='of:right:last' posy='of:top:last'    width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' caption='$lvar(1010)' />
         <element name='Button 27' type='BUTTON' posx='of:right:last' posy='of:top:last'    width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' caption='$lvar(1028)' />
         <element name='Button 28' type='BUTTON' posx='of:right:last' posy='of:top:last'    width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' caption='$lvar(1031)' />
+        <!-- A button with three captions, the small buttons select the caption to show -->
+        <element name='Anchor Gap Captions'   type='ANCHOR'    posx='of:right:last' posy='of:top:last' width='%2'  height='of:height:Button 28' />
+        <element name='Text Three Captions'   type='TEXTFIELD' posx='of:right:last' posy='of:top:last' width='%12' height='of:height:Button 28' vtextalign='middle' htextalign='left' fontsize='%h25' caption='Three Captions:' />
+        <element name='Button Three Captions' type='BUTTON'    posx='of:right:last' posy='of:top:last' width='%5'  height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption0='icon:media_play' caption1='$lvar(1004)' caption2='Third' fontsize2='%h20' />
+        <element name='Button Caption 0'      type='BUTTON'    posx='of:right:last' posy='of:top:last' width='%5'  height='of:width:self' picturenormal='button square*' fontsize='%h30' caption='0' action='Show Caption Page_Buttons2' actionpars='{"captionindex":"0"}' />
+        <element name='Button Caption 1'      type='BUTTON'    posx='of:right:last' posy='of:top:last' width='%5'  height='of:width:self' picturenormal='button square*' fontsize='%h30' caption='1' action='Show Caption Page_Buttons2' actionpars='{"captionindex":"1"}' />
+        <element name='Button Caption 2'      type='BUTTON'    posx='of:right:last' posy='of:top:last' width='%5'  height='of:width:self' picturenormal='button square*' fontsize='%h30' caption='2' action='Show Caption Page_Buttons2' actionpars='{"captionindex":"2"}' />
 
         <element name="Anchor Gap"     type="ANCHOR"    posx="left" posy="of:bottom:last"       height="%3"  />
         <element name="Text Style 2"   type="TEXTFIELD" posx="left" posy="of:bottom:last"       height="%5" caption="Buttons: Firstcaption: Icon, SecondCaption None" vtextalign='top' htextalign='left'  fontsize='%h80' />

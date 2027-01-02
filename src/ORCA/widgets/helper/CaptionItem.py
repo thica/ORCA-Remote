@@ -19,6 +19,14 @@ class cCaptionItem:
         self.fIconFontSize:float        = fIconFontSize     # size to use, if the caption is an icon
         self.bIsIcon:Union[bool,None]   = None              # None: not known by now (eg the var is still empty)
         self.fFontSize:float            = fTextFontSize
+        self.bHasOwnFontSize:bool       = False             # True, if the size is given for this caption only
+
+    def SetFontSize(self,*,fFontSize:float) -> None:
+        """ Sets the font size for this caption only, regardless if it is a text or an icon """
+        self.fTextFontSize   = fFontSize
+        self.fIconFontSize   = fFontSize
+        self.fFontSize       = fFontSize
+        self.bHasOwnFontSize = True
 
     def IsBound(self) -> bool:
         """ Returns True, if the caption is bound to a var (or contains the list of a dropdown). It is not replaced by a fixed caption """

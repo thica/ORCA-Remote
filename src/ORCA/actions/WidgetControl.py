@@ -163,7 +163,7 @@ class cEventActionsWidgetControl(cEventActionBase):
             e.g.: *@* updates all widgets on all pages
         |-
         |option
-        |some widgets supports a second update option. For widgets with text this could be "second" to set the second caption
+        |For widgets with text: the number of the caption to show. "0" shows the first caption (caption0 or caption), "1" the second one (caption1 or secondcaption), "2" the third one (caption2) and so on. If the widget does not have this caption, the shown caption is kept. "second" is the same as "1". If not given, the widget will be updated and the first caption is shown.
         |-
         |ignoremissing
         |Dont raise an error if widget is missing
@@ -171,6 +171,7 @@ class cEventActionsWidgetControl(cEventActionBase):
         A short example:
         <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
         <action name="update wait message" string="updatewidget" widgetname="Message Wait@Page_Wait_For_Device" />
+        <action name="show third caption" string="updatewidget" widgetname="Button Play" option="2" />
         </syntaxhighlight></div>
         WikiDoc:End
         """
@@ -178,12 +179,22 @@ class cEventActionsWidgetControl(cEventActionBase):
         RequestFrame(oAction)
         uWidgetName:str               = ReplaceVars(oAction.dActionPars.get('widgetname',''))
         uOption:str                   = ReplaceVars(oAction.dActionPars.get('option',''))
+        iCaptionIndex:int             = 0
         bIgnoreMissing:bool           = ToBool(ReplaceVars(oAction.dActionPars.get('ignoremissing','0')))
         uWidgetID:str
         oWidget:cWidgetBase
         aWidgets:List[cWidgetBase]
 
         self.oEventDispatcher.LogAction(uTxt='UpdateWidget',oAction=oAction)
+
+        if uOption == 'second':
+            iCaptionIndex = 1
+        elif uOption.isdecimal():
+            iCaptionIndex = int(uOption)
+        elif uOption != '':
+            Logger.warning(f'UpdateWidget: unknown option:[{uOption}][{uWidgetName}]')
+            return eReturnCode.Nothing
+
         if oAction.oParentWidget is None:
             oParentScreenPage=Globals.oTheScreen.oCurrentPage
         else:
@@ -192,10 +203,10 @@ class cEventActionsWidgetControl(cEventActionBase):
         aWidgets = Globals.oTheScreen.FindWidgets(uPageName=oParentScreenPage.uPageName,uWidgetName=uWidgetName, bIgnoreError=bIgnoreMissing)
         if len(aWidgets)>0:
             for oWidget in aWidgets:
-                if uOption == '':
+                if iCaptionIndex == 0:
                     oWidget.UpdateWidget()
-                elif uOption == 'second':
-                    oWidget.UpdateWidgetSecondCaption()
+                else:
+                    oWidget.ShowCaption(iIndex=iCaptionIndex)
         else:
             if not bIgnoreMissing:
                 Logger.warning(f'UpdateWidget: wrong widget name:[{oParentScreenPage.uPageName}][{uWidgetName}]')

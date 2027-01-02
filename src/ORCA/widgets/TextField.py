@@ -61,6 +61,9 @@ class cWidgetTextField(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBase
     |iconfontsize
     |The size for the font if an icon is shown. This is a virtual font size, which is scaled to fit to the physical screen.
     |-
+    |fontsize0, fontsize1, fontsize2 ...
+    |The size for the font of a single caption (caption0, caption1, caption2 ...), regardless if it is a text or an icon. If not given, fontsize is used for a text and iconfontsize is used for an icon.
+    |-
     |textcolor
     |The color of the text in hexedecimal RGBA format. It has to start with a pound sign (eg: #ff00ffff). Please use only low capital chars. If not textcolor if given, the default skin textcolor is used.
     |-
@@ -69,6 +72,9 @@ class cWidgetTextField(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBase
     |-
     |caption
     |This defines the text to show. You can use fixed strings, but it is recommended to use a variable , which will be replaced at runtime. If the caption starts with icon: then the icon name follwed the colon is used (eg. icon:help). For icons you can also add a color as well (eg. icon:info color:$var(red) )
+    |-
+    |caption0, caption1, caption2 ...
+    |A widget can have several captions, only one of them is shown. The first one (caption0) is shown when the page is created, use the option of the action updatewidget to show another one. "caption" is the same as "caption0" and "secondcaption" is the same as "caption1". If both are given, the numbered attribute is used. Each caption should either be a text or an icon, and should not change between them.
     |-
     |clock
     |If you set this attribute to "1", the widget will show the current time. Time format will come from the language settings (in future versions)
@@ -80,6 +86,7 @@ class cWidgetTextField(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBase
     Below you see an example for a textfield definition
     <div style="overflow-x: auto;"><syntaxhighlight  lang="xml">
     <element name='Text Volume' type='TEXTFIELD' posx='left' posy='middle' width='%30' height='of:width:self' fontsize='%h20' caption='Volume' />
+    <element name='Button Play' type='BUTTON' posx='left' posy='middle' width='%10' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption0='icon:media_play' caption1='Play' caption2='Start' fontsize2='%h20' />
     </syntaxhighlight></div>
     WikiDoc:End
     """

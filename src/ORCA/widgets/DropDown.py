@@ -55,7 +55,7 @@ class cWidgetDropDown(cWidgetButton):
     |fixed: needs to be "DROPDOWN". Capital letters!
     |-
     |captions
-    |List of captions for all option buttons. This is a comma separated list. You can pass $DIRLIST[mypath] as captions, which then expands to the list of folders within that path. You can pass an array of variables as well. In this case, you need to pass the variable name (without $var() (MyBottonText:::Myarray[]). Each of the elements will be seen as a variable, which will be expanded at runtime
+    |List of captions for all option buttons. This is a comma separated list. You can pass $DIRLIST[mypath] as captions, which then expands to the list of folders within that path. You can pass an array of variables as well. In this case, you need to pass the variable name (without $var() (MyBottonText:::Myarray[]). Each of the elements will be seen as a variable, which will be expanded at runtime. The option buttons use fontsize and iconfontsize, the numbered font sizes (fontsize0, fontsize1 ...) are used for the captions of the dropdown itself only
     |-
     |actions
     |List of actions for each option button. This is a comma separated list. This list must match the numer of captions. If you do not want to bind a caption, leave it as a comma seperated empty list (e.g. ",,,,"). If you pass only one action, than this will be called for all events. In all cases, a function var will be passed with the value of the selected option. (eg. MYACTION_parameter_DROPDOWNVALUE)
@@ -128,9 +128,13 @@ class cWidgetDropDown(cWidgetButton):
 
     def Create(self, oParent: Widget) -> bool:
 
+        bHasOwnFontSize:bool = any(oItem.bHasOwnFontSize for oItem in self.aCaptionItems)
+
         del self.aDropDownButtons[:]
 
         try:
+            # fontsize0 belongs to the caption of the dropdown, not to the option buttons
+            self.oXMLNode.attrib.pop('fontsize0',None)
             self.GetCaptions()
             if self.GetActions():
                 for num in range(len(self.aCaptions)):
@@ -138,7 +142,8 @@ class cWidgetDropDown(cWidgetButton):
                     # we cant use the touchbutton object, as Buttonbehaviour not work on buttons on scolllayout
                     #oBtn.ClassName           = Button
                     oBtn.bIsDropButton        = True
-                    self.oXMLNode.set('caption',self.aCaptions[num])
+                    # caption0 has priority over caption
+                    self.oXMLNode.set('caption0',self.aCaptions[num])
                     self.oXMLNode.set('type','BUTTON')
                     # self.oXMLNode.set('action', self.aActionNames[num])
                     self.oXMLNode.set('action', 'NoAction')
@@ -179,10 +184,10 @@ class cWidgetDropDown(cWidgetButton):
                     oWidget.oObject.size        = self.oObject.size
                     oWidget.oObject.text_size   = self.oObject.text_size
 
-                    if oWidget.bIcon and self.bIcon:
+                    if oWidget.bIcon and self.bIcon and not bHasOwnFontSize:
                         oWidget.oObject.font_size = self.oObject.font_size
 
-                    if (not oWidget.bIcon) and (not self.bIcon):
+                    if (not oWidget.bIcon) and (not self.bIcon) and not bHasOwnFontSize:
                         oWidget.oObject.font_size = self.oObject.font_size
 
                     if (oWidget.bIcon) and (not self.bIcon):

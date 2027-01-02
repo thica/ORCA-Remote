@@ -12,6 +12,7 @@ from typing                            import Callable
 
 from copy                              import copy
 import random
+import re
 
 from xml.etree.ElementTree             import Element
 
@@ -65,7 +66,7 @@ class cWidgetBaseText(cWidgetBaseBase):
         self.uhTextAlign:str                            = 'center'
         self.uOrgFontIndex:str                          = self.uFontIndex
         self.uvTextAlign:str                            = 'top'
-        # the data: all captions, 0 = caption, 1 = secondcaption
+        # the data: all captions, 0 = caption (caption0), 1 = secondcaption (caption1), 2 = caption2 ...
         self.aCaptionItems:List[cCaptionItem]           = [cCaptionItem(uOrgCaption='',fTextFontSize=30,fIconFontSize=50)]
         # the display: number of the shown caption, and the caption as shown (vars replaced, icon converted to its character)
         self.iCaptionIndex:int                          = 0
@@ -92,10 +93,7 @@ class cWidgetBaseText(cWidgetBaseBase):
             fTextFontSize:float     =   self._ParseFontSize(uFontSize=uFontSize)
             fIconFontSize:float     =   self._ParseFontSize(uFontSize=uIconFontSize)
             self.aTextColor         =   GetColorFromHex(GetXMLTextAttribute (oXMLNode=oXMLNode,uTag='textcolor',bMandatory=False, vDefault=uColorUndefined))
-            self.aCaptionItems      = []
-            for uTag in ('caption','secondcaption'):
-                uOrgCaption:str     =   GetXMLTextAttribute (oXMLNode=oXMLNode,uTag=uTag,                       bMandatory=False, vDefault='')
-                self.aCaptionItems.append(cCaptionItem(uOrgCaption=uOrgCaption,fTextFontSize=fTextFontSize,fIconFontSize=fIconFontSize))
+            self._ParseCaptions(oXMLNode=oXMLNode,fTextFontSize=fTextFontSize,fIconFontSize=fIconFontSize)
             self.PrepareCaption(uCaption=self.aCaptionItems[0].uOrgCaption,iIndex=0)
             Globals.oTheScreen.oFonts.dUsedFonts[self.uFontIndex]=True
 
@@ -115,6 +113,35 @@ class cWidgetBaseText(cWidgetBaseBase):
         except Exception as e:
             LogError(uMsg='Error parsing widget from element (Text):['+self.uName+']',oException=e)
             return False
+
+    def _ParseCaptions(self,*,oXMLNode:Element,fTextFontSize:float,fIconFontSize:float) -> None:
+        """
+        Reads all captions: caption0, caption1, caption2 ... and the font sizes, which belong to a single caption: fontsize0, fontsize1 ...
+        caption is the same as caption0, secondcaption is the same as caption1, the numbered attribute has priority
+        """
+        dAliases:Dict[int,str] = {0:'caption',1:'secondcaption'}
+        iLastIndex:int         = 1
+        iIndex:int
+        uTag:str
+        uOrgCaption:str
+        uFontSize:str
+        oCaptionItem:cCaptionItem
+
+        for uTag in oXMLNode.attrib:
+            if re.fullmatch('caption[0-9]{1,2}',uTag):
+                iLastIndex = max(iLastIndex,int(uTag[7:]))
+
+        self.aCaptionItems = []
+        for iIndex in range(iLastIndex+1):
+            uOrgCaption  = ''
+            if iIndex in dAliases:
+                uOrgCaption = GetXMLTextAttribute(oXMLNode=oXMLNode,uTag=dAliases[iIndex],bMandatory=False,vDefault='')
+            uOrgCaption  = GetXMLTextAttribute(oXMLNode=oXMLNode,uTag=f'caption{iIndex}', bMandatory=False,vDefault=uOrgCaption)
+            uFontSize    = GetXMLTextAttribute(oXMLNode=oXMLNode,uTag=f'fontsize{iIndex}',bMandatory=False,vDefault='')
+            oCaptionItem = cCaptionItem(uOrgCaption=uOrgCaption,fTextFontSize=fTextFontSize,fIconFontSize=fIconFontSize)
+            if uFontSize != '':
+                oCaptionItem.SetFontSize(fFontSize=self._ParseFontSize(uFontSize=uFontSize))
+            self.aCaptionItems.append(oCaptionItem)
 
     def _ParseFontSize(self,*,uFontSize:str) -> float:
         """ Converts the font size of the xml attribute, uses the default of the widget type, if it is not given """
@@ -214,10 +241,6 @@ class cWidgetBaseText(cWidgetBaseBase):
     def UpdateWidget(self) -> bool:
         super().UpdateWidget()
         return self.ShowCaption(iIndex=0)
-
-    def UpdateWidgetSecondCaption(self) -> bool:
-        super().UpdateWidgetSecondCaption()
-        return self.ShowCaption(iIndex=1)
 
     def SetCaption(self,uCaption:str) -> bool:
         """ Sets a new (first) caption and shows it. If the caption is bound to a var, the next update shows the var again """

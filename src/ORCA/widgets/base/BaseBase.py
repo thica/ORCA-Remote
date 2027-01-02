@@ -75,9 +75,6 @@ class cWidgetBaseBase:
     def UpdateWidget(self) -> bool:
         # dummy
         return True
-    def UpdateWidgetSecondCaption(self) -> bool:
-        # dummy
-        return True
     def SetWidgetFontStyle(self,bBold:Union[bool,None],bItalic:Union[bool,None],uColor:Union[str,None]) -> bool:
         # dummy
         return True

@@ -209,6 +209,10 @@
       <action name="Show First  Caption" string="call HideSecondCaption" condition="$var(Status_Second_Caption_Page_Icons)==0" />
     </action>
 
+    <action name="Show Caption Page_Buttons2">
+      <action name="Show one of the three captions" string="updatewidget" widgetname="Button Three Captions" option="$par(captionindex)" />
+    </action>
+
 
 
 
