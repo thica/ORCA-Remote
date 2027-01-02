@@ -206,7 +206,7 @@
 
     <action name="$dvar(definition_alias_fritz_sm_heating)_GetDevicesForRoomIndex">
         <action name="Save the roomindex" string="setvar roomindex=$par(roomindex)" />
-        <action name="Delete array" string="modifyvar" varname="$dvar(definition_alias_fritz_sm_heating)_device_id[[]" operator="delete" />
+        <action name="Delete array" string="modifyvar" varname="$dvar(definition_alias_fritz_sm_heating)_device_id[]" operator="delete" />
         <action name="Delete array" string="modifyvar" varname="$dvar(definition_alias_fritz_sm_heating)_device_ain[]" operator="delete" />
         <action name="Delete array" string="modifyvar" varname="$dvar(definition_alias_fritz_sm_heating)_device_name[]" operator="delete" />
         <action name="Delete array" string="modifyvar" varname="$dvar(definition_alias_fritz_sm_heating)_device_temperature_current[]" operator="delete" />
