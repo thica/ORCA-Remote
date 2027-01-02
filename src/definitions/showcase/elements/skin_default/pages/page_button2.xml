@@ -11,8 +11,6 @@
 
     <element name='Frame' type='ANCHOR' posx='center' posy='%40' width='%90' height='%70' >
 
-        <element name='Picture Device' type='BUTTON' posx='%90' posy='top' width='%5' height='of:width:self' caption='pic:icon_service_primevideo_transparent' />
-
         <element name="Text Style 1"        type="TEXTFIELD" posx="left" posy="top"             height="%5" caption="Buttons: Firstcaption: Icons, SecondCaption Text" vtextalign='top' htextalign='left'  fontsize='%h80' />
         <element name="Anchor Gap Master"   type="ANCHOR"    posx="left" posy="of:bottom:last"  height="%2"  />
 
@@ -21,7 +19,7 @@
         <element name='Button 02' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='icon:media_play'                           secondcaption='$lvar(1004)'/>
         <element name='Button 03' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='icon:media_pause'                          secondcaption='$lvar(1006)'/>
         <element name='Button 04' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='icon:media_stop'                           secondcaption='$lvar(1007)' />
-        <element name='Button 05' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='icon:media_record color:$var(red)'         secondcaption='$lvar(1012)' />
+        <element name='Button 05' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='icon:media_record color:$var(red)'         secondcaption='$lvar(1012)' textcolor1='$var(red)' />
         <element name='Button 06' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='icon:media_skip_back'                      secondcaption='$lvar(1009)' />
         <element name='Button 07' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='icon:media_skip_next'                      secondcaption='$lvar(1008)' />
         <element name='Button 08' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='icon:media_fast_rewind'                    secondcaption='$lvar(1011)' />
@@ -76,12 +74,13 @@
         <element name='Button 32' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1004)' secondcaption='icon:media_play'                           />
         <element name='Button 33' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1006)' secondcaption='icon:media_pause'                          />
         <element name='Button 34' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1007)' secondcaption='icon:media_stop'                           />
-        <element name='Button 35' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1012)' secondcaption='icon:media_record color:$var(red)'         />
+        <element name='Button 35' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1012)' secondcaption='icon:media_record color:$var(red)' textcolor='$var(red)'         />
         <element name='Button 36' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1009)' secondcaption='icon:media_skip_back'                      />
         <element name='Button 37' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1008)' secondcaption='icon:media_skip_next'                      />
         <element name='Button 38' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1011)' secondcaption='icon:media_fast_rewind'                    />
-        <element name='Button 39' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1028)' secondcaption='icon:media_fast_forward'                   />
-        <element name='Button 40' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1031)' secondcaption='icon:media_shuffle_toggle'                 />
+        <element name='Button 39' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1010)' secondcaption='icon:media_fast_forward'                   />
+        <element name='Button 40' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1028)' secondcaption='icon:media_shuffle_toggle'                 />
+        <element name='Button 41' type='BUTTON' posx='of:right:last' posy='of:top:last'         width='%5' height='of:width:self' picturenormal='button square*' fontsize='%h30' iconfontsize='%h70' caption='$lvar(1031)' secondcaption='icon:media_repeat_toggle'                  />
 
        <element name="Anchor Gap"     type="ANCHOR"    posx="left" posy="of:bottom:last"       height="%3"  />
        <element name="Text Style 2"   type="TEXTFIELD" posx="left" posy="of:bottom:last"       height="%5" caption="Dropdowns" vtextalign='top' htextalign='left'  fontsize='%h80' />
