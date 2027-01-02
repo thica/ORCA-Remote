@@ -65,7 +65,7 @@ class cWidgetTextInput(cWidgetTextField):
         self.uDestVar = GetXMLTextAttribute(oXMLNode=oXMLNode,uTag='destvar', bMandatory=False,vDefault='inputstring')
         uTmp:str = GetVar(uVarName = self.uDestVar)
         if uTmp:
-            self.uCaption=uTmp
+            self.oCaptionItem.uCaption=uTmp
         return bRet
 
     def Create(self,oParent:Widget) -> bool:

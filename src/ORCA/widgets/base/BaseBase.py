@@ -31,7 +31,6 @@ class cWidgetBaseBase:
         self.fOrgOpacity:float                         = 1.0
         self.fRationX:float                            = 1.0
         self.fRationY:float                            = 1.0
-        self.fScale:float                              = 1.0
         self.iAnchorHeight:int                         = 0
         self.iAnchorPosX:int                           = 0
         self.iAnchorPosY:int                           = 0

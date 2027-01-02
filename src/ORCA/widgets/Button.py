@@ -108,18 +108,24 @@ class cWidgetButton(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBaseBas
             self.SetPicturePressed  (GetXMLTextAttribute(oXMLNode=oXMLNode,uTag='picturepressed', bMandatory=False, vDefault=''))
             #self.SetPictureDisabled (GetXMLTextAttribute(oXMLNode,'picturedisabled',    False,''))
             self.bAutoHide  = GetXMLBoolAttribute(oXMLNode=oXMLNode,uTag='autohide',bMandatory=False,bDefault=False)
-            if self.uCaption.startswith('pic:'):
-                self.SetPictureNormal(self.uCaption[4:])
-                self.uCaption=''
+            if self.oCaptionItem.uCaption.startswith('pic:'):
+                self.SetPictureNormal(self.oCaptionItem.uCaption[4:])
+                self.oCaptionItem.uCaption=''
 
             if self.bAutoHide:
-                if self.uCaption == '':
+                if self.oCaptionItem.uCaption == '':
                     self.EnableWidget(bEnable=False)
             if not str(self.oFnButtonPictureNormal).rfind('*')==-1:
                 if self.oFnButtonPicturePressed.IsEmpty():
                     self.oFnButtonPicturePressed.ImportFullPath(uFnFullName=str(self.oFnButtonPictureNormal).replace('*',' pressed'))
                 self.oFnButtonPictureNormal.ImportFullPath(uFnFullName=str(self.oFnButtonPictureNormal).replace('*',' normal'))
         return bRet
+
+    def DisplayCaption(self,*,uCaption:str,iIndex:int) -> bool:
+        """ Shows the given text or icon. A picture as caption is the picture of the button, and not shown as text """
+        if self._ReplaceCaptionVars(uCaption=uCaption).startswith('pic:'):
+            uCaption = ''
+        return super().DisplayCaption(uCaption=uCaption,iIndex=iIndex)
 
     # noinspection PyUnusedLocal
     def SetPictureNormal(self,uPictureNormal:str,bClearCache:bool=False) -> bool:
@@ -128,7 +134,6 @@ class cWidgetButton(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBaseBas
             self.oFnButtonPictureNormal.ImportFullPath(uFnFullName=uPictureNormal)
         if self.oObject:
             self.oObject.background_normal  =  ToAtlas(oFileName=self.oFnButtonPictureNormal)
-            # self.SetCaption(self.uCaption)
         return True
 
     def SetPicturePressed(self,uPicturePressed:str) -> bool:

@@ -55,7 +55,7 @@ class cWidgetDropDown(cWidgetButton):
     |fixed: needs to be "DROPDOWN". Capital letters!
     |-
     |captions
-    |List of captions for all option buttons. This is a comma separated list. You can pass $DIRLIST[mypath] as captions, which then expands to the list of folders within that path. You can pass an array of variables as well. In this case, you need to pass the variable name (without $var() (MyBottonText:::Myarray[]). Each of the elements will be seen as a variable, which will be expanded at runtime. The option buttons use fontsize and iconfontsize, the numbered font sizes (fontsize0, fontsize1 ...) are used for the captions of the dropdown itself only
+    |List of captions for all option buttons. This is a comma separated list. You can pass $DIRLIST[mypath] as captions, which then expands to the list of folders within that path. You can pass an array of variables as well. In this case, you need to pass the variable name (without $var() (MyBottonText:::Myarray[]). Each of the elements will be seen as a variable, which will be expanded at runtime. The option buttons use fontsize and iconfontsize, the font sizes of further captions (fontsize1, fontsize2 ...) are used for the dropdown itself only
     |-
     |actions
     |List of actions for each option button. This is a comma separated list. This list must match the numer of captions. If you do not want to bind a caption, leave it as a comma seperated empty list (e.g. ",,,,"). If you pass only one action, than this will be called for all events. In all cases, a function var will be passed with the value of the selected option. (eg. MYACTION_parameter_DROPDOWNVALUE)
@@ -128,13 +128,9 @@ class cWidgetDropDown(cWidgetButton):
 
     def Create(self, oParent: Widget) -> bool:
 
-        bHasOwnFontSize:bool = any(oItem.bHasOwnFontSize for oItem in self.aCaptionItems)
-
         del self.aDropDownButtons[:]
 
         try:
-            # fontsize0 belongs to the caption of the dropdown, not to the option buttons
-            self.oXMLNode.attrib.pop('fontsize0',None)
             self.GetCaptions()
             if self.GetActions():
                 for num in range(len(self.aCaptions)):
@@ -176,7 +172,7 @@ class cWidgetDropDown(cWidgetButton):
                 #self.dismiss_on_select=True
 
                 if self.bSorted:
-                    self.aDropDownButtons = sorted(self.aDropDownButtons, key=lambda oDropDownButtons: ReplaceVars(oDropDownButtons.uCaption))
+                    self.aDropDownButtons = sorted(self.aDropDownButtons, key=lambda oDropDownButtons: ReplaceVars(oDropDownButtons.oCaptionItem.uCaption))
 
                 for oWidget in self.aDropDownButtons:
                     oWidget.Create(oParent)
@@ -184,13 +180,10 @@ class cWidgetDropDown(cWidgetButton):
                     oWidget.oObject.size        = self.oObject.size
                     oWidget.oObject.text_size   = self.oObject.text_size
 
-                    if oWidget.bIcon and self.bIcon and not bHasOwnFontSize:
+                    # a font size, which is given for the shown caption only, is not used for the option buttons
+                    if oWidget.oCaptionItem.bIcon == self.oCaptionItem.bIcon and not self.oCaptionItem.bHasOwnFontSize:
                         oWidget.oObject.font_size = self.oObject.font_size
-
-                    if (not oWidget.bIcon) and (not self.bIcon) and not bHasOwnFontSize:
-                        oWidget.oObject.font_size = self.oObject.font_size
-
-                    if (oWidget.bIcon) and (not self.bIcon):
+                    elif oWidget.oCaptionItem.bIcon:
                         oWidget.oObject.font_size = oWidget.CalcFontSize()
 
 
@@ -228,24 +221,21 @@ class cWidgetDropDown(cWidgetButton):
         uCaptions: str
 
         del self.aDropDownButtons[:]
-        #if self.uCaption.endswith('[]'):
-        if '[]' in self.uCaption:
-            aCaptions           = self.uCaption.split(':::')
-            self.uCaption       = aCaptions[0]
+        if '[]' in self.oCaptionItem.uCaption:
+            aCaptions           = self.oCaptionItem.uCaption.split(':::')
             uCaptions           = aCaptions[1]
             self.aCaptions      = Var_GetArray(uCaptions , 1)
             self.aCaptions      = ['$var('+item+')' for item in self.aCaptions]
-            self.DisplayCaption(uCaption=self.uCaption,iIndex=self.iCaptionIndex)
-        elif ':::' in self.uCaption:
-            aCaptions           = self.uCaption.split(':::')
-            self.uCaption       = aCaptions[0]
+            self.DisplayCaption(uCaption=aCaptions[0],iIndex=self.iCaptionIndex)
+        elif ':::' in self.oCaptionItem.uCaption:
+            aCaptions           = self.oCaptionItem.uCaption.split(':::')
             self.aCaptions      = aCaptions[1:]
             # the captions are parsed again on each update, so the action list needs to be kept
             if self.uActionName != '':
                 self.uActionNames = self.uActionName
                 self.uActionName  = ''
             self.aActionNames   = ReplaceVars(self.uActionNames).split(':::')
-            self.DisplayCaption(uCaption=self.uCaption,iIndex=self.iCaptionIndex)
+            self.DisplayCaption(uCaption=aCaptions[0],iIndex=self.iCaptionIndex)
         else:
             if self.aCaptions[0].startswith('$DIRLIST['):
                 oPath:cPath = cPath(self.aCaptions[0][9:-1])
@@ -274,7 +264,7 @@ class cWidgetDropDown(cWidgetButton):
         instance.uTapType='up'
         instance.oOrcaWidget.On_Button_Down(instance)
         if self.bSetCaption:
-            if instance.oOrcaWidget.bIcon:
+            if instance.oOrcaWidget.oCaptionItem.bIcon:
                 # not the text, as an icon is already converted to its character there
                 self.SetCaption(ReplaceVars(instance.oOrcaWidget.aCaptionItems[0].uOrgCaption))
             else:
@@ -295,12 +285,12 @@ class cWidgetDropDown(cWidgetButton):
             return True
         if iIndex == 0:
             self.aActionNames = copy(self.aOrgActionNames)
-        self.iCaptionIndex = iIndex
-        self.uCaption      = uCaption
+        self.DisplayCaption(uCaption=uCaption.split(':::')[0],iIndex=iIndex)
+        if ':::' in uCaption:
+            # the list will be read on create
+            self.oCaptionItem.uCaption = uCaption
         if self.oObject:
             self.Create(self.oParent)
-            # not self.uCaption, as an icon is already converted to its character there
-            return self.DisplayCaption(uCaption=uCaption.split(':::')[0],iIndex=iIndex)
         return True
 
     def EnableWidget(self, *, bEnable:bool) -> bool:

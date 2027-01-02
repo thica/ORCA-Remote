@@ -73,7 +73,7 @@ class cWidgetFileViewer(cWidgetBase,cWidgetBaseText,cWidgetBaseBase):
         """ loads a file to show """
         oFn = cFileName(ReplaceVars(self.uShowFileName))
         Logger.debug(f'Reading File: {oFn}')
-        self.uCaption=oFn.Load()
+        self.oCaptionItem.uCaption=oFn.Load()
 
     def Create(self,oParent:Widget) -> bool:
         """ creates the Widget """
@@ -87,7 +87,7 @@ class cWidgetFileViewer(cWidgetBase,cWidgetBaseText,cWidgetBaseBase):
         if self.oObject is  None:
             return
         self.LoadFile()
-        self.oObject.text   =   self.uCaption
+        self.oObject.text   =   self.oCaptionItem.uCaption
 
     def EnableWidget(self, *, bEnable:bool) -> bool:
         super(cWidgetFileViewer, self).EnableWidget(bEnable=bEnable)

@@ -59,10 +59,10 @@ class cWidgetTextField(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBase
     |The size for the font. This is a virtual font size, which is scaled to fit to the physical screen. If not fontsize if given, the default skin fontsize is used.
     |-
     |iconfontsize
-    |The size for the font if an icon is shown. This is a virtual font size, which is scaled to fit to the physical screen.
+    |The size for the font if an icon is shown. This is a virtual font size, which is scaled to fit to the physical screen. Only required, if the caption could be either a text or an icon (eg. if it comes from a variable, or for the options of a dropdown), otherwise it is sufficient to use fontsize. If not given, fontsize is used.
     |-
-    |fontsize0, fontsize1, fontsize2 ...
-    |The size for the font of a single caption (caption0, caption1, caption2 ...), regardless if it is a text or an icon. If not given, fontsize is used for a text and iconfontsize is used for an icon.
+    |fontsize1, fontsize2 ...
+    |The size for the font of a further caption (caption1, caption2 ...), regardless if it is a text or an icon. If not given, fontsize is used for a text and iconfontsize is used for an icon. "fontsize" is the same as "fontsize0".
     |-
     |textcolor
     |The color of the text in hexedecimal RGBA format. It has to start with a pound sign (eg: #ff00ffff). Please use only low capital chars. If not textcolor if given, the default skin textcolor is used.
@@ -75,6 +75,9 @@ class cWidgetTextField(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBase
     |-
     |caption0, caption1, caption2 ...
     |A widget can have several captions, only one of them is shown. The first one (caption0) is shown when the page is created, use the option of the action updatewidget to show another one. "caption" is the same as "caption0" and "secondcaption" is the same as "caption1". If both are given, the numbered attribute is used. Each caption should either be a text or an icon, and should not change between them.
+    |-
+    |bold1, italic1, textcolor1, fontid1, htextalign1, vtextalign1, shorten1, lines1 ...
+    |The text attributes of a further caption (caption1, caption2 ...). If not given, the attribute of the first caption is used. An attribute without a number is the same as the attribute with the number 0 (eg. "bold" is the same as "bold0").
     |-
     |clock
     |If you set this attribute to "1", the widget will show the current time. Time format will come from the language settings (in future versions)
