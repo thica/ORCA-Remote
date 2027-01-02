@@ -19,7 +19,6 @@ def ParseDictAll(*,vObj:Union[List,Dict],uPrefix:str) -> Dict[str,str]:
     """Returns all values from a nested JSON"""
     iLevel:int               = 0
     dResult:Dict[str,str]    = {}
-    iOrgLevel:int
 
     # noinspection PyShadowingNames
     def Extract(vObj:Union[List,Dict], dResult:Dict[str,str],uPrefix:str,iLevel:int):
@@ -27,31 +26,23 @@ def ParseDictAll(*,vObj:Union[List,Dict],uPrefix:str) -> Dict[str,str]:
         iLevel += 1
         uFoundKey:str
         vValue:Union[List,Dict,str]
-        uResult:str
 
         if isinstance(vObj, dict):
             for uFoundKey, vValue in vObj.items():
                 if isinstance(vValue, dict):
                     Extract(vValue, dResult, uPrefix+'_'+uFoundKey,iLevel)
-                elif isinstance(vValue,list) and len(vValue) > 0 and isinstance(vValue[0], (dict,list)):
-                    iIndex:int=0
-                    for vValue2 in vValue:
-                        # Extract(vValue2, dResult, uPrefix+'_'+uFoundKey,iLevel)
-                        Extract(vValue2, dResult, f'{uPrefix}_{uFoundKey}[{iIndex:d}]', iLevel)
-                        iIndex+=1
                 elif isinstance(vValue,list):
-                    iIndex:int=0
-                    for uResult in vValue:
-                        dResult[f'{uPrefix}_{uFoundKey}[{iIndex:d}]'] = ToUnicode(uResult)
-                        iIndex+=1
+                    Extract(vValue, dResult, f'{uPrefix}_{uFoundKey}', iLevel)
                 else:
                     dResult[f'{uPrefix}_{uFoundKey}']=ToUnicode(vValue)
         elif isinstance(vObj, list):
             iIndex:int=0
             for vItem in vObj:
-                iOrgLevel =  iLevel
-                Extract(vItem, dResult, f'[{uPrefix}{iIndex:d}]', iLevel - 1)
-                iLevel = iOrgLevel
+                if isinstance(vItem, (dict,list)):
+                    Extract(vItem, dResult, f'{uPrefix}[{iIndex:d}]', iLevel)
+                else:
+                    dResult[f'{uPrefix}[{iIndex:d}]'] = ToUnicode(vItem)
+                iIndex+=1
         return dResult
     return Extract(vObj, dResult, uPrefix,iLevel)
 
@@ -79,7 +70,11 @@ def ParseDictKeyTree(*,vObj:Union[List,Dict], aKeys:List) -> List:
             if isinstance(vObj, dict):
                 for uFoundKey, vValue in vObj.items():
                     if MatchWildCard(uValue=uFoundKey,uMatchWithWildCard=uSearchKey):
-                        if isinstance(vValue, dict):
+                        if iLevel<len(aKeys):
+                            # there are more keys to find: a simple value is not the searched one
+                            if isinstance(vValue, (dict,list)):
+                                Extract(vValue, aResult, aKeys,iLevel)
+                        elif isinstance(vValue, dict):
                             Extract(vValue, aResult, aKeys,iLevel)
                         elif isinstance(vValue,list) and len(vValue) > 0 and isinstance(vValue[0], (dict,list)):
                             Extract(vValue, aResult, aKeys,iLevel)

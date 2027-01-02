@@ -99,7 +99,7 @@ class cEventActionsScriptsAndInterfaces(cEventActionBase):
         |Local destination var for parsed result
         |-
         |parseoption
-        |Option, how to parse the result (eg store, split,tokenize...)
+        |Option, how to parse the result (eg store, json, dict, xml, list, tokenize...)
         |-
         |parseflags
         |Flags for parser

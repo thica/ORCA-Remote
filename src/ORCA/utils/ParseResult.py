@@ -8,6 +8,7 @@ from typing import List
 from typing import Dict
 from typing import Any
 
+import  ast
 import  tokenize
 import  token
 from    io import StringIO
@@ -24,6 +25,8 @@ from    ORCA.utils.ParseDict    import ParseDictAny
 from    ORCA.utils.ParseDict    import ParseDictAll
 from    ORCA.vars.Replace       import ReplaceVars
 from    ORCA.vars.Access        import SetVar
+from    ORCA.vars.Access        import DelVar
+import  ORCA.vars.Globals
 
 class cResultParser:
     """ Object to parse results
@@ -31,8 +34,8 @@ class cResultParser:
 
     L = we parse a list of getvars
     U = Undefined we Parse the first Value
+    A = We store all found values as an array
     E = We parse and extend the complete dict/xml
-
 
     """
     def __init__(self):
@@ -40,7 +43,6 @@ class cResultParser:
         self.uContext:str                   = ''
         self.uGlobalDestVar:str             = ''
         self.uLocalDestVar:str              = ''
-        self.uParseResultOption:str         = ''
         self.uGlobalParseResultOption:str   = ''
         self.uGlobalTokenizeString:str      = ''
 
@@ -48,7 +50,6 @@ class cResultParser:
         """ The Main Parse Function """
         self.uGlobalDestVar         = uGlobalDestVar
         self.uLocalDestVar          = uLocalDestVar
-        self.uGlobalTokenizeString  = uTokenizeString
 
         if 'L' in uParseResultFlags:
             aTmpGetVar:List        = ToList(uGetVar)
@@ -57,13 +58,16 @@ class cResultParser:
             uRet1:str=''
             uRet2:str=''
             for iIndex, uGetVar in enumerate(aTmpGetVar):
+                # a value without a destination var is not stored
+                self.uLocalDestVar  = ''
+                self.uGlobalDestVar = ''
                 if iIndex < len(aTmpLocalDestVar):
                     self.uLocalDestVar = aTmpLocalDestVar[iIndex]
                 if iIndex < len(aTmpGlobalDestVar):
                     self.uGlobalDestVar = aTmpGlobalDestVar[iIndex]
                 uRet1,uRet2 = self.ParseSingle(uResponse=uResponse,uGetVar=uGetVar,uParseResultOption=uParseResultOption,uTokenizeString=uTokenizeString,uParseResultFlags=uParseResultFlags)
-                self.uLocalDestVar          = uLocalDestVar
-                self.uGlobalTokenizeString  = uTokenizeString
+            self.uLocalDestVar  = uLocalDestVar
+            self.uGlobalDestVar = uGlobalDestVar
             return uRet1,uRet2
         return self.ParseSingle(uResponse=uResponse,uGetVar=uGetVar,uParseResultOption=uParseResultOption,uTokenizeString=uTokenizeString,uParseResultFlags=uParseResultFlags)
 
@@ -79,6 +83,34 @@ class cResultParser:
             SetVar(uVarName = self.uGlobalDestVar+uAddName, oVarValue = uValue)
             SetVar(uVarName = 'RESULT', oVarValue = uValue)
             SetVar(uVarName = 'GLOBALDESTVAR', oVarValue = self.uGlobalDestVar+uAddName)
+
+    def _SetVarArray(self,aValues:List,uDebugMessage:str)->None:
+        """ Sets the vars as an array (var[0], var[1], ...), elements of a previous result are deleted """
+        uLocalDestVar:str  = self.uLocalDestVar
+        uGlobalDestVar:str = ReplaceVars(self.uGlobalDestVar)
+
+        self._DelArrayElements(uVarName=uLocalDestVar, uContext=self.uContext)
+        self._DelArrayElements(uVarName=uGlobalDestVar)
+
+        for iIndex, vValue in enumerate(aValues):
+            if uLocalDestVar:
+                self.uLocalDestVar = f'{uLocalDestVar}[{iIndex}]'
+            if uGlobalDestVar:
+                self.uGlobalDestVar = f'{uGlobalDestVar}[{iIndex}]'
+            self._SetVar(ToUnicode(vValue),uDebugMessage)
+        self.uLocalDestVar  = uLocalDestVar
+        self.uGlobalDestVar = uGlobalDestVar
+
+    # noinspection PyMethodMayBeStatic
+    def _DelArrayElements(self,*,uVarName:str,uContext:str='')->None:
+        """ Deletes the direct elements of an array (var[0]), but not the sub elements (var[0]_name) """
+        if uVarName == '':
+            return
+        uVarName = ReplaceVars(uVarName)
+        uPrefix:str = f'{uContext}{uVarName}['
+        for uName in list(ORCA.vars.Globals.dUserVars):
+            if uName.startswith(uPrefix) and uName.find(']',len(uPrefix)) == len(uName)-1:
+                DelVar(uVarName=uName)
 
     def SetVar2(self, uValue:str, uLocalDestVar:str, uGlobalDestVar:str, uDebugMessage:str, uAddName:str='')->None:
         """ As _SetVar, but with given var names """
@@ -134,47 +166,52 @@ class cResultParser:
     def _Parse_Tokenize(self,uResponse:str,uGetVar:str,uParseResultTokenizeString:str)->Tuple[str,str]:
         """ tokenizes the result """
         uCmd:str = ''
+        uResponse = ToUnicode(uResponse)
         if uResponse == '':
             self._SetVar(uResponse,'_Parse_Tokenize: Storing Empty Response')
             return uGetVar,uResponse
-        else:
-            aLines:List = uResponse.splitlines()
-            for uLine in aLines:
-                if uParseResultTokenizeString == '':
-                    uParseResultTokenizeString=self.uGlobalTokenizeString
-                tResp:Tuple[str]=uLine.split(uParseResultTokenizeString)
-                if len(tResp) == 2:
-                    uResponse:str   = tResp[1]
-                    uCmd:str        = tResp[0]
-                    self._SetVar(uResponse,'Tokenized one result',uCmd)
-                elif len(tResp)>2:
-                    i:int = 1
-                    while i < len(tResp):
-                        uResponse:str   = tResp[1]
-                        uCmd:str        = tResp[0]
-                        self._SetVar(uResponse,'Tokenized multi results',uCmd+"_"+ToUnicode(i))
-                        i+= 1
-                else:
-                    self._SetVar(uResponse,'No Tokens found, storing result')
+
+        if uParseResultTokenizeString == '':
+            uParseResultTokenizeString = self.uGlobalTokenizeString
+        if uParseResultTokenizeString == '':
+            uParseResultTokenizeString = ':'
+
+        for uLine in uResponse.splitlines():
+            aResp:List[str] = uLine.split(uParseResultTokenizeString)
+            if len(aResp) > 1:
+                uCmd      = aResp[0]
+                uResponse = aResp[1]
+            if len(aResp) == 2:
+                self._SetVar(uResponse,'Tokenized one result',uCmd)
+            elif len(aResp) > 2:
+                for iIndex in range(1,len(aResp)):
+                    self._SetVar(aResp[iIndex],'Tokenized multi results',f'{uCmd}_{iIndex}')
+            else:
+                self._SetVar(uResponse,'No Tokens found, storing result')
         return uCmd,uResponse
 
     def _Parse_Json(self,uResponse:str,uGetVar:str,uParseResultFlags:str)->Tuple[str,str]:
         """ parses the result a json """
-        uResponse:str       = ToUnicode(uResponse)
-        tJsonResponse:Dict  = {}
+        uResponse:str = ToUnicode(uResponse)
+        vJsonResponse:Any
+
+        if uResponse.strip() == '':
+            self.ShowDebug('Empty response, nothing to parse')
+            return '',''
 
         try:
-            tJsonResponse = json.loads(uResponse)
-        except:
-            uResponse=fixLazyJsonWithComments(uResponse)
+            vJsonResponse = json.loads(uResponse)
+        except Exception:
             try:
-                tJsonResponse = json.loads(uResponse)
+                vJsonResponse = json.loads(fixLazyJsonWithComments(uResponse))
             except Exception:
-                if 'u\'' in uResponse:
-                    uResponse     = uResponse.replace('u\'', '\'')
-                    uResponse     = uResponse.replace('"', '\'')
-                    tJsonResponse = json.loads(uResponse)
-        return self._Parse_Dict(uResponse=tJsonResponse,uGetVar=uGetVar,uParseResultFlags=uParseResultFlags)
+                try:
+                    # python syntax, eg u'text'
+                    vJsonResponse = ast.literal_eval(uResponse.strip())
+                except Exception:
+                    self.ShowError(f'Response is not a valid json string, vars are not changed: {uResponse[:200]}')
+                    return '',''
+        return self._Parse_Dict(uResponse=vJsonResponse,uGetVar=uGetVar,uParseResultFlags=uParseResultFlags)
 
     def _Parse_Dict(self,uResponse:Any,uGetVar:str,uParseResultFlags:str)->Tuple[str,str]:
         """ parses the result as dict """
@@ -183,16 +220,28 @@ class cResultParser:
         #some hacks, if got the wrng response types
         if not isinstance(uResponse,dict):
             if isinstance(uResponse,str):
-                if len(uResponse)>0:
-                    if uResponse[0]!="{":
-                        Logger.warning(f"cResultParser _Parse_Dict a string instead of a dict given {uResponse}")
-                        return uGetVar,uResponse
-            if isinstance(uResponse,int):
+                uText:str = uResponse.strip()
+                if uText == '':
+                    self.ShowDebug('Empty response, nothing to parse')
+                    return '',''
+                if uText[0] == '[':
+                    uResponse = ToList(uText)
+                elif uText[0] == '{':
+                    uResponse = ToDic(uText)
+                    if not uResponse and uText[1:-1].strip() != '':
+                        # invalid response: ToDic has logged the error, the vars are not changed
+                        return '',''
+                else:
+                    Logger.warning(f"cResultParser _Parse_Dict a string instead of a dict given {uResponse}")
+                    return uGetVar,uResponse
+            if isinstance(uResponse,(int,float)):
                 Logger.warning(f"cResultParser _Parse_Dict an int instead of a dict given {uResponse}")
                 return uGetVar, str(uResponse)
 
-            uResponse = ToDic(uResponse)
-        if isinstance(uResponse,dict):
+            # Flag E uses the first element of a list only
+            if not isinstance(uResponse,list) or 'E' in uParseResultFlags:
+                uResponse = ToDic(uResponse)
+        if isinstance(uResponse,(dict,list)):
             if 'U' in uParseResultFlags:
                 aResult = ParseDictAny(vObj=uResponse,uSearchKey=uGetVar)
             else:
@@ -208,28 +257,21 @@ class cResultParser:
                         self._SetVar(uValue, 'Dictionary value')
                     self.uLocalDestVar  = uLocalDestVar
                     self.uGlobalDestVar = uGlobalDestVar
-                    aResult=[]
+                    return uGetVar,uResult
                 else:
-                    aResult = ParseDictKeyTree(vObj=uResponse, aKeys=ToList(uGetVar))
+                    # ToList converts numbers, but the keys are always text
+                    aResult = ParseDictKeyTree(vObj=uResponse, aKeys=[ToUnicode(vKey) for vKey in ToList(uGetVar)])
 
             if aResult:
                 if not "A" in uParseResultFlags:
                     uResult = ToUnicode(aResult[0])
                     self._SetVar(uResult,'Dictionary value')
                 else:
-                    iIndex = 0
-                    uLocalDestVar  = self.uLocalDestVar
-                    uGlobalDestVar = self.uGlobalDestVar
-                    for uResult in aResult:
-                        if uLocalDestVar:
-                            self.uLocalDestVar = uLocalDestVar + '[%d]' % iIndex
-                        if uGlobalDestVar:
-                            self.uGlobalDestVar = uGlobalDestVar + '[%d]' % iIndex
-                        self._SetVar(uResult, 'Dictionary value')
-                        iIndex += 1
-                    self.uLocalDestVar  = uLocalDestVar
-                    self.uGlobalDestVar = uGlobalDestVar
+                    self._SetVarArray(aResult,'Dictionary value')
+                    uResult = ToUnicode(aResult[-1])
             else:
+                if "A" in uParseResultFlags:
+                    self._SetVarArray([],'Dictionary value')
                 self._SetVar(uResult, 'Dictionary value')
             return uGetVar,uResult
         else:
@@ -243,28 +285,19 @@ class cResultParser:
             return '', ''
 
         dResponse = XMLToDic(uResponse)
+        if not dResponse:
+            # invalid xml: XMLToDic has logged the error, the vars are not changed
+            return '',''
         return self._Parse_Dict(uResponse=dResponse,uGetVar=uGetVar,uParseResultFlags=uParseResultFlags)
 
 
     def _Parse_List(self,uResponse:Any)->Tuple[str,str]:
         """ parses the result as list """
-        aResult:List = ToList(uResponse)
-        uResult=ToUnicode(uResponse)
-        if len(aResult)==0:
+        uResult:str = ToUnicode(uResponse)
+        if uResult.strip() == '':
+            self.ShowDebug('Empty response, nothing to parse')
             return '', uResult
-        i=0
-
-        uLocalDestVar = self.uLocalDestVar
-        uGlobalDestVar = self.uGlobalDestVar
-        for uValue in aResult:
-            if uLocalDestVar:
-                self.uLocalDestVar = f"{uLocalDestVar}[{i}]"
-            if uGlobalDestVar:
-                self.uGlobalDestVar = f"{uGlobalDestVar}[{i}]"
-            self._SetVar(uValue, 'List value')
-            i+=1
-        self.uLocalDestVar = uLocalDestVar
-        self.uGlobalDestVar = uGlobalDestVar
+        self._SetVarArray(ToList(uResponse),'List value')
         return '', uResult
 
     def ShowDebug(self,uMsg:str) ->str:
@@ -317,9 +350,11 @@ def fixLazyJsonWithComments (in_text):
 
         # ignore multi line comments
         if mline_comment:
-            if (last_token == '*') and (tokval == '/'):
+            if last_token.endswith('*') and tokval == '/':
                 mline_comment = False
-                last_token = tokval
+                last_token    = ''
+            else:
+                last_token    = tokval
             continue
 
         # fix unquoted strings
@@ -344,49 +379,13 @@ def fixLazyJsonWithComments (in_text):
             continue
 
         # detect multiline comments
-        elif last_token == '/' and tokval == '*':
+        elif last_token == '/' and tokval.startswith('*'):
             result.pop() # remove previous token
             mline_comment = True
+            last_token    = ''
             continue
 
         result.append((tokid, tokval))
         last_token = tokval
 
     return tokenize.untokenize(result)
-
-def FindNameSpace(uVar:str)-> Tuple:
-    """ Helper function for xml to find the namespace """
-    uNS:str   = ''
-    uRet:str  = uVar
-    iPos:int  = uVar.find('}')
-    if iPos != -1:
-        uNS  = uVar[:iPos+1]
-        uRet = uVar[iPos+1:]
-    else:
-        iPos = uVar.find(':')
-        if iPos != -1:
-            uNS  = uVar[:iPos+1]
-            uRet = uVar[iPos+1:]
-    return uNS,uRet
-
-def RemoveNameSpaceFromVar(uVar:str)-> str:
-    """ Helper function for xml to remove the namespace """
-    uRet:str = uVar
-    iPos:int = uVar.find('}')
-    if iPos != -1:
-        uRet = uVar[iPos+1:]
-    else:
-        iPos = uVar.find(':')
-        if iPos !=-1:
-            uRet = uVar[iPos+1:]
-    return uRet
-
-def RemoveNameSpaceFromXml(doc, ns)-> None:
-    """ Remove namespace in the given document in place. """
-    nsl = len(ns)
-    for elem in doc.getiterator():
-        if elem.tag.startswith(ns):
-            elem.tag = elem.tag[nsl:]
-        # noinspection PyProtectedMember
-        for oChild in elem._children:
-            RemoveNameSpaceFromXml(oChild, ns)

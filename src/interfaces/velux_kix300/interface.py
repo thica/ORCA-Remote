@@ -227,7 +227,8 @@ class cInterface(cBaseInterFace):
                             aResult:List = []
                             for oRoom in oSetting.oDevice.dHomes[uHomeName.lower()].dRooms.values():
                                 aResult.append(oRoom.uName)
-                            oResult=ToUnicode(aResult)
+                            if aResult:
+                                oResult=ToUnicode(aResult)
                         except Exception as e:
                             self.ShowError(uMsg=f'can\'t get rooms for {uHomeName}', uParConfigName=oSetting.uConfigName,oException=e)
                             eRet: eReturnCode = eReturnCode.Error
@@ -239,7 +240,8 @@ class cInterface(cBaseInterFace):
                             aResult:List = []
                             for uName in dModules:
                                 aResult.append(uName)
-                            oResult=ToUnicode(aResult)
+                            if aResult:
+                                oResult=ToUnicode(aResult)
                         except Exception as e:
                             self.ShowError(uMsg=f'can\'t get Modules for {uHomeName} / {uRoomName}', uParConfigName=oSetting.uConfigName,oException=e)
                             eRet: eReturnCode = eReturnCode.Error

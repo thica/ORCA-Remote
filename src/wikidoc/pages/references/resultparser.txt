@@ -15,14 +15,16 @@ Result parser options are usual part of a codeset file or a definition / script 
 ! align="left" | Parameter
 ! align="left" | Description
 |-
-|parseresult
+|parseoption
 |Defines the way, a result should be parsed, could be:
 |* no: the result will be ignored
 |* store: the result be be stored in the given localdestvar/globaldestvar
 |* json: the result will ge parsed as a json response, which is similar to the dict parser option, with some special json handle tasks
 |* dict: the result will ge parsed as a dictionary response
-|* tokenize: the result will tokenized (foo:bar)
+|* tokenize: the result will tokenized (foo:bar), the first part is appended to the name of the destination var. If a line has more than two parts, each part is stored with its number (foo:bar:baz gives myresultfoo_1=bar and myresultfoo_2=baz)
 |* xml: the result will be parsed as a xml response
+|* list: the result will be parsed as a list, each item is stored with an index (eg. myresult[0])
+|* storebinary: as store, but the result is not converted to text
 |-
 |getvar
 |The name, which should be parsed from the result: valid for
@@ -30,10 +32,10 @@ Result parser options are usual part of a codeset file or a definition / script 
 |* dict
 |* xml responses
 |If you need to parse more than one value from the result, then this is possible as well, to do so:
-|Add "L" (for list) to the parserflag option
+|Add "L" (for list) to the parseflags option
 |Wrap double quotes around each getvar value und separate them by comma
 |ensure, that the number ldestvar and gdestvar values matches the number of values to be parsed
-|For structured results (json/dict/xml) you can/need to specify, which element you want to return (see parserflags)
+|For structured results (json/dict/xml) you can/need to specify, which element you want to return (see parseflags)
 |New: You can use wildcards (* ?) in getvars
 |-
 |gdestvar
@@ -42,14 +44,18 @@ Result parser options are usual part of a codeset file or a definition / script 
 |ldestvar
 |Local destination var: The is the local variable name, the result is stored in. Local means, that the script or interface context ist used and that it can reused by using the $cvar option.
 |-
-|tokenizestring
+|parsetoken
 |If the responses should be tokenized, this token should be used. Defaults to ":"
 |-
-|parserflag
+|parseflags
 |Passes additional information, how to pass a result, flags can be combined, where meaningful
 |* "L" (list)  = More than one value should be parsed
-|* "A" (array) = The result should be parsed as an array, so an index will be added to the destvars (eg. myresult[0])
-|* "F" (first)= If the getvar is unique in the result structure, you do not need pass the whole structure, the parser returns the first item found
+|* "A" (array) = The result should be parsed as an array, so an index will be added to the destvars (eg. myresult[0]). Elements of a previous result are deleted, but not their sub elements (eg. myresult[0]_name)
+|* "U" (undefined) = If the getvar is unique in the result structure, you do not need pass the whole structure, the parser returns the first item found
+|* "E" (extend) = The complete structure is stored, the keys are appended to the destvars (eg. myresult_rows[0]_status). No getvar is needed. If the result is a list, only its first element is used
+|-
+|Invalid or empty results
+|If a structured result (json/dict/xml/list) is empty or can't be parsed, the destination vars are not changed. If the result is valid, but does not contain the getvar, the destination var is set to an empty string
 |}</div>
 
 == Working with dict structures ==
@@ -134,6 +140,8 @@ getvar='"destination_addresses","origin_addresses"' gdestvar='"MyResult_Address"
 XML structures are converted to dict structures and then parsed as a dict. Attributes are handled as well, they get stored in an "attributes" dict branch.
 
 Each attribute is stored with an index for each occurrence (eg image[0], image[1]), as attributes of child elements without own children are stored in the branch of the parent element. The attribute name without index (eg image) always holds the first occurrence. As the attributes of an element are stored before the attributes of its children, the name without index refers to the attribute of the element itself, if it has one. Attributes with an empty value are skipped.
+
+If the xml structure uses namespaces, the namespace is part of the name (eg {urn:schemas-upnp-org:service:RenderingControl:1}Value). Use a wildcard to ignore it: getvar="*Value"
 
 As an example I have give a compley xml structure and the resulting Dict structure
 
