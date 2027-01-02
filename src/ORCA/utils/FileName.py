@@ -141,7 +141,8 @@ class cFileName:
             self.uFinal=''
 
     def Clear(self) ->cFileName:
-        self.oPath.uRaw = ''
+        # new path object by purpose, the current one might be shared with other objects
+        self.oPath      = cPath()
         self.uRaw       = ''
         self.bDirty     = True
         return self
@@ -180,7 +181,10 @@ class cFileName:
                     Logger.warning(f'Variable on FileName needs to replaced on import, is this what you want?: {uFnFullName}')
                     uFnFullName = ReplaceVars(uFnFullName)
 
-        self.oPath.ImportFullPath(uFnFullName=uFnFullName)
+        # Linux / Android do not split at a backslash
+        uFnFullName = AdjustPathToUnix(uPath=uFnFullName)
+        # new path object by purpose, the current one might be shared with other objects
+        self.oPath = cPath().ImportFullPath(uFnFullName=uFnFullName)
         self.uRaw=basename(uFnFullName)
         self.bDirty = True
         return self
@@ -257,27 +261,10 @@ class cFileName:
         """
 
         try:
-            f = None
-            try:
-                #should work for all xml files
-                #f= codecs.open(str(self), 'r', encoding='utf-8')
-                f = open(str(self), 'r', encoding='utf-8', newline='')
-                read_data = f.read()
-            except Exception:
-                if f is not None:
-                    f.close()
-                # should work for common other files
-                try:
-                    f = open(str(self), 'r', encoding='latin1', newline='')
-                    read_data = f.read()
-                except Exception:
-                    #fallback
-                    if f is not None:
-                        f.close()
-                    f = open(str(self), 'r', encoding='utf-8', errors='ignore', newline='')
-                    read_data = f.read()
-            f.close()
-            return read_data
+            with open(str(self), 'rb') as oFile:
+                byContent:bytes = oFile.read()
+            # utf-8, then cp1252, then latin-1; line endings are kept
+            return ToUnicode(byContent.removeprefix(b'\xef\xbb\xbf'))
         except Exception as e:
             uMsg= f'can\'t load file [{self}] : {e}  '
             Logger.error (uMsg)
