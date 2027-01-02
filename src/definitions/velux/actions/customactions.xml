@@ -7,23 +7,83 @@
   <action name="PageStart Page_Device_$dvar(definition_alias_velux)">
 
       <action name="Set Trigger on first page start" string="if $var(PAGESTARTCOUNT_$var(CURRENTPAGE))==1" />
-         <action name="" string="addvarlink" varname="$dvar(definition_alias_velux)_home_name"            linktype="widget" widgetname="Value Home Name" />
          <action name="" string="addvarlink" varname="$dvar(definition_alias_velux)_set_text_position"    linktype="widget" widgetname="Pos Knob Textvalue" />
       <action string="endif" />
 
-      <action name="Get all homes and rooms"                    string="sendcommand gethome" retvar='$dvar(definition_alias_velux)_home' interface="$var($dvar(definition_alias_velux)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_velux)_CONFIGNAME_MAIN)"  />
-      <action name="Set Room Name"                              string="setvar $dvar(definition_alias_velux)_roomname=$var($dvar(definition_alias_velux)_home_rooms[0]_name)" />
-      <action name="Update the dropdown list of rooms"          string="updatewidget DropDown Rooms" ignoremissing="1" />
-      <action name="Update the dropdown list of devices"        string="call OnWidgetChangeRoom_$dvar(definition_alias_velux)" DROPDOWNVALUE="$var($dvar(definition_alias_velux)_roomname)" condition="$var($dvar(definition_alias_velux)_home_rooms[0]_name)!=$lvar(velux_10100)"/>
-      <action name="Get Device State"                            string="call OnWidgetChangeDevice_$dvar(definition_alias_velux)" DROPDOWNVALUE="$var($dvar(definition_alias_velux)_devicename)" condition="$var($dvar(definition_alias_velux)_home_rooms[0]_name)!=$lvar(velux_10100)"/>
+      <action name="Get all homes"                              string="sendcommand gethomes" retvar='$dvar(definition_alias_velux)_home_names' interface="$var($dvar(definition_alias_velux)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_velux)_CONFIGNAME_MAIN)"  />
+      <action name="Set Home Name"                              string="setvar $dvar(definition_alias_velux)_home_name=$var($dvar(definition_alias_velux)_home_names[0])" />
+      <action name="Use the last used home, if it still exists" string="forin" varname="$dvar(definition_alias_velux)_home_names[]" level="1" actionname="FKT Select Last Home $dvar(definition_alias_velux)" />
+      <action name="Update the dropdown list of homes"          string="updatewidget DropDown Homes" ignoremissing="1" />
+      <action name="Update the dropdown lists of rooms and devices" string="call OnWidgetChangeHome_$dvar(definition_alias_velux)" DROPDOWNVALUE="$var($dvar(definition_alias_velux)_home_name)" condition="$var($dvar(definition_alias_velux)_home_names[0])!=$lvar(velux_10100)"/>
       <action1 name="Update the Knop / Text"                     string="call Update_Knob_$dvar(definition_alias_velux)" />
     </action>
 
+  <!-- Called by the dropdowns: the selection is only stored here, so a page start never overwrites the last used home / room / device -->
+  <action name="OnWidgetSelectHome_$dvar(definition_alias_velux)">
+      <action name="Change the home"            string="call OnWidgetChangeHome_$dvar(definition_alias_velux)" DROPDOWNVALUE="$par(DROPDOWNVALUE)" />
+      <action name="Store the selection"        string="call Save_Last_Device_$dvar(definition_alias_velux)" />
+  </action>
+
+  <action name="OnWidgetSelectRoom_$dvar(definition_alias_velux)">
+      <action name="Change the room"            string="call OnWidgetChangeRoom_$dvar(definition_alias_velux)" DROPDOWNVALUE="$par(DROPDOWNVALUE)" />
+      <action name="Store the selection"        string="call Save_Last_Device_$dvar(definition_alias_velux)" />
+  </action>
+
+  <action name="OnWidgetSelectDevice_$dvar(definition_alias_velux)">
+      <action name="Change the device"          string="call OnWidgetChangeDevice_$dvar(definition_alias_velux)" DROPDOWNVALUE="$par(DROPDOWNVALUE)" />
+      <action name="Store the selection"        string="call Save_Last_Device_$dvar(definition_alias_velux)" />
+  </action>
+
+  <action name="Save_Last_Device_$dvar(definition_alias_velux)">
+      <action name="If the devices are loaded"  string="if $var($dvar(definition_alias_velux)_device_name[0])!=$lvar(velux_10100)" />
+          <action name="Set last home"          string="setvar" varname="$dvar(definition_alias_velux)_last_home"   varvalue="$var($dvar(definition_alias_velux)_home_name)" />
+          <action name="Set last room"          string="setvar" varname="$dvar(definition_alias_velux)_last_room"   varvalue="$var($dvar(definition_alias_velux)_room_name)" />
+          <action name="Set last device"        string="setvar" varname="$dvar(definition_alias_velux)_last_device" varvalue="$var($dvar(definition_alias_velux)_devicename)" />
+          <action name="Save last home"         string="modifyvar" varname="$dvar(definition_alias_velux)_last_home"   operator="save" parameter1="$dvar(definition_alias_velux)" />
+          <action name="Save last room"         string="modifyvar" varname="$dvar(definition_alias_velux)_last_room"   operator="save" parameter1="$dvar(definition_alias_velux)" />
+          <action name="Save last device"       string="modifyvar" varname="$dvar(definition_alias_velux)_last_device" operator="save" parameter1="$dvar(definition_alias_velux)" />
+      <action string="endif" />
+  </action>
+
+  <!-- conditionvar / conditionvalue: the names may contain characters like = or < -->
+  <action name="FKT Select Last Home $dvar(definition_alias_velux)">
+      <action name="Set Home Name"              string="setvar" varname="$dvar(definition_alias_velux)_home_name"  varvalue="$par(forin_value)" conditionvar="$par(forin_value)" conditionchecktype="==" conditionvalue="$var($dvar(definition_alias_velux)_last_home)" />
+  </action>
+
+  <action name="FKT Select Last Room $dvar(definition_alias_velux)">
+      <action name="Set Room Name"              string="setvar" varname="$dvar(definition_alias_velux)_roomname"   varvalue="$par(forin_value)" conditionvar="$par(forin_value)" conditionchecktype="==" conditionvalue="$var($dvar(definition_alias_velux)_last_room)" />
+  </action>
+
+  <action name="FKT Select Last Device $dvar(definition_alias_velux)">
+      <action name="Set Device Name"            string="setvar" varname="$dvar(definition_alias_velux)_devicename" varvalue="$par(forin_value)" conditionvar="$par(forin_value)" conditionchecktype="==" conditionvalue="$var($dvar(definition_alias_velux)_last_device)" />
+  </action>
+
+  <action name="OnWidgetChangeHome_$dvar(definition_alias_velux)">
+      <action name="Set Home Name"              string="setvar $dvar(definition_alias_velux)_home_name=$par(DROPDOWNVALUE)"  />
+      <action name="Delete rooms of the previous home"   string="modifyvar" varname="$dvar(definition_alias_velux)_room_names[]" operator="delete" />
+      <action name="Delete devices of the previous home" string="modifyvar" varname="$dvar(definition_alias_velux)_device_name[]" operator="delete" />
+      <action name="Initialize Var"             string="setvar $dvar(definition_alias_velux)_room_names[0]=$lvar(velux_10100)" />
+      <action name="Initialize Var"             string="setvar $dvar(definition_alias_velux)_device_name[0]=$lvar(velux_10100)" />
+      <action name="Initialize Var"             string="setvar $dvar(definition_alias_velux)_devicename=$lvar(velux_10100)" />
+      <action name="Get all rooms of the home"  string="sendcommand gethomerooms" retvar='$dvar(definition_alias_velux)_room_names' commandparameter='{"home":"$var($dvar(definition_alias_velux)_home_name)"}' interface="$var($dvar(definition_alias_velux)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_velux)_CONFIGNAME_MAIN)"  />
+      <action name="Set Room Name"              string="setvar $dvar(definition_alias_velux)_roomname=$var($dvar(definition_alias_velux)_room_names[0])" />
+      <action name="Use the last used room, if it still exists" string="forin" varname="$dvar(definition_alias_velux)_room_names[]" level="1" actionname="FKT Select Last Room $dvar(definition_alias_velux)" conditionvar="$var($dvar(definition_alias_velux)_home_name)" conditionchecktype="==" conditionvalue="$var($dvar(definition_alias_velux)_last_home)" />
+      <action name="Set Room Name for commands" string="setvar $dvar(definition_alias_velux)_room_name=$var($dvar(definition_alias_velux)_roomname)" />
+      <action name="Update the dropdown list of rooms"      string="updatewidget DropDown Rooms" ignoremissing="1" />
+      <action name="Update the dropdown list of devices"    string="updatewidget DropDown Devices" ignoremissing="1" />
+      <action name="Get the devices of the room" string="call OnWidgetChangeRoom_$dvar(definition_alias_velux)" DROPDOWNVALUE="$var($dvar(definition_alias_velux)_roomname)" condition="$var($dvar(definition_alias_velux)_room_names[0])!=$lvar(velux_10100)"/>
+  </action>
+
   <action name="OnWidgetChangeRoom_$dvar(definition_alias_velux)">
       <action name="Set Room Name"              string="setvar $dvar(definition_alias_velux)_room_name=$par(DROPDOWNVALUE)"  />
+      <action name="Set Dropdown Caption"       string="setvar $dvar(definition_alias_velux)_roomname=$par(DROPDOWNVALUE)"  />
+      <action name="Delete devices of the previous room" string="modifyvar" varname="$dvar(definition_alias_velux)_device_name[]" operator="delete" />
+      <action name="Initialize Var"             string="setvar $dvar(definition_alias_velux)_device_name[0]=$lvar(velux_10100)" />
       <action name="Get all devices for  room"  string="sendcommand getroomdevices" retvar='$dvar(definition_alias_velux)_device_name' commandparameter='{"home":"$var($dvar(definition_alias_velux)_home_name)", "room":"$var($dvar(definition_alias_velux)_room_name)"}' interface="$var($dvar(definition_alias_velux)_INTERFACE_MAIN)" configname="$var($dvar(definition_alias_velux)_CONFIGNAME_MAIN)"  />
       <action name="Set Device Name"            string="setvar $dvar(definition_alias_velux)_devicename=$var($dvar(definition_alias_velux)_device_name[0])" />
+      <action name="Use the last used device, if it still exists" string="forin" varname="$dvar(definition_alias_velux)_device_name[]" level="1" actionname="FKT Select Last Device $dvar(definition_alias_velux)" conditionvar="$var($dvar(definition_alias_velux)_home_name)/$var($dvar(definition_alias_velux)_room_name)" conditionchecktype="==" conditionvalue="$var($dvar(definition_alias_velux)_last_home)/$var($dvar(definition_alias_velux)_last_room)" />
       <action name="Update the dropdown list of devices"    string="updatewidget DropDown Devices" ignoremissing="1" />
+      <action name="Get Device State"           string="call OnWidgetChangeDevice_$dvar(definition_alias_velux)" DROPDOWNVALUE="$var($dvar(definition_alias_velux)_devicename)" condition="$var($dvar(definition_alias_velux)_device_name[0])!=$lvar(velux_10100)"/>
  </action>
 
   <action name="OnWidgetChangeDevice_$dvar(definition_alias_velux)" >

@@ -50,15 +50,23 @@ A command is given as a json string with the elements "method" and "params". The
 |-
 |gethome
 |
-|Reads all homes with their rooms and devices
+|Reads all homes with their rooms and devices, but only the first home is stored in the variables. Use "gethomes" to support several homes
+|-
+|gethomes
+|
+|Reads all homes with their rooms and devices and returns the names of all homes
+|-
+|gethomerooms
+|home
+|Returns the names of all rooms of a home. Needs a "gethomes" or "gethome" first
 |-
 |getroomdevices
 |home, room
-|Returns the names of all devices of a room. Needs a "gethome" first
+|Returns the names of all devices of a room. Needs a "gethomes" or "gethome" first
 |-
 |getdevicestate
 |home, room, device
-|Returns the position of a device (0 = closed to 100 = open), -1 on error. This is the position at the time of the last "gethome"
+|Returns the position of a device (0 = closed to 100 = open), -1 on error. This is the position at the time of the last "gethomes" or "gethome"
 |-
 |setdevicestate
 |home, room, device, position

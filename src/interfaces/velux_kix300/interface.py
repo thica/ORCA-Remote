@@ -209,6 +209,28 @@ class cInterface(cBaseInterFace):
                                 oResult.append(oHome.dResponse)
                         else:
                             eRet: eReturnCode = eReturnCode.Error
+                    elif uCmd == 'gethomes':
+                        oResult = ''
+                        if oSetting.oDevice.GetHomes():
+                            # dHomes contains every home twice: by name and by id
+                            aResult:List = []
+                            for oHome in oSetting.oDevice.dHomes.values():
+                                if oHome.uName not in aResult:
+                                    aResult.append(oHome.uName)
+                            oResult=ToUnicode(aResult)
+                        else:
+                            self.ShowError(uMsg=f'can\'t get homes: {oSetting.oDevice.uErrText}', uParConfigName=oSetting.uConfigName)
+                            eRet: eReturnCode = eReturnCode.Error
+                    elif uCmd == 'gethomerooms':
+                        try:
+                            uHomeName:str=dParams.get('home','')
+                            aResult:List = []
+                            for oRoom in oSetting.oDevice.dHomes[uHomeName.lower()].dRooms.values():
+                                aResult.append(oRoom.uName)
+                            oResult=ToUnicode(aResult)
+                        except Exception as e:
+                            self.ShowError(uMsg=f'can\'t get rooms for {uHomeName}', uParConfigName=oSetting.uConfigName,oException=e)
+                            eRet: eReturnCode = eReturnCode.Error
                     elif uCmd == 'getroomdevices':
                         try:
                             uHomeName:str=dParams.get('home','')

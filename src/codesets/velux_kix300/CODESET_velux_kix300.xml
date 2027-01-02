@@ -40,7 +40,9 @@ This codeset defines the available commands for the Velux KIX300 interface.
 
 Commands:
 *logon: logs on to the Velux account
-*gethome: reads the home, the result is stored in the variable "velux_home"
+*gethome: reads the (first) home, the result is stored in the variable "velux_home"
+*gethomes: reads all homes, the names are stored in the array "velux_home_names"
+*gethomerooms: reads the rooms of a home, needs the parameter "home", the names are stored in the array "velux_room_names"
 *getroomdevices: reads the devices of a room, needs the parameters "home" and "room", the result is stored in the variable "velux_device_names"
 *getdevicestate: reads the state of a device, needs the parameters "home", "room" and "device", the result is stored in the variable "velux_device_state"
 *setdevicestate: sets the position of a device, needs the parameters "home", "room", "device" and "position"
@@ -51,6 +53,8 @@ WikiDoc:End
   <!-- KEYCODE_DPAD_CENTER /  enter=66-->
   <action string="codeset" name='logon'            waitforresponse='1' cmd='{"method": "logon"}'      parseoption='store'/>
   <action string="codeset" name='gethome'          waitforresponse='1' cmd='{"method": "gethome"}'    parseoption='json' parseflags="E" ldestvar='velux_home' gdestvar='velux_home' />
+  <action string="codeset" name='gethomes'         waitforresponse='1' cmd='{"method": "gethomes"}'   parseoption='list' ldestvar='velux_home_names' gdestvar='velux_home_names' />
+  <action string="codeset" name='gethomerooms'     waitforresponse='1' cmd='{"method": "gethomerooms",  "params": {"home":"$cvar(home)"}}' parseoption='list' ldestvar='velux_room_names' gdestvar='velux_room_names' />
   <action string="codeset" name='getroomdevices'   waitforresponse='1' cmd='{"method": "getroomdevices",  "params": {"home":"$cvar(home)","room": "$cvar(room)"}}' parseoption='list' ldestvar='velux_device_names' gdestvar='velux_device_names' />
   <action string="codeset" name='getdevicestate'   waitforresponse='1' cmd='{"method": "getdevicestate",  "params": {"home":"$cvar(home)","room": "$cvar(room)","device": "$cvar(device)"}}' parseoption='store' ldestvar='velux_device_state' gdestvar='velux_device_state' />
   <action string="codeset" name='setdevicestate'   waitforresponse='1' cmd='{"method": "setdevicestate",  "params": {"home":"$cvar(home)","room": "$cvar(room)","device": "$cvar(device)","position": "$cvar(position)"}}'  />
