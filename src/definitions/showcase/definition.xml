@@ -43,7 +43,7 @@
       <description language='English'>Showcase definition to provide an overview of available screen elements</description>
       <description language='German'>Showcase Definition, um einen Überblick über die verfügbaren Bildschirmelemente zu geben</description>
       <author>Carsten Thielepape</author>
-      <version>7.0.0</version>
+      <version>7.0.1</version>
       <minorcaversion>7.0.0</minorcaversion>
       <sources>
         <source>
