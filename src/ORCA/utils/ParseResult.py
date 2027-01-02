@@ -281,7 +281,7 @@ class cResultParser:
     def _Parse_XML(self,uResponse:str,uGetVar:str,uParseResultFlags:str)->Tuple[str,str]:
         """ parses the result as xml """
 
-        if uResponse == '':
+        if not uResponse:
             return '', ''
 
         dResponse = XMLToDic(uResponse)

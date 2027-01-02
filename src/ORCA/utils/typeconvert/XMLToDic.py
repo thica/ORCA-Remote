@@ -8,14 +8,16 @@ from typing                 import List
 from typing                 import Union
 from xml.etree.ElementTree  import Element
 from xml.etree.ElementTree  import fromstring
+from xml.etree.ElementTree  import ParseError
 from ORCA.utils.LogError    import LogError
+from ORCA.utils.typeconvert.ToUnicode import ToUnicode
 
 
-def XMLToDic(vElement:Union[Element,str]) -> Dict:
+def XMLToDic(vElement:Union[Element,str,bytes]) -> Dict:
     """
     converts a xml structure into a dic
 
-    :param vElement: An Elementree Node to convert, or a string representing a xml structure
+    :param vElement: An Elementree Node to convert, or a string / bytes representing a xml structure
     :return: The converted Dictionary
     """
 
@@ -24,6 +26,13 @@ def XMLToDic(vElement:Union[Element,str]) -> Dict:
     try:
         if isinstance(vElement,str):
             oElement = fromstring(vElement)
+        elif isinstance(vElement,bytes):
+            try:
+                # uses the encoding given in the xml declaration
+                oElement = fromstring(vElement)
+            except ParseError:
+                # missing or wrong encoding
+                oElement = fromstring(ToUnicode(vElement))
         else:
             oElement = vElement
 

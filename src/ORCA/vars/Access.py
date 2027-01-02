@@ -31,6 +31,9 @@ def _SetVarSub(uVarName:str, oVarValue:Any) -> None:
     """
     if '$var(' in uVarName:
         uVarName = ReplaceVars(uVarName)
+    if isinstance(oVarValue, (int,float)):
+        # numbers are stored as text, otherwise $var() can't replace them
+        oVarValue = ToUnicode(oVarValue)
     NewValue = oVarValue
     OldValue = ORCA.vars.Globals.dUserVars.get(uVarName)
     ORCA.vars.Globals.dUserVars[uVarName] = NewValue
@@ -93,10 +96,10 @@ def SetVarWithOutVarTranslation(uVarName:str, oVarValue:Any, uContext:str='') ->
         return
 
     if type(oVarValue) == list or type(oVarValue) == tuple:
-        i = 0
-        for uValue in oVarValue:
-            _SetVarSub(uVarName = uRealVarName + '_[' + ToUnicode(i)+']', oVarValue = oVarValue[uValue])
-            i += 1
+        for iIndex, vValue in enumerate(oVarValue):
+            if not isinstance(vValue, (str,dict,list,tuple)):
+                vValue = ToUnicode(vValue)
+            SetVarWithOutVarTranslation(uVarName = f'{uVarName}[{iIndex}]', oVarValue = vValue, uContext = uContext)
         return
     _SetVarSub(uVarName = uRealVarName, oVarValue = oVarValue)
 
