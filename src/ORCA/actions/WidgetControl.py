@@ -308,7 +308,7 @@ class cEventActionsWidgetControl(cEventActionBase):
         |touchtype
         |For action attribute: the touch type of the action
         * (nothing = Standard action)
-        * Other options are 'double', 'up', 'down'
+        * Other options are 'double', 'up', 'down', 'long'
         |-
         |autoupdate
         |Calls UpdateWidget, after setting the new attribute
@@ -334,6 +334,7 @@ class cEventActionsWidgetControl(cEventActionBase):
         oWidget:cWidgetBase
         uPageName:str
         bRet:bool
+        eRet:eReturnCode      = eReturnCode.Success
         aWidgets:List[cWidgetBase]
 
         try:
@@ -342,6 +343,9 @@ class cEventActionsWidgetControl(cEventActionBase):
                 uPageName = oAction.oParentWidget.oParentScreenPage.uPageName
 
             aWidgets = Globals.oTheScreen.FindWidgets(uPageName = uPageName,uWidgetName = uWidgetName, bIgnoreError=bIgnoreMissing)
+            if len(aWidgets)==0:
+                return eReturnCode.Error
+
             for oWidget in aWidgets:
                 bRet = True
 
@@ -354,7 +358,7 @@ class cEventActionsWidgetControl(cEventActionBase):
                     case 'caption':         bRet = oWidget.SetCaption(uAttributeValue)
                     case 'color':           bRet = oWidget.SetWidgetColor (uAttributeValue)
                     case 'fontsize':        oWidget.oObject.font_size = uAttributeValue
-                    case 'transparancy':    bRet = oWidget.SetTransparancy (ToFloat(uAttributeValue))
+                    case 'transparency':    bRet = oWidget.SetTransparency (ToFloat(uAttributeValue))
                     case 'enable':          bRet =  oWidget.EnableWidget(bEnable=(uAttributeValue=='1'))
                     case 'remove':          bRet =  oWidget.oParentScreenPage.RemoveWidget(oWidget=oWidget)
                     case 'setfocus':        bRet =  oWidget.SetFocus()
@@ -372,8 +376,8 @@ class cEventActionsWidgetControl(cEventActionBase):
                             case '':            oWidget.uActionName=uAttributeValue
                             case 'double':      oWidget.uActionNameDoubleTap=uAttributeValue
                             case 'up':          oWidget.uActionNameUpOnly=uAttributeValue
-                            case 'down':        oWidget.uActionNameUpDownOnly=uAttributeValue
-                            case 'long':        oWidget.uActionNameLong=uAttributeValue
+                            case 'down':        oWidget.uActionNameDownOnly=uAttributeValue
+                            case 'long':        oWidget.uActionNameLongTap=uAttributeValue
                             case _:
                                 uMsg= f'Action: SetWidgetAttribute: Action not set {uWidgetName} {uAttributeName} {uAttributeValue} :'
                                 Logger.error (uMsg)
@@ -384,14 +388,13 @@ class cEventActionsWidgetControl(cEventActionBase):
                         Logger.error (uMsg)
                         ShowErrorPopUp(uTitle='Warning',uMessage=uMsg)
                         return eReturnCode.Error
-                # Auto Update Widget
-                if uAutoUpDate=='1':
-                    bRet=(self.ExecuteActionUpdateWidget(oAction)==eReturnCode.Success)
-                if bRet:
-                    return eReturnCode.Success
-                else:
-                    return eReturnCode.Error
-            return eReturnCode.Error
+                if not bRet:
+                    eRet = eReturnCode.Error
+
+            # Auto Update Widget (updates all found widgets)
+            if uAutoUpDate=='1':
+                self.ExecuteActionUpdateWidget(oAction)
+            return eRet
         except Exception as e:
             ShowErrorPopUp(uTitle='Warning', uMessage=LogError(uMsg=f'Action: SetWidgetAttribute: Could not set attribute: {uWidgetName}:{uAttributeName}', oException=e))
             return eReturnCode.Error
@@ -475,11 +478,15 @@ class cEventActionsWidgetControl(cEventActionBase):
                 match uAttributeName:
                     case 'bold' | 'italic' | 'textcolor':   uRet = oWidget.GetWidgetFontStyle(uAttributeName)
                     case 'caption':                         uRet =  oWidget.GetCaption()
-                    case 'picturenormal':                   uRet = str(cast(Union[cWidgetPicture, cWidgetButton, cWidgetSwitch],oWidget).oFnPictureNormal)
+                    case 'picturenormal':
+                        if isinstance(oWidget,cWidgetButton):
+                            uRet = str(oWidget.oFnButtonPictureNormal)
+                        else:
+                            uRet = str(cast(cWidgetPicture,oWidget).oFnPictureNormal)
                     case 'picturepressed':                  uRet = str(cast(Union[cWidgetButton, cWidgetSwitch],oWidget).oFnButtonPicturePressed)
                     case 'color':                           uRet =  oWidget.uBackGroundColor
                     case 'fontsize':                        uRet =  ToUnicode(oWidget.oObject.font_size)
-                    case 'transparancy':                    uRet =  ToUnicode(oWidget.fOrgOpacity )
+                    case 'transparency':                    uRet =  ToUnicode(round(oWidget.fOrgOpacity*100,2))
                     case 'filename':                        uRet =  cast(cWidgetVideo,oWidget).uFileName
                     case 'enabled':                         uRet = ('0' if not oWidget.bIsEnabled else '1')
                     case 'startangle':                      uRet = ToUnicode(cast(cWidgetCircle,oWidget).fStartAngle)

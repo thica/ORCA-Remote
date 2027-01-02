@@ -242,4 +242,4 @@ class cWidgetScrollList(cWidgetPicture):
             else:
                 self.oObjectScroll.opacity=0
 
-        return self.bIsEnabled
+        return True

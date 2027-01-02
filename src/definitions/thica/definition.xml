@@ -581,8 +581,8 @@
       <description language='English'>Personal definition from the developer, good to see, how ORCA is fully utilized</description>
       <description language='German'>Persönliche Definition des Entwicklers, hilfreich um zu sehen, wie ORCA genutzt wird</description>
       <author>Carsten Thielepape</author>
-      <version>7.0.0</version>
-      <minorcaversion>7.0.0</minorcaversion>
+      <version>7.0.1</version>
+      <minorcaversion>7.0.1</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/thica</local>

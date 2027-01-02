@@ -297,4 +297,4 @@ class cWidgetKnob(cWidgetBase,cWidgetBaseAction,cWidgetBaseBase):
                     self.oObject.opacity = 0.0
                     self.oObjectPicture.opacity = 0.0
         self.bIsEnabled = bEnable
-        return self.bIsEnabled
+        return True

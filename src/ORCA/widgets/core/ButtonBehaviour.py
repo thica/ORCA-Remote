@@ -136,6 +136,16 @@ class cOrcaButtonBehaviour:
                 uActionName = ReplaceVars(self.oOrcaWidget.uActionNameLongTap)
         return uActionName != ''
 
+    def IsUpForced(self) -> bool:
+        """ Returns True, if the release needs to be reported always (requested by the widget, or the widget has an up action) """
+        uActionName:str = ''
+        if self.bForceUp:
+            return True
+        if hasattr(self,'oOrcaWidget'):
+            if hasattr(self.oOrcaWidget,'uActionNameUpOnly'):
+                uActionName = ReplaceVars(self.oOrcaWidget.uActionNameUpOnly)
+        return uActionName != ''
+
     def Create_LongPressClock(self, touch, *args) -> None:
         """ starts a clock to detect a long press button press (only, if we have defined a long press) """
 
@@ -307,7 +317,7 @@ class cOrcaButtonBehaviour:
                 # the up is processed by the first widget, which gets it: the flag of that widget must not be used
                 # (a pressed widget, which gets its own up first, eg the last line of a scroll list, would miss the up)
                 # if the press has already been processed (repeat or long press), then the release is only reported, if it is forced
-                if oDownWidget.bForceUp or not oDownWidget.bProcessed:
+                if oDownWidget.IsUpForced() or not oDownWidget.bProcessed:
                     oDownWidget.uTapType = 'up'
                     oDownWidget.dispatch("on_q_release")
         else:
@@ -322,7 +332,7 @@ class cOrcaButtonBehaviour:
             self.Delete_LongPressClock(touch)
             self.Delete_RepeatClock(touch)
 
-            if self.bForceUp:
+            if self.IsUpForced():
                 self.bProcessed = False
                 touch.is_double_tap = False
 

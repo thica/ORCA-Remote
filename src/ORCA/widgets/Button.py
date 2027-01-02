@@ -155,9 +155,6 @@ class cWidgetButton(cWidgetBase,cWidgetBaseText,cWidgetBaseAction,cWidgetBaseBas
                 if not self.oFnButtonPicturePressed.IsEmpty():
                     self.AddArg('background_down',  ToAtlas(oFileName=self.oFnButtonPicturePressed))
 
-            if self.uActionNameUpOnly:
-                self.AddArg('forceup', '1')
-
             if self.CreateBase(Parent=oParent, Class=self.ClassName):
                 # from kivy.logger import Logger
                 # Logger.debug(f'WidgetButton Create: [{self.uName}]')

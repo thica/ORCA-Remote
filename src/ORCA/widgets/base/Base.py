@@ -580,12 +580,12 @@ class cWidgetBase(cWidgetBaseBase):
             self.oObject.focus = True
         return True
 
-    def SetTransparancy(self,fTransparancy:float) -> bool:
+    def SetTransparency(self,fTransparency:float) -> bool:
         if self.oObject:
-            self.oObject.opacity = fTransparancy/100
+            self.oObject.opacity = fTransparency/100
         else:
             return False
-        self.fOrgOpacity = fTransparancy
+        self.fOrgOpacity = fTransparency/100
         return True
 
     def SetWidgetColor(self,sBackgroundColor:str) -> bool:

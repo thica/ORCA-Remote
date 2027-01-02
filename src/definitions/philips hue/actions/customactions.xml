@@ -120,9 +120,9 @@
 
     <action name="Fkt Send Dim Dimmer">
         <!-- Called by the Dimmer Hue Slider Funktion-->
-        <action name="Calculate Bulb Transparancy #1" string="setvar tmptrans=$var(DIMVALUE)"/>
-        <action name="Calculate Bulb Transparancy #1" string="modifyvar" varname="tmptrans" operator="divide" parameter1="2.55" />
-        <action name="Set Bulb Transparancy" string="setwidgetattribute" widgetname="$var(DIMMERCOLORBALL)" attributename="transparancy" attributevalue="$var(tmptrans)" ignoremissing="1"/>
+        <action name="Calculate Bulb Transparency #1" string="setvar tmptrans=$var(DIMVALUE)"/>
+        <action name="Calculate Bulb Transparency #1" string="modifyvar" varname="tmptrans" operator="divide" parameter1="2.55" />
+        <action name="Set Bulb Transparency" string="setwidgetattribute" widgetname="$var(DIMMERCOLORBALL)" attributename="transparency" attributevalue="$var(tmptrans)" ignoremissing="1"/>
         <action name="" string="if $var(DIMVALUE)&gt;10" />"
         <!-- Core funktion switch on if bright enough-->
         <action name="" string="call $dvar(definition_alias_philips_hue) Fkt Philips Hue Power On" />
@@ -137,7 +137,7 @@
 
     <action name="Fkt Switch Off Dimmer">
         <!-- Called by Swith of Dimmer Hue Button Function-->
-        <action name="Set Bulb Transparancy" string="setwidgetattribute" widgetname="$var(DIMMERCOLORBALL)" attributename="transparancy" attributevalue="0"/>
+        <action name="Set Bulb Transparency" string="setwidgetattribute" widgetname="$var(DIMMERCOLORBALL)" attributename="transparency" attributevalue="0"/>
         <!-- Call the Core Funtktion-->
         <action name="" string="call $dvar(definition_alias_philips_hue) Fkt Philips Hue Power Off" />
         <action name="setvar" string="setvar $var(DIMVAR)=0" />
@@ -200,9 +200,9 @@
 
 
         <action name="Create Widget Name" string="setvar DIMMERCOLORBALL=Picture BULB $var(TMP_LIGHTCONTROLNAME_index) ON"/>
-        <action name="Calculate Bulb Transparancy #1" string="setvar tmptrans=$var(HUELIGHTDIMVALUE)"/>
-        <action name="Calculate Bulb Transparancy #1" string="modifyvar" varname="tmptrans" operator="divide" parameter1="2.55" />
-        <action name="Set Bulb Transparancy" string="setwidgetattribute" widgetname="$var(DIMMERCOLORBALL)" attributename="transparancy" attributevalue="$var(tmptrans)" ignoremissing="1"/>
+        <action name="Calculate Bulb Transparency #1" string="setvar tmptrans=$var(HUELIGHTDIMVALUE)"/>
+        <action name="Calculate Bulb Transparency #1" string="modifyvar" varname="tmptrans" operator="divide" parameter1="2.55" />
+        <action name="Set Bulb Transparency" string="setwidgetattribute" widgetname="$var(DIMMERCOLORBALL)" attributename="transparency" attributevalue="$var(tmptrans)" ignoremissing="1"/>
 
 
 

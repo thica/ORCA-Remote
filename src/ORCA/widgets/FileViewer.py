@@ -93,4 +93,4 @@ class cWidgetFileViewer(cWidgetBase,cWidgetBaseText,cWidgetBaseBase):
         super(cWidgetFileViewer, self).EnableWidget(bEnable=bEnable)
         if self.oObject:
             cast(cScrollableLabelLarge,self.oObject).EnableWidget(bEnable=bEnable)
-        return self.bIsEnabled
+        return True

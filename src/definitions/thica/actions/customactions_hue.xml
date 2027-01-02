@@ -183,7 +183,7 @@
 
     <action name="Fkt Send Dim Dimmer HUE">
         <!-- Called by the Dimmer Hue Slider Funktion-->
-        <action name="Set Bulb Transparancy" string="setwidgetattribute" widgetname="$var(DIMMERCOLORBALL)" attributename="transparancy" attributevalue="$var(DIMVALUE)"/>
+        <action name="Set Bulb Transparency" string="setwidgetattribute" widgetname="$var(DIMMERCOLORBALL)" attributename="transparency" attributevalue="$var(DIMVALUE)"/>
         <action name="" string="if $var(DIMVALUE)&gt;10" />"
         <!-- Core funktion switch on if bright enough-->
         <action name="" string="call $dvar(definition_alias_philips_hue) Fkt Philips Hue Power On" />
@@ -198,7 +198,7 @@
 
   <action name="Fkt Switch Off Dimmer HUE">
     <!-- Called by Swith of Dimmer Hue Button Function-->
-    <action name="Set Bulb Transparancy" string="setwidgetattribute" widgetname="$var(DIMMERCOLORBALL)" attributename="transparancy" attributevalue="0"/>
+    <action name="Set Bulb Transparency" string="setwidgetattribute" widgetname="$var(DIMMERCOLORBALL)" attributename="transparency" attributevalue="0"/>
     <!-- Call the Core Funtktion-->
     <action name="" string="call $dvar(definition_alias_philips_hue) Fkt Philips Hue Power Off" />
     <action name="setvar" string="setvar"  varname="$var(DIMVAR)" varvalue="0" />
