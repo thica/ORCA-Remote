@@ -240,8 +240,11 @@ class cWidgetDropDown(cWidgetButton):
             aCaptions           = self.uCaption.split(':::')
             self.uCaption       = aCaptions[0]
             self.aCaptions      = aCaptions[1:]
-            self.aActionNames   = ReplaceVars(self.uActionName).split(':::')
-            self.uActionName    = ''
+            # the captions are parsed again on each update, so the action list needs to be kept
+            if self.uActionName != '':
+                self.uActionNames = self.uActionName
+                self.uActionName  = ''
+            self.aActionNames   = ReplaceVars(self.uActionNames).split(':::')
             super(cWidgetButton, self).SetCaption(self.uCaption)
         else:
             if self.aCaptions[0].startswith('$DIRLIST['):
@@ -275,21 +278,26 @@ class cWidgetDropDown(cWidgetButton):
         return
 
     def UpdateWidget(self) -> None:
-        self.uCaption     = ReplaceVars(self.uOrgCaption)
+        uCaption:str      = ReplaceVars(self.uOrgCaption)
+        self.uCaption     = uCaption
         self.aActionNames = copy(self.aOrgActionNames)
         if self.oObject:
             self.Create(self.oParent)
-            self.SetCaption(self.uCaption)
+            # not self.uCaption, as an icon is already converted to its character there
+            self.SetCaption(uCaption.split(':::')[0])
         return
 
     def UpdateWidgetSecondCaption(self) -> None:
-        uCaption:str = ReplaceVars(self.uOrgSecondCaption)
+        uCaption:str    = ReplaceVars(self.uOrgSecondCaption)
+        uOrgCaption:str = self.uOrgCaption
         if uCaption == '':
             return
         self.uCaption = uCaption
         if self.oObject:
             self.Create(self.oParent)
-        cWidgetButton.SetCaption(self,self.uCaption)
+        cWidgetButton.SetCaption(self,uCaption.split(':::')[0])
+        # SetCaption overwrites the original caption, if it is a plain text
+        self.uOrgCaption = uOrgCaption
         return
 
     def EnableWidget(self, *, bEnable:bool) -> bool:
