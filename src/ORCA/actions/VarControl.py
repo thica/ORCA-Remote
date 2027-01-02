@@ -408,7 +408,7 @@ class cEventActionsVarControl(cEventActionBase):
         |Boolean, if 1, than only add, if value is not already in array
         |-
         |removefromarray
-        |The var value to be removed
+        |The var value to be removed. Sub elements like myarray[1]_name are not compared and not removed
         |
         |-
         |converttoarray
@@ -439,12 +439,10 @@ class cEventActionsVarControl(cEventActionBase):
         uTarget:str        = oAction.dActionPars.get('target','')
         bNoVarDetails:bool = False
         iLevel:int
-        aVars:List[str]
         iMax:int
         uIndex:str
         uOldVar:str
         uVarName:str
-        aVars:List[str]
         uValue:str
         uNewVarName:str
         uTmp:str
@@ -493,11 +491,11 @@ class cEventActionsVarControl(cEventActionBase):
                 Logger.debug('ToVar: '+uVarName+'='+uParameter1)
             case 'addtoarray':
                 iLevel = uVarName.count('[')
-                aVars  = Var_GetArray(uVarName = uVarName, iLevel = iLevel)
                 uValue = ReplaceVars(uParameter1)
                 if uParameter2=='1':
-                    for uTmp in aVars:
-                        if GetVar(uVarName = uTmp)==uValue:
+                    for uTmp, uIndex in Var_GetArrayEx(uVarName = uVarName, iLevel = iLevel):
+                        # only direct elements, no sub elements like myarray[1]_name or myarray[1][2]
+                        if uTmp == f'{uVarName[:-1]}{uIndex}]' and GetVar(uVarName = uTmp)==uValue:
                             return eReturnCode.Nothing
 
                 iMax = 0
@@ -512,10 +510,10 @@ class cEventActionsVarControl(cEventActionBase):
                 Logger.debug('addtoarray:'+uNewVarName+'='+uValue)
             case 'removefromarray':
                 iLevel = uVarName.count('[')
-                aVars  = Var_GetArray(uVarName = uVarName,iLevel = iLevel)
                 uValue = ReplaceVars(uParameter1)
-                for uTmp in aVars:
-                    if GetVar(uVarName = uTmp)==uValue:
+                for uTmp, uIndex in Var_GetArrayEx(uVarName = uVarName, iLevel = iLevel):
+                    # only direct elements, no sub elements like myarray[1]_name or myarray[1][2]
+                    if uTmp == f'{uVarName[:-1]}{uIndex}]' and GetVar(uVarName = uTmp)==uValue:
                         DelVar(uVarName = uTmp)
             case 'loadfile':
                 Var_LoadFile(uVarName = uVarName,uFileName = ReplaceVars(uParameter1))
