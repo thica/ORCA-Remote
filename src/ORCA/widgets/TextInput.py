@@ -70,6 +70,8 @@ class cWidgetTextInput(cWidgetTextField):
 
     def Create(self,oParent:Widget) -> bool:
         """ creates the Widget """
+        # the keyboard is shown on the release only, regardless how long the widget has been pressed
+        self.AddArg('forceup', '1')
         if super().Create(oParent):
             self.oObject.unbind(on_q_release    = self.On_Button_Up)
             self.oObject.bind(on_q_release    = self.On_Button_Up1)
@@ -77,6 +79,8 @@ class cWidgetTextInput(cWidgetTextField):
         return False
     def On_Button_Up1(self,instance:Label) -> None:
         """ Shows the keyboard, when the textfield has been clicked """
+        if instance.uTapType != 'up':
+            return
         if not Globals.oTheScreen.GuiIsBlocked():
             self.oInputKeyboard=ShowKeyBoard(uDestVar=self.uDestVar,oFktNotify=self.On_Enter)
     def On_Focus(self,instance:Union[Label,None], value) -> None:

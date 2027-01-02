@@ -8,6 +8,7 @@ from typing                         import TYPE_CHECKING
 from typing                         import Union
 from typing                         import cast
 from xml.etree.ElementTree          import Element
+from kivy.uix.widget                import Widget
 from ORCA.widgets.core.TouchButton  import cTouchButton
 
 from ORCA.widgets.helper.WidgetType import eWidgetType
@@ -75,7 +76,16 @@ class cWidgetSwitch(cWidgetButton):
             self.oFnButtonPictureNormal,self.oFnButtonPicturePressed=self.oFnButtonPicturePressed,self.oFnButtonPictureNormal
         return bRet
 
+    def Create(self,oParent:Widget) -> bool:
+        """ creates the Widget """
+        # the switch is changed on the release only, regardless how long it has been pressed
+        self.AddArg('forceup', '1')
+        return super().Create(oParent)
+
     def On_Button_Up(self,instance:cTouchButton) -> None:
+
+        if instance.uTapType != 'up':
+            return
 
         if Globals.oTheScreen.GuiIsBlocked():
             return

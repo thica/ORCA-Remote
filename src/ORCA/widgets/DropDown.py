@@ -164,6 +164,8 @@ class cWidgetDropDown(cWidgetButton):
                     self.aDropDownButtons.append(oBtn)
 
             if self.oObjectDropDown is None:
+                # the list is opened on the release only, regardless how long the widget has been pressed
+                self.AddArg('forceup', '1')
                 super(cWidgetDropDown, self).Create(oParent)
 
 
@@ -175,6 +177,7 @@ class cWidgetDropDown(cWidgetButton):
                     self.aDropDownButtons = sorted(self.aDropDownButtons, key=lambda oDropDownButtons: ReplaceVars(oDropDownButtons.oCaptionItem.uCaption))
 
                 for oWidget in self.aDropDownButtons:
+                    oWidget.AddArg('forceup', '1')
                     oWidget.Create(oParent)
 
                     oWidget.oObject.size        = self.oObject.size
@@ -244,6 +247,8 @@ class cWidgetDropDown(cWidgetButton):
     # noinspection PyUnusedLocal
     def OpenDropDown(self,instance:DropDown) -> None:
         """ opens the dropdown """
+        if instance.uTapType != 'up':
+            return
         Object=self.oObjectDropDown
         Object.open(self.oObject)
         self.oDimmer=cTouchRectangle(pos=(Object.pos[0]-self.iFrameWidth,Object.pos[1]-self.iFrameWidth),width=Object.width+self.iFrameWidth*2,height=Object.height+self.iFrameWidth*2,background_color=self.aFrameColor)
@@ -256,6 +261,9 @@ class cWidgetDropDown(cWidgetButton):
 
     def DropDownSelect(self,instance:DropDown) -> None:
         """ selects on item of dropdown """
+
+        if instance.uTapType != 'up':
+            return
 
         self.oObjectDropDown.dismiss()
         instance.oOrcaWidget.dActionPars['DROPDOWNVALUE'] = instance.text

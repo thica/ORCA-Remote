@@ -17,11 +17,11 @@ from kivy.graphics          import  Line
 from kivy.gesture           import  Gesture
 from kivy.clock             import  Clock
 from ORCA.utils.LogError    import  LogError
+from ORCA.vars.Replace      import  ReplaceVars
 from ORCA.Globals           import Globals
 
 if TYPE_CHECKING:
     from kivy.uix.widget        import Widget
-    from ORCA.widgets.base.Base import cWidgetBase
     from ORCA.action.Action import cAction
 
 __all__ = ['simplegesture','cOrcaButtonBehaviour']
@@ -128,8 +128,20 @@ class cOrcaButtonBehaviour:
         """ adds a gesture to the widget """
         self.dGestures[uGestureName]=(uActionName,uInterFace,uConfigName)
 
+    def HasLongTapAction(self) -> bool:
+        """ Returns True, if the widget has an action for a long press """
+        uActionName:str = ''
+        if hasattr(self,'oOrcaWidget'):
+            if hasattr(self.oOrcaWidget,'uActionNameLongTap'):
+                uActionName = ReplaceVars(self.oOrcaWidget.uActionNameLongTap)
+        return uActionName != ''
+
     def Create_LongPressClock(self, touch, *args) -> None:
-        """ starts a clock to detect a long press button press """
+        """ starts a clock to detect a long press button press (only, if we have defined a long press) """
+
+        if not self.HasLongTapAction():
+            return
+
         self.fktCallBackLong = partial(self.fLongPress, touch)
         FktTrigger=Clock.create_trigger(self.fktCallBackLong, Globals.fLongPressTime)
         FktTrigger()
@@ -156,11 +168,8 @@ class cOrcaButtonBehaviour:
         if not hasattr(self,'oOrcaWidget'):
             return
 
-        # noinspection PyUnresolvedReferences
-        oOrcaWidget:cWidgetBase = self.oOrcaWidget
-        if hasattr(self,'uActionNameLongTap'):
-            if oOrcaWidget.uActionNameLongTap!='':
-                return
+        if self.HasLongTapAction():
+            return
 
         if Globals.fStartRepeatDelay>0:
             self.fktCallBackRepeat = partial(self.fRepeat, touch)
@@ -297,9 +306,10 @@ class cOrcaButtonBehaviour:
                 self.bProcessUp = True
                 # the up is processed by the first widget, which gets it: the flag of that widget must not be used
                 # (a pressed widget, which gets its own up first, eg the last line of a scroll list, would miss the up)
-                if oDownWidget.uTapType == 'down':
-                    oDownWidget.uTapType='up'
-                oDownWidget.dispatch("on_q_release")
+                # if the press has already been processed (repeat or long press), then the release is only reported, if it is forced
+                if oDownWidget.bForceUp or not oDownWidget.bProcessed:
+                    oDownWidget.uTapType = 'up'
+                    oDownWidget.dispatch("on_q_release")
         else:
             if hasattr(self,'oOrcaWidget'):
                 if self.oOrcaWidget is not None:
