@@ -8,7 +8,7 @@
       <description language='German'>Standard Kommandos für das Velux KIX300</description>
       <author>Carsten Thielepape</author>
       <version>7.0.1</version>
-      <minorcaversion>7.0.0</minorcaversion>
+      <minorcaversion>7.0.1</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/codesets/velux_kix300/CODESET_velux_kix300.xml</local>

@@ -55,7 +55,7 @@
       <description language='German'>ELV MAX Heizungs Steuerung</description>
       <author>Carsten Thielepape</author>
       <version>7.0.1</version>
-      <minorcaversion>7.0.0</minorcaversion>
+      <minorcaversion>7.0.1</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/definitions/elv max</local>

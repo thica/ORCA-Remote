@@ -76,7 +76,7 @@ else:
       <description language='German'>Interface um ALV MAX Geräte zu steuern</description>
       <author>Carsten Thielepape</author>
       <version>7.0.1</version>
-      <minorcaversion>7.0.0</minorcaversion>
+      <minorcaversion>7.0.1</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/elv_max</local>

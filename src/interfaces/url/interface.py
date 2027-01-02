@@ -53,7 +53,7 @@ from ORCA.actions.ReturnCode               import eReturnCode
       <description language='German'>Interface um webbasierte Kommandos zu senden</description>
       <author>Carsten Thielepape</author>
       <version>7.0.1</version>
-      <minorcaversion>7.0.0</minorcaversion>
+      <minorcaversion>7.0.1</minorcaversion>
       <sources>
         <source>
           <local>$var(APPLICATIONPATH)/interfaces/url</local>

@@ -57,7 +57,7 @@ else:
       <description language='German'>Interface um das Velux KIX300 zu steuern</description>
       <author>Carsten Thielepape</author>
       <version>7.0.1</version>
-      <minorcaversion>7.0.0</minorcaversion>
+      <minorcaversion>7.0.1</minorcaversion>
       <sources>
         <source>
           <sourcefile>thica/veluxtinyapi:Repository_v1.0.0/veluxtinyapi.zip</sourcefile>
