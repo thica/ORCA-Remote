@@ -42,7 +42,7 @@ def ParseDictAll(*,vObj:Union[List,Dict],uPrefix:str) -> Dict[str,str]:
                 elif isinstance(vValue,list):
                     iIndex:int=0
                     for uResult in vValue:
-                        dResult[f'{uPrefix}_{uFoundKey}[iIndex:d]'] = ToUnicode(uResult)
+                        dResult[f'{uPrefix}_{uFoundKey}[{iIndex:d}]'] = ToUnicode(uResult)
                         iIndex+=1
                 else:
                     dResult[f'{uPrefix}_{uFoundKey}']=ToUnicode(vValue)

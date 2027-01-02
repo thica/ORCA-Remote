@@ -12,7 +12,6 @@ from ORCA.utils.Cookies import Var_Load
 from ORCA.utils.Cookies import Var_Save
 from ORCA.actions.Base          import cEventActionBase
 from ORCA.utils.LogError        import LogError
-from ORCA.utils.typeconvert     import ToFloat2
 from ORCA.utils.typeconvert     import ToInt
 from ORCA.vars.Access           import DelVar
 from ORCA.vars.Access           import GetVar
@@ -26,6 +25,7 @@ from ORCA.vars.Actions          import Var_Find
 from ORCA.vars.Actions          import Var_Format
 from ORCA.vars.Actions          import Var_FromVar
 from ORCA.vars.Actions          import Var_GetArray
+from ORCA.vars.Actions          import Var_GetArrayEx
 from ORCA.vars.Actions          import Var_Hex2Int
 from ORCA.vars.Actions          import Var_HexStringToString
 from ORCA.vars.Actions          import Var_Increase
@@ -404,7 +404,7 @@ class cEventActionsVarControl(cEventActionBase):
         |The default value, if no save value is available
         |-
         |addtoarray
-        |The var value to be added
+        |The var value to be added. The new index is the highest index + 1 (1 for an empty array). Arrays with non numeric indices are not supported and remain unchanged
         |Boolean, if 1, than only add, if value is not already in array
         |-
         |removefromarray
@@ -440,8 +440,8 @@ class cEventActionsVarControl(cEventActionBase):
         bNoVarDetails:bool = False
         iLevel:int
         aVars:List[str]
-        uLast:str
-        uMax:str
+        iMax:int
+        uIndex:str
         uOldVar:str
         uVarName:str
         aVars:List[str]
@@ -493,31 +493,26 @@ class cEventActionsVarControl(cEventActionBase):
                 Logger.debug('ToVar: '+uVarName+'='+uParameter1)
             case 'addtoarray':
                 iLevel = uVarName.count('[')
-                aVars  = sorted(Var_GetArray(uVarName = uVarName, iLevel = iLevel))
+                aVars  = Var_GetArray(uVarName = uVarName, iLevel = iLevel)
                 uValue = ReplaceVars(uParameter1)
                 if uParameter2=='1':
                     for uTmp in aVars:
                         if GetVar(uVarName = uTmp)==uValue:
                             return eReturnCode.Nothing
 
-                uMax = '1'
-                if len(aVars):
-                    uLast = aVars[-1]
-                    uMax  = uLast[uLast.rfind('[')+1:][:-1]
-                    fMax:float
-                    bIsNumber:bool
-                    fMax, bIsNumber = ToFloat2(uMax)
-                    if bIsNumber:
-                        uMax=str(ToInt(uMax)+1)
-                    else:
-                        Logger.warning('addtoarray:'+uVarName+' Array contains non numeric indices')
+                iMax = 0
+                for uTmp, uIndex in Var_GetArrayEx(uVarName = uVarName, iLevel = iLevel, bSort = False):
+                    if not uIndex.isdecimal():
+                        LogError(uMsg=f'Action: ModifyVar: addtoarray: Array contains non numeric indices, value not added: {uTmp}')
+                        return eReturnCode.Error
+                    iMax = max(iMax, int(uIndex))
 
-                uNewVarName = uVarName[:-2]+'['+uMax+']'
+                uNewVarName = f'{uVarName[:-2]}[{iMax+1}]'
                 SetVar(uVarName = uNewVarName, oVarValue = uValue)
                 Logger.debug('addtoarray:'+uNewVarName+'='+uValue)
             case 'removefromarray':
                 iLevel = uVarName.count('[')
-                aVars  = sorted(Var_GetArray(uVarName = uVarName,iLevel = iLevel))
+                aVars  = Var_GetArray(uVarName = uVarName,iLevel = iLevel)
                 uValue = ReplaceVars(uParameter1)
                 for uTmp in aVars:
                     if GetVar(uVarName = uTmp)==uValue:

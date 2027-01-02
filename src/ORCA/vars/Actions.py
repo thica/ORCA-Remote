@@ -3,6 +3,7 @@
 
 from typing import List
 from typing import Tuple
+from typing import Union
 from datetime import datetime
 from datetime import timedelta
 import re
@@ -535,6 +536,31 @@ def Var_Find(uVarName:str, uFindVar:str, uDestVar:str) -> str:
     return uResult
 
 
+def _ArraySortKey(uVarName:str) -> List[Union[str,int]]:
+    """
+    Sort key for array vars: numeric indices are compared as numbers, so [9] is sorted before [10]
+
+    :param str uVarName: The full variable name, including the indices
+    :return: A list of the name parts, where the numeric indices are integers
+    """
+
+    aParts:List[Union[str,int]] = re.split(r'\[(\d+)\]', uVarName)
+    i:int
+    # every second part is a numeric index
+    for i in range(1, len(aParts), 2):
+        aParts[i] = int(aParts[i])
+    return aParts
+
+def _ArrayExSortKey(tItem:Tuple[str,str]) -> List[Union[str,int]]:
+    """
+    Same as _ArraySortKey, but for the tuples of Var_GetArrayEx
+
+    :param tuple tItem: A tuple (varname, varindex)
+    :return: The sort key of the varname
+    """
+
+    return _ArraySortKey(tItem[0])
+
 def Var_GetArray(uVarName:str, iLevel:int, bSort:bool = True) -> List[str]:
     """
     Returns an array of vars from the uservars, if the VarName is indexed
@@ -560,7 +586,7 @@ def Var_GetArray(uVarName:str, iLevel:int, bSort:bool = True) -> List[str]:
                         aRet.append(uName)
 
         if bSort:
-            aRet = sorted(aRet)
+            aRet = sorted(aRet, key=_ArraySortKey)
     return aRet
 
 def Var_GetArrayEx(uVarName:str, iLevel:int, bSort:bool = True) -> List[Tuple[str,str]]:
@@ -583,7 +609,7 @@ def Var_GetArrayEx(uVarName:str, iLevel:int, bSort:bool = True) -> List[Tuple[st
                     uIndex=uName[iPosStart+1:uName.find(']',iPosStart+1)]
                     aRet.append((uName,uIndex))
         if bSort:
-            aRet = sorted(aRet)
+            aRet = sorted(aRet, key=_ArrayExSortKey)
     return aRet
 
 
